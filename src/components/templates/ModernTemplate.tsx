@@ -1,7 +1,26 @@
 import React from 'react';
 import { ResumeContent, ResumeCustomization, ResumeLanguage } from '@/lib/types/resume';
-import { Mail, Phone, MapPin, Globe, ExternalLink, Briefcase, GraduationCap, Code2, Languages, FolderGit2, Sparkles } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Globe,
+  ExternalLink,
+  Briefcase,
+  GraduationCap,
+  Code2,
+  Languages,
+  FolderGit2,
+  Sparkles,
+} from 'lucide-react';
 import { getDir } from '@/lib/utils/fonts';
+import {
+  getSectionTitle,
+  isSectionHidden,
+  getDensityGap,
+  getTextSizes,
+  getHeaderStyles,
+} from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
   content: ResumeContent;
@@ -11,21 +30,12 @@ interface TemplateProps {
 
 export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization, language }) => {
   const { personalInfo, workExperience, education, skills, languages, projects, customSections } = content;
-  const { style, sectionOrder } = customization;
+  const { style, sectionOrder, customSectionTitles, hiddenSections } = customization;
   const primaryColor = style?.primaryColor || '#1e40af';
   const dir = getDir(language);
 
-  // Density spacing map
-  const itemGap = style?.density === 'compact' ? 'space-y-2' : style?.density === 'spacious' ? 'space-y-4' : 'space-y-3';
-  const baseTextSize = style?.fontSize === 'sm' ? 'text-xs' : style?.fontSize === 'lg' ? 'text-base' : 'text-sm';
-  const headingTextSize =
-    style?.headingSize === 'sm'
-      ? 'text-xs font-bold'
-      : style?.headingSize === 'lg'
-      ? 'text-base font-black'
-      : style?.headingSize === 'xl'
-      ? 'text-lg font-black'
-      : 'text-sm font-black';
+  const itemGap = getDensityGap(style?.density);
+  const { baseTextSize, headingTextSize } = getTextSizes(style?.fontSize, style?.headingSize);
 
   const marginPadding =
     style?.pageMargin === 'compact' ? 'p-5' : style?.pageMargin === 'spacious' ? 'p-9' : 'p-7';
@@ -38,44 +48,20 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       : 'rounded-full';
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
-
-  const getHeaderStyleClasses = () => {
-    switch (style?.headerStyle) {
-      case 'left-accent':
-        return 'border-s-4 ps-2.5 mb-3 flex items-center gap-2 uppercase tracking-wider';
-      case 'filled':
-        return 'px-3 py-1 rounded-md text-white mb-3 flex items-center gap-2 uppercase tracking-wider';
-      case 'minimal':
-        return 'mb-2.5 flex items-center gap-2 uppercase tracking-wider';
-      case 'underlined':
-      default:
-        return 'border-b pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider';
-    }
-  };
-
-  const getHeaderInlineStyle = () => {
-    switch (style?.headerStyle) {
-      case 'left-accent':
-        return { color: primaryColor, borderColor: primaryColor };
-      case 'filled':
-        return { backgroundColor: primaryColor, color: '#ffffff' };
-      case 'minimal':
-        return { color: primaryColor };
-      case 'underlined':
-      default:
-        return { color: primaryColor, borderColor: `${primaryColor}40` };
-    }
-  };
+  const showIcons = style?.showIcons !== false;
+  const headerStyleResult = getHeaderStyles(style, primaryColor);
 
   const renderSection = (sectionKey: string) => {
+    if (isSectionHidden(sectionKey, hiddenSections)) return null;
+
     switch (sectionKey) {
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
           <section key="experience" className="mb-4">
-            <h2 className={`${headingTextSize} ${getHeaderStyleClasses()}`} style={getHeaderInlineStyle()}>
-              <Briefcase className="w-4 h-4 shrink-0" />
-              <span>{language === 'ar' ? 'الخبرات المهنية' : language === 'fr' ? 'Expériences Professionnelles' : 'Work Experience'}</span>
+            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              {showIcons && <Briefcase className="w-4 h-4 shrink-0" />}
+              <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
@@ -91,7 +77,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                     {exp.location && <span>{exp.location}</span>}
                   </div>
                   {exp.description && (
-                    <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>
+                    <p className={`text-slate-700 whitespace-pre-line leading-relaxed ${baseTextSize}`}>
                       {exp.description}
                     </p>
                   )}
@@ -105,9 +91,9 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         if (!education || education.length === 0) return null;
         return (
           <section key="education" className="mb-4">
-            <h2 className={`${headingTextSize} ${getHeaderStyleClasses()}`} style={getHeaderInlineStyle()}>
-              <GraduationCap className="w-4 h-4 shrink-0" />
-              <span>{language === 'ar' ? 'التعليم والمؤهلات' : language === 'fr' ? 'Formation & Diplômes' : 'Education'}</span>
+            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
+              <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
@@ -138,9 +124,9 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         if (!projects || projects.length === 0) return null;
         return (
           <section key="projects" className="mb-4">
-            <h2 className={`${headingTextSize} ${getHeaderStyleClasses()}`} style={getHeaderInlineStyle()}>
-              <FolderGit2 className="w-4 h-4 shrink-0" />
-              <span>{language === 'ar' ? 'المشاريع البارزة' : language === 'fr' ? 'Projets' : 'Key Projects'}</span>
+            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
+              <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
@@ -182,8 +168,8 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           <div key="custom" className="space-y-4">
             {customSections.map((section) => (
               <section key={section.id} className="mb-4">
-                <h2 className={`${headingTextSize} ${getHeaderStyleClasses()}`} style={getHeaderInlineStyle()}>
-                  <Sparkles className="w-4 h-4 shrink-0" />
+                <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+                  {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
                   <span>{section.title}</span>
                 </h2>
                 <div className={itemGap}>
@@ -242,52 +228,54 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           )}
 
           {/* Contact Details */}
-          <div>
-            <h3
-              className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b"
-              style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
-            >
-              {language === 'ar' ? 'بيانات التواصل' : language === 'fr' ? 'Coordonnées' : 'Contact'}
-            </h3>
-            <ul className="space-y-2 text-xs text-slate-700">
-              {personalInfo.email && (
-                <li className="flex items-center gap-2 break-all">
-                  <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <span>{personalInfo.email}</span>
-                </li>
-              )}
-              {personalInfo.phone && (
-                <li className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <span dir="ltr">{personalInfo.phone}</span>
-                </li>
-              )}
-              {personalInfo.location && (
-                <li className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <span>{personalInfo.location}</span>
-                </li>
-              )}
-              {personalInfo.website && (
-                <li className="flex items-center gap-2 break-all">
-                  <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline">
-                    {personalInfo.website.replace(/^https?:\/\//, '')}
-                  </a>
-                </li>
-              )}
-            </ul>
-          </div>
+          {!isSectionHidden('personal', hiddenSections) && (
+            <div>
+              <h3
+                className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b"
+                style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
+              >
+                {getSectionTitle('personal', language, customSectionTitles)}
+              </h3>
+              <ul className="space-y-2 text-xs text-slate-700">
+                {personalInfo.email && (
+                  <li className="flex items-center gap-2 break-all">
+                    <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <span>{personalInfo.email}</span>
+                  </li>
+                )}
+                {personalInfo.phone && (
+                  <li className="flex items-center gap-2">
+                    <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <span dir="ltr">{personalInfo.phone}</span>
+                  </li>
+                )}
+                {personalInfo.location && (
+                  <li className="flex items-center gap-2">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <span>{personalInfo.location}</span>
+                  </li>
+                )}
+                {personalInfo.website && (
+                  <li className="flex items-center gap-2 break-all">
+                    <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline">
+                      {personalInfo.website.replace(/^https?:\/\//, '')}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
 
           {/* Skills Section */}
-          {skills && skills.length > 0 && (
+          {skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) && (
             <div>
               <h3
                 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b flex items-center gap-1.5"
                 style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
               >
-                <Code2 className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'المهارات' : language === 'fr' ? 'Compétences' : 'Skills'}</span>
+                {showIcons && <Code2 className="w-3.5 h-3.5" />}
+                <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
               </h3>
               <div className="space-y-2">
                 {skills.map((skill) => (
@@ -314,14 +302,14 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           )}
 
           {/* Languages Section */}
-          {languages && languages.length > 0 && (
+          {languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) && (
             <div>
               <h3
                 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b flex items-center gap-1.5"
                 style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
               >
-                <Languages className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'اللغات' : language === 'fr' ? 'Langues' : 'Languages'}</span>
+                {showIcons && <Languages className="w-3.5 h-3.5" />}
+                <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
               </h3>
               <ul className="space-y-1.5 text-xs">
                 {languages.map((lang) => (

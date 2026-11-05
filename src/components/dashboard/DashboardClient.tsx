@@ -39,6 +39,57 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
   const [newResumeLang, setNewResumeLang] = useState<ResumeLanguage>('en');
   const [newResumeTemplate, setNewResumeTemplate] = useState<TemplateId>('modern');
   const [newResumeTitle, setNewResumeTitle] = useState('');
+  const [createModelFilter, setCreateModelFilter] = useState<'all' | 'corporate' | 'tech' | 'creative'>('all');
+
+  const modelsList = [
+    {
+      id: 'modern',
+      category: 'tech',
+      name: 'Modern Tech',
+      desc: 'Dual column layout with structured sidebar & tech badges',
+      previewClass: 'border-s-4 border-s-blue-600',
+    },
+    {
+      id: 'classic',
+      category: 'corporate',
+      name: 'Classic Corporate',
+      desc: 'Timeless single column layout with refined horizontal dividers',
+      previewClass: 'border-t-4 border-t-blue-600',
+    },
+    {
+      id: 'executive',
+      category: 'corporate',
+      name: 'Executive Leadership',
+      desc: 'Dual-tone header banner with strategic executive highlights',
+      previewClass: 'bg-slate-800 border-b-2 border-blue-400',
+    },
+    {
+      id: 'compact',
+      category: 'tech',
+      name: 'Compact Density',
+      desc: 'High-density 1-page engineering format with inline metrics',
+      previewClass: 'border-b-4 border-b-sky-600',
+    },
+    {
+      id: 'creative',
+      category: 'creative',
+      name: 'Creative Portfolio',
+      desc: 'Modern asymmetric accent pillar with vibrant skill tags',
+      previewClass: 'bg-gradient-to-r from-purple-600 to-indigo-700',
+    },
+    {
+      id: 'minimal',
+      category: 'creative',
+      name: 'Clean Minimalist',
+      desc: 'High-impact typographic layout with generous whitespace',
+      previewClass: 'border border-slate-300',
+    },
+  ];
+
+  const filteredCreateModels =
+    createModelFilter === 'all'
+      ? modelsList
+      : modelsList.filter((m) => m.category === createModelFilter);
 
   const t = translations[uiLanguage];
   const uiDir = getDir(uiLanguage);
@@ -321,95 +372,122 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
 
       {/* Create Resume Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 border border-slate-200">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 border border-slate-200 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-              <h3 className="text-base font-extrabold text-slate-900">{t.newResume}</h3>
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">{t.newResume}</h3>
+                <p className="text-xs text-slate-500">Choose your document language and resume model to begin editing</p>
+              </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-slate-400 hover:text-slate-600 font-bold text-sm"
+                className="text-slate-400 hover:text-slate-600 font-bold text-sm p-1 rounded-lg hover:bg-slate-100"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleCreateResume} className="space-y-4 text-xs">
+            <form onSubmit={handleCreateResume} className="space-y-5 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Resume Title</label>
                 <input
                   type="text"
                   value={newResumeTitle}
                   onChange={(e) => setNewResumeTitle(e.target.value)}
-                  placeholder="e.g. Senior Software Engineer (2026)"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                  placeholder="e.g. Lead Full-Stack Cloud Architect (2026)"
+                  className="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
                 />
               </div>
 
               {/* Document Language Choice */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Document Language & Direction</label>
+                <label className="block font-bold text-slate-700 mb-1.5">Document Language & Direction</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'en', label: 'English', sub: 'LTR • Inter' },
-                    { id: 'fr', label: 'Français', sub: 'LTR • Inter' },
-                    { id: 'ar', label: 'العربية', sub: 'RTL • Cairo' },
+                    { id: 'en', label: 'English', sub: 'LTR • Latin Font' },
+                    { id: 'fr', label: 'Français', sub: 'LTR • Latin Font' },
+                    { id: 'ar', label: 'العربية', sub: 'RTL • الخط العربي' },
                   ].map((l) => (
                     <button
                       type="button"
                       key={l.id}
                       onClick={() => setNewResumeLang(l.id as ResumeLanguage)}
-                      className={`p-2.5 rounded-xl border text-start transition-all ${
+                      className={`p-3 rounded-xl border text-start transition-all cursor-pointer ${
                         newResumeLang === l.id
-                          ? 'border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-500/20'
+                          ? 'border-blue-600 bg-blue-50/70 text-blue-900 ring-2 ring-blue-500/20 shadow-xs'
                           : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
                       }`}
                     >
-                      <div className="font-bold">{l.label}</div>
-                      <div className="text-[10px] text-slate-500">{l.sub}</div>
+                      <div className="font-extrabold text-xs">{l.label}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5">{l.sub}</div>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Template Choice */}
+              {/* Template Choice with Theme Filters */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Starting Template</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'modern', name: 'Modern' },
-                    { id: 'classic', name: 'Classic' },
-                    { id: 'minimal', name: 'Minimal' },
-                  ].map((tmpl) => (
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block font-bold text-slate-700">Select Resume Model</label>
+                  <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
+                    {[
+                      { id: 'all', label: 'All' },
+                      { id: 'corporate', label: 'Corporate' },
+                      { id: 'tech', label: 'Tech' },
+                      { id: 'creative', label: 'Creative' },
+                    ].map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setCreateModelFilter(cat.id as any)}
+                        className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
+                          createModelFilter === cat.id
+                            ? 'bg-white text-blue-700 shadow-2xs font-black'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {filteredCreateModels.map((tmpl) => (
                     <button
                       type="button"
                       key={tmpl.id}
                       onClick={() => setNewResumeTemplate(tmpl.id as TemplateId)}
-                      className={`py-2 px-3 rounded-xl border text-center font-bold capitalize transition-all ${
+                      className={`p-3 rounded-xl border text-start transition-all cursor-pointer ${
                         newResumeTemplate === tmpl.id
-                          ? 'border-blue-600 bg-blue-50 text-blue-900'
+                          ? 'border-blue-600 bg-blue-50/70 text-blue-950 ring-2 ring-blue-500/20 shadow-xs'
                           : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
                       }`}
                     >
-                      {tmpl.name}
+                      <div className={`h-12 w-full rounded-md mb-2 shadow-2xs ${tmpl.previewClass}`} />
+                      <div className="font-extrabold text-xs text-slate-900">{tmpl.name}</div>
+                      <div className="text-[10px] text-slate-500 line-clamp-2 mt-0.5 leading-snug">
+                        {tmpl.desc}
+                      </div>
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isCreating}
-                  className="px-4 py-2 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs disabled:opacity-50"
+                  className="px-5 py-2 font-black text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs disabled:opacity-50 cursor-pointer"
                 >
-                  {isCreating ? 'Creating...' : 'Create & Edit'}
+                  {isCreating ? 'Creating...' : 'Create & Open Model'}
                 </button>
               </div>
             </form>

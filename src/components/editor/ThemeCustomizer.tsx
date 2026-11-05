@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useResumeStore } from '@/lib/store/useResumeStore';
 import { translations } from '@/lib/i18n/translations';
 import {
@@ -14,33 +14,32 @@ import {
   PaperFormat,
   HeaderStyle,
   PhotoShape,
+  TemplateId,
 } from '@/lib/types/resume';
 import {
   Layout,
   Palette,
   Type,
-  Sliders,
-  Check,
   Globe2,
-  FileText,
-  AlignLeft,
-  AlignRight,
-  Maximize2,
-  UserCheck,
+  Check,
   Sparkles,
+  Layers,
+  Sliders,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 const PRESET_COLORS = [
-  '#1e40af', // Classic Navy Blue
+  '#1e40af', // Navy Blue
+  '#0f172a', // Executive Charcoal
   '#0f766e', // Deep Teal
   '#047857', // Emerald Green
-  '#6366f1', // Indigo Violet
   '#7c3aed', // Royal Purple
   '#b91c1c', // Crimson Ruby
-  '#0f172a', // Slate / Charcoal
   '#c2410c', // Amber Bronze
   '#0284c7', // Sky Blue
   '#475569', // Steel Graphite
+  '#6366f1', // Indigo Cyber
 ];
 
 export const ThemeCustomizer: React.FC = () => {
@@ -57,9 +56,82 @@ export const ThemeCustomizer: React.FC = () => {
   const t = translations[uiLanguage];
   const { style } = customization;
 
+  const [modelFilter, setModelFilter] = useState<'all' | 'corporate' | 'tech' | 'creative'>('all');
+
+  const allModels = [
+    {
+      id: 'modern',
+      category: 'tech',
+      name: 'Modern Tech',
+      desc: 'Dual Column with Accent Sidebar',
+      previewClass: 'border-s-4 border-s-blue-600',
+    },
+    {
+      id: 'classic',
+      category: 'corporate',
+      name: 'Classic Corporate',
+      desc: 'Timeless Single Column with Dividers',
+      previewClass: 'border-t-4 border-t-blue-600',
+    },
+    {
+      id: 'executive',
+      category: 'corporate',
+      name: 'Executive Leadership',
+      desc: 'Dual-Tone Banner & Strategic Summary',
+      previewClass: 'bg-slate-800 border-b-2 border-blue-400',
+    },
+    {
+      id: 'compact',
+      category: 'tech',
+      name: 'Compact Density',
+      desc: 'High-Density 1-Page Engineering Layout',
+      previewClass: 'border-b-4 border-b-sky-600',
+    },
+    {
+      id: 'creative',
+      category: 'creative',
+      name: 'Creative Portfolio',
+      desc: 'Vibrant Accent Pillar & Skill Pills',
+      previewClass: 'bg-gradient-to-r from-purple-600 to-indigo-700',
+    },
+    {
+      id: 'minimal',
+      category: 'creative',
+      name: 'Clean Minimalist',
+      desc: 'High-Impact Whitespace & Typography',
+      previewClass: 'border border-slate-300',
+    },
+  ];
+
+  const filteredModels =
+    modelFilter === 'all'
+      ? allModels
+      : allModels.filter((m) => m.category === modelFilter);
+
+  // Language-based font library
+  const arabicFonts: { id: FontFamily; name: string; fontClass: string; badge: string }[] = [
+    { id: 'cairo', name: 'Cairo (Modern Sans)', fontClass: 'font-cairo', badge: 'Geometric Sans' },
+    { id: 'tajawal', name: 'Tajawal (Contemporary)', fontClass: 'font-tajawal', badge: 'Clean Sans' },
+    { id: 'amiri', name: 'Amiri (Classic Naskh)', fontClass: 'font-amiri', badge: 'Formal Serif' },
+    { id: 'almarai', name: 'Almarai (Crisp UI)', fontClass: 'font-almarai', badge: 'High Legibility' },
+    { id: 'changa', name: 'Changa (Tech Headline)', fontClass: 'font-changa', badge: 'Headline & Tech' },
+  ];
+
+  const latinFonts: { id: FontFamily; name: string; fontClass: string; badge: string }[] = [
+    { id: 'inter', name: 'Inter', fontClass: 'font-inter', badge: 'Clean Sans' },
+    { id: 'roboto', name: 'Roboto', fontClass: 'font-roboto', badge: 'Geometric Sans' },
+    { id: 'merriweather', name: 'Merriweather', fontClass: 'font-merriweather', badge: 'Classic Serif' },
+    { id: 'playfair', name: 'Playfair Display', fontClass: 'font-playfair', badge: 'Luxury Serif' },
+    { id: 'outfit', name: 'Outfit', fontClass: 'font-outfit', badge: 'Futuristic' },
+    { id: 'lora', name: 'Lora', fontClass: 'font-lora', badge: 'Editorial Serif' },
+    { id: 'jetbrains', name: 'JetBrains Mono', fontClass: 'font-jetbrains', badge: 'Monospace' },
+  ];
+
+  const currentFonts = language === 'ar' ? arabicFonts : latinFonts;
+
   return (
     <div className="space-y-7 pb-8 text-slate-800">
-      {/* 1. Document Language & Direction (Moved from Header Bar into Constructor Panel) */}
+      {/* 1. Document Language & Direction */}
       <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
@@ -84,7 +156,7 @@ export const ThemeCustomizer: React.FC = () => {
               key={l.id}
               type="button"
               onClick={() => setLanguage(l.id as ResumeLanguage)}
-              className={`p-2.5 rounded-xl border text-center transition-all ${
+              className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
                 language === l.id
                   ? 'border-blue-600 bg-white text-blue-900 shadow-xs ring-2 ring-blue-500/20 font-black'
                   : 'border-slate-200 hover:border-slate-300 bg-white/70 text-slate-700 font-semibold'
@@ -97,44 +169,51 @@ export const ThemeCustomizer: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Resume Models & Templates */}
+      {/* 2. Resume Models Gallery */}
       <div>
-        <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
-          <Layout className="w-4 h-4 text-blue-600" />
-          <span>{t.templates}</span>
-        </label>
-        <div className="grid grid-cols-3 gap-2.5">
-          {[
-            {
-              id: 'modern',
-              name: t.templateModern,
-              desc: 'Dual Column with Sidebar',
-              previewClass: 'border-s-4 border-s-blue-600',
-            },
-            {
-              id: 'classic',
-              name: t.templateClassic,
-              desc: 'Timeless Single Column',
-              previewClass: 'border-t-4 border-t-blue-600',
-            },
-            {
-              id: 'minimal',
-              name: t.templateMinimal,
-              desc: 'High Impact Minimalist',
-              previewClass: 'border border-slate-400',
-            },
-          ].map((tmpl) => (
+        <div className="flex items-center justify-between mb-2.5">
+          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <Layout className="w-4 h-4 text-blue-600" />
+            <span>Resume Models ({allModels.length})</span>
+          </label>
+
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'corporate', label: 'Corporate' },
+              { id: 'tech', label: 'Tech' },
+              { id: 'creative', label: 'Creative' },
+            ].map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setModelFilter(cat.id as any)}
+                className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
+                  modelFilter === cat.id
+                    ? 'bg-white text-blue-700 shadow-2xs font-black'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {filteredModels.map((tmpl) => (
             <button
               key={tmpl.id}
               type="button"
               onClick={() => setTemplateId(tmpl.id)}
-              className={`p-3 text-start rounded-xl border transition-all ${
+              className={`p-2.5 text-start rounded-xl border transition-all cursor-pointer ${
                 templateId === tmpl.id
                   ? 'border-blue-600 bg-blue-50/60 text-blue-950 ring-2 ring-blue-500/20 shadow-xs'
                   : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
               }`}
             >
-              <div className={`h-10 w-full bg-slate-100 rounded-md mb-2 ${tmpl.previewClass}`} />
+              <div className={`h-11 w-full rounded-md mb-2 shadow-2xs ${tmpl.previewClass}`} />
               <span className="block text-xs font-black truncate">{tmpl.name}</span>
               <span className="block text-[10px] text-slate-500 truncate mt-0.5">{tmpl.desc}</span>
             </button>
@@ -159,7 +238,7 @@ export const ThemeCustomizer: React.FC = () => {
               key={color}
               type="button"
               onClick={() => updateStyle({ primaryColor: color })}
-              className="w-8 h-8 rounded-full transition-all hover:scale-110 flex items-center justify-center shadow-xs cursor-pointer border border-white"
+              className="w-8 h-8 rounded-full transition-all hover:scale-110 flex items-center justify-center shadow-xs cursor-pointer border-2 border-white ring-1 ring-slate-200"
               style={{ backgroundColor: color }}
               title={color}
             >
@@ -175,31 +254,33 @@ export const ThemeCustomizer: React.FC = () => {
                 onChange={(e) => updateStyle({ primaryColor: e.target.value })}
                 className="opacity-0 w-0 h-0 cursor-pointer"
               />
-              <span className="text-[10px] font-black text-slate-600">HEX</span>
+              <span className="text-[9px] font-black text-slate-600">HEX</span>
             </label>
           </div>
         </div>
       </div>
 
-      {/* 4. Section Divider Accent Style */}
-      <div>
-        <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2.5 block">
+      {/* 4. Section Divider Accent Style & Header Line Thickness */}
+      <div className="space-y-3">
+        <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
           {t.headerStyle}
         </label>
-        <div className="grid grid-cols-4 gap-2 text-xs">
+        <div className="grid grid-cols-3 gap-2 text-xs">
           {[
             { id: 'underlined', label: 'Underline' },
-            { id: 'left-accent', label: 'Left Accent' },
-            { id: 'filled', label: 'Pill Box' },
-            { id: 'minimal', label: 'Minimal' },
+            { id: 'double-underline', label: 'Double Line' },
+            { id: 'left-accent', label: 'Leading Accent' },
+            { id: 'filled', label: 'Filled Pill' },
+            { id: 'badge', label: 'Badge Outline' },
+            { id: 'minimal', label: 'Clean / None' },
           ].map((h) => (
             <button
               key={h.id}
               type="button"
               onClick={() => updateStyle({ headerStyle: h.id as HeaderStyle })}
-              className={`py-2 px-2 text-center rounded-xl border text-xs font-bold transition-all ${
+              className={`py-2 px-2 text-center rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                 (style.headerStyle || 'underlined') === h.id
-                  ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                  ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
                   : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
               }`}
             >
@@ -207,36 +288,77 @@ export const ThemeCustomizer: React.FC = () => {
             </button>
           ))}
         </div>
+
+        {/* Thickness Controls */}
+        <div className="flex items-center justify-between pt-1">
+          <span className="text-[11px] font-bold text-slate-600">Line Thickness</span>
+          <div className="flex gap-1">
+            {[
+              { id: 'thin', label: 'Thin' },
+              { id: 'medium', label: 'Medium' },
+              { id: 'thick', label: 'Thick' },
+            ].map((th) => (
+              <button
+                key={th.id}
+                type="button"
+                onClick={() => updateStyle({ headerLineThickness: th.id as any })}
+                className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
+                  (style.headerLineThickness || 'medium') === th.id
+                    ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                }`}
+              >
+                {th.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Section Icons Toggle */}
+        <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+          <span className="text-[11px] font-bold text-slate-600">Show Section Icons</span>
+          <button
+            type="button"
+            onClick={() => updateStyle({ showIcons: style.showIcons === false ? true : false })}
+            className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+              style.showIcons !== false
+                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                : 'bg-slate-100 text-slate-500 border-slate-200'
+            }`}
+          >
+            {style.showIcons !== false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+            <span>{style.showIcons !== false ? 'Icons Visible' : 'Icons Hidden'}</span>
+          </button>
+        </div>
       </div>
 
-      {/* 5. Typography Font Family */}
+      {/* 5. Typography Font Family (Language Dependent) */}
       <div>
-        <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2.5 flex items-center gap-2">
-          <Type className="w-4 h-4 text-blue-600" />
-          <span>{t.typography}</span>
-        </label>
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          {[
-            { id: 'cairo', name: 'Cairo (عربي / Latin)', fontClass: 'font-cairo', badge: 'Bilingual' },
-            { id: 'tajawal', name: 'Tajawal (عربي / Clean)', fontClass: 'font-tajawal', badge: 'Bilingual' },
-            { id: 'amiri', name: 'Amiri (عربي / Serif)', fontClass: 'font-amiri', badge: 'Arabic Serif' },
-            { id: 'inter', name: 'Inter (Modern Latin)', fontClass: 'font-inter', badge: 'Sans' },
-            { id: 'roboto', name: 'Roboto (Geometric)', fontClass: 'font-roboto', badge: 'Sans' },
-            { id: 'merriweather', name: 'Merriweather (Classic)', fontClass: 'font-merriweather', badge: 'Serif' },
-          ].map((f) => (
+        <div className="flex items-center justify-between mb-2.5">
+          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <Type className="w-4 h-4 text-blue-600" />
+            <span>Document Font ({language.toUpperCase()})</span>
+          </label>
+          <span className="text-[10px] font-semibold text-slate-500">
+            {language === 'ar' ? 'Arabic Font Library' : 'Latin Font Library'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          {currentFonts.map((f) => (
             <button
               key={f.id}
               type="button"
-              onClick={() => updateStyle({ fontFamily: f.id as FontFamily })}
-              className={`p-2.5 text-start rounded-xl border transition-all ${
+              onClick={() => updateStyle({ fontFamily: f.id })}
+              className={`p-2.5 text-start rounded-xl border transition-all cursor-pointer ${
                 style.fontFamily === f.id
                   ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold shadow-2xs ring-1 ring-blue-500/20'
                   : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
               } ${f.fontClass}`}
             >
               <div className="flex items-center justify-between">
-                <span className="truncate">{f.name}</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-sans">
+                <span className="truncate text-xs font-bold">{f.name}</span>
+                <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-sans shrink-0">
                   {f.badge}
                 </span>
               </div>
@@ -262,7 +384,7 @@ export const ThemeCustomizer: React.FC = () => {
                 key={s.id}
                 type="button"
                 onClick={() => updateStyle({ fontSize: s.id as FontSize })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all ${
+                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
                   style.fontSize === s.id
                     ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                     : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
@@ -279,23 +401,24 @@ export const ThemeCustomizer: React.FC = () => {
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 block truncate">
             {t.headingSize}
           </label>
-          <div className="grid grid-cols-3 gap-1.5 text-xs">
+          <div className="grid grid-cols-4 gap-1 text-xs">
             {[
-              { id: 'sm', label: 'Compact' },
-              { id: 'base', label: 'Standard' },
-              { id: 'lg', label: 'Bold' },
-            ].map((h) => (
+              { id: 'sm', label: 'S' },
+              { id: 'base', label: 'M' },
+              { id: 'lg', label: 'L' },
+              { id: 'xl', label: 'XL' },
+            ].map((hs) => (
               <button
-                key={h.id}
+                key={hs.id}
                 type="button"
-                onClick={() => updateStyle({ headingSize: h.id as any })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all ${
-                  (style.headingSize || 'base') === h.id
+                onClick={() => updateStyle({ headingSize: hs.id as any })}
+                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
+                  (style.headingSize || 'base') === hs.id
                     ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                     : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
                 }`}
               >
-                {h.label}
+                {hs.label}
               </button>
             ))}
           </div>
@@ -319,7 +442,7 @@ export const ThemeCustomizer: React.FC = () => {
                 key={lh.id}
                 type="button"
                 onClick={() => updateStyle({ lineHeight: lh.id as LineHeight })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all ${
+                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
                   (style.lineHeight || 'normal') === lh.id
                     ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                     : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
@@ -346,7 +469,7 @@ export const ThemeCustomizer: React.FC = () => {
                 key={ls.id}
                 type="button"
                 onClick={() => updateStyle({ letterSpacing: ls.id as LetterSpacing })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all ${
+                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
                   (style.letterSpacing || 'normal') === ls.id
                     ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                     : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
@@ -376,7 +499,7 @@ export const ThemeCustomizer: React.FC = () => {
                 key={m.id}
                 type="button"
                 onClick={() => updateStyle({ pageMargin: m.id as PageMargin })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all ${
+                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
                   (style.pageMargin || 'normal') === m.id
                     ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                     : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
@@ -395,14 +518,14 @@ export const ThemeCustomizer: React.FC = () => {
           </label>
           <div className="grid grid-cols-2 gap-1.5 text-xs">
             {[
-              { id: 'a4', label: 'A4 (210×297)' },
-              { id: 'letter', label: 'US Letter' },
+              { id: 'a4', label: 'A4' },
+              { id: 'letter', label: 'Letter' },
             ].map((p) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => updateStyle({ paperFormat: p.id as PaperFormat })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all ${
+                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
                   (style.paperFormat || 'a4') === p.id
                     ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                     : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
@@ -431,7 +554,7 @@ export const ThemeCustomizer: React.FC = () => {
               key={ps.id}
               type="button"
               onClick={() => updateStyle({ photoShape: ps.id as PhotoShape })}
-              className={`py-2 px-2 text-center rounded-xl border text-xs font-bold transition-all ${
+              className={`py-2 px-2 text-center rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                 (style.photoShape || 'circle') === ps.id
                   ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                   : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'

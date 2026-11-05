@@ -84,6 +84,10 @@ interface ResumeState {
   // Customization actions
   updateStyle: (style: Partial<ResumeCustomization['style']>) => void;
   moveSection: (index: number, direction: 'up' | 'down') => void;
+  reorderSections: (newOrder: string[]) => void;
+  resetSectionOrder: () => void;
+  setCustomSectionTitle: (sectionKey: string, title: string) => void;
+  toggleSectionVisibility: (sectionKey: string) => void;
 
   // Save sync
   triggerSave: () => Promise<void>;
@@ -477,6 +481,59 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
         customization: {
           ...state.customization,
           sectionOrder: order,
+        },
+        isDirty: true,
+      };
+    }),
+
+  reorderSections: (newOrder) =>
+    set((state) => ({
+      customization: {
+        ...state.customization,
+        sectionOrder: newOrder,
+      },
+      isDirty: true,
+    })),
+
+  resetSectionOrder: () =>
+    set((state) => ({
+      customization: {
+        ...state.customization,
+        sectionOrder: [
+          'personal',
+          'experience',
+          'education',
+          'skills',
+          'languages',
+          'projects',
+          'custom',
+        ],
+      },
+      isDirty: true,
+    })),
+
+  setCustomSectionTitle: (sectionKey, title) =>
+    set((state) => ({
+      customization: {
+        ...state.customization,
+        customSectionTitles: {
+          ...(state.customization.customSectionTitles || {}),
+          [sectionKey]: title,
+        },
+      },
+      isDirty: true,
+    })),
+
+  toggleSectionVisibility: (sectionKey) =>
+    set((state) => {
+      const hidden = state.customization.hiddenSections || [];
+      const isHidden = hidden.includes(sectionKey);
+      return {
+        customization: {
+          ...state.customization,
+          hiddenSections: isHidden
+            ? hidden.filter((k) => k !== sectionKey)
+            : [...hidden, sectionKey],
         },
         isDirty: true,
       };

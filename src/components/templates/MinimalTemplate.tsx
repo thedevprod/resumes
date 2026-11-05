@@ -1,7 +1,14 @@
 import React from 'react';
 import { ResumeContent, ResumeCustomization, ResumeLanguage } from '@/lib/types/resume';
-import { Mail, Phone, MapPin, Globe } from 'lucide-react';
+import { Mail, Phone, MapPin, Globe, ExternalLink } from 'lucide-react';
 import { getDir } from '@/lib/utils/fonts';
+import {
+  getSectionTitle,
+  isSectionHidden,
+  getDensityGap,
+  getTextSizes,
+  getHeaderStyles,
+} from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
   content: ResumeContent;
@@ -11,20 +18,12 @@ interface TemplateProps {
 
 export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customization, language }) => {
   const { personalInfo, workExperience, education, skills, languages, projects, customSections } = content;
-  const { style, sectionOrder } = customization;
+  const { style, sectionOrder, customSectionTitles, hiddenSections } = customization;
   const primaryColor = style?.primaryColor || '#0f172a';
   const dir = getDir(language);
 
-  const itemGap = style?.density === 'compact' ? 'space-y-2' : style?.density === 'spacious' ? 'space-y-4' : 'space-y-3';
-  const baseTextSize = style?.fontSize === 'sm' ? 'text-xs' : style?.fontSize === 'lg' ? 'text-base' : 'text-sm';
-  const headingTextSize =
-    style?.headingSize === 'sm'
-      ? 'text-xs font-bold'
-      : style?.headingSize === 'lg'
-      ? 'text-sm font-black'
-      : style?.headingSize === 'xl'
-      ? 'text-base font-black'
-      : 'text-xs font-bold';
+  const itemGap = getDensityGap(style?.density);
+  const { baseTextSize, headingTextSize } = getTextSizes(style?.fontSize, style?.headingSize);
 
   const marginPadding =
     style?.pageMargin === 'compact' ? 'p-6 sm:p-7' : style?.pageMargin === 'spacious' ? 'p-10 sm:p-12' : 'p-8 sm:p-10';
@@ -37,28 +36,37 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       : 'rounded-full';
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
+  const headerStyleResult = getHeaderStyles(
+    { ...style, headerStyle: style?.headerStyle || 'minimal' },
+    primaryColor
+  );
 
   const renderSection = (sectionKey: string) => {
+    if (isSectionHidden(sectionKey, hiddenSections)) return null;
+
     switch (sectionKey) {
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-4">
-            <h2 className={`${headingTextSize} tracking-widest uppercase text-slate-400 mb-2`}>
-              {language === 'ar' ? 'الخبرة المهنية' : language === 'fr' ? 'Expérience' : 'Experience'}
+          <section key="experience" className="mb-5">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="border-s-2 ps-3" style={{ borderColor: primaryColor }}>
-                  <div className="flex justify-between items-baseline">
-                    <span className="font-black text-slate-900 text-sm">{exp.position}</span>
-                    <span className="text-xs text-slate-400">
+                <div key={exp.id}>
+                  <div className="flex justify-between items-baseline flex-wrap">
+                    <span className="font-bold text-slate-900 text-sm">{exp.position}</span>
+                    <span className="text-xs text-slate-500 font-mono">
                       {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
                     </span>
                   </div>
-                  <div className="text-xs font-semibold text-slate-700">{exp.company} {exp.location && `• ${exp.location}`}</div>
+                  <div className="text-xs text-slate-600 mb-1">
+                    <span className="font-semibold text-slate-800">{exp.company}</span>
+                    {exp.location && <span>, {exp.location}</span>}
+                  </div>
                   {exp.description && (
-                    <p className={`text-slate-600 mt-1 whitespace-pre-line ${baseTextSize}`}>
+                    <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>
                       {exp.description}
                     </p>
                   )}
@@ -71,22 +79,24 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-4">
-            <h2 className={`${headingTextSize} tracking-widest uppercase text-slate-400 mb-2`}>
-              {language === 'ar' ? 'التعليم' : language === 'fr' ? 'Formation' : 'Education'}
+          <section key="education" className="mb-5">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="border-s-2 ps-3" style={{ borderColor: primaryColor }}>
-                  <div className="flex justify-between items-baseline">
-                    <span className="font-black text-slate-900 text-sm">{edu.degree} {edu.field && `in ${edu.field}`}</span>
-                    <span className="text-xs text-slate-400">
+                <div key={edu.id}>
+                  <div className="flex justify-between items-baseline flex-wrap">
+                    <span className="font-bold text-slate-900 text-sm">
+                      {edu.degree} {edu.field && `• ${edu.field}`}
+                    </span>
+                    <span className="text-xs text-slate-500 font-mono">
                       {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
                     </span>
                   </div>
-                  <div className="text-xs font-semibold text-slate-600">{edu.institution}</div>
+                  <div className="text-xs text-slate-600 mb-1">{edu.institution}</div>
                   {edu.description && (
-                    <p className={`text-slate-600 mt-0.5 ${baseTextSize}`}>{edu.description}</p>
+                    <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>{edu.description}</p>
                   )}
                 </div>
               ))}
@@ -97,50 +107,66 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-4">
-            <h2 className={`${headingTextSize} tracking-widest uppercase text-slate-400 mb-1.5`}>
-              {language === 'ar' ? 'المهارات' : language === 'fr' ? 'Compétences' : 'Skills'}
+          <section key="skills" className="mb-5">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
             </h2>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              {skills.map((s) => s.name).join(' • ')}
-            </p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">
+              {skills.map((skill) => (
+                <span key={skill.id} className="font-medium">
+                  {skill.name}
+                  {skill.level && <span className="text-slate-400 ms-0.5">({skill.level}/5)</span>}
+                </span>
+              ))}
+            </div>
           </section>
         );
 
       case 'languages':
         if (!languages || languages.length === 0) return null;
         return (
-          <section key="languages" className="mb-4">
-            <h2 className={`${headingTextSize} tracking-widest uppercase text-slate-400 mb-1.5`}>
-              {language === 'ar' ? 'اللغات' : language === 'fr' ? 'Langues' : 'Languages'}
+          <section key="languages" className="mb-5">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              {languages.map((l) => `${l.name} (${l.proficiency})`).join(' • ')}
-            </p>
+            <div className="flex flex-wrap gap-4 text-xs text-slate-700">
+              {languages.map((lang) => (
+                <span key={lang.id}>
+                  <strong className="font-semibold text-slate-900">{lang.name}:</strong>{' '}
+                  <span className="text-slate-500">{lang.proficiency}</span>
+                </span>
+              ))}
+            </div>
           </section>
         );
 
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-4">
-            <h2 className={`${headingTextSize} tracking-widest uppercase text-slate-400 mb-2`}>
-              {language === 'ar' ? 'المشاريع' : language === 'fr' ? 'Projets' : 'Projects'}
+          <section key="projects" className="mb-5">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id} className="border-s-2 ps-3" style={{ borderColor: primaryColor }}>
-                  <div className="font-black text-slate-900 text-sm flex items-center gap-1.5">
-                    <span>{proj.title}</span>
-                    {proj.url && (
-                      <span className="text-[11px] font-normal text-slate-400">({proj.url.replace(/^https?:\/\//, '')})</span>
-                    )}
+                <div key={proj.id}>
+                  <div className="flex justify-between items-center">
+                    <span className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                      <span>{proj.title}</span>
+                      {proj.url && (
+                        <a href={proj.url} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-blue-600">
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </span>
                   </div>
                   {proj.description && (
-                    <p className={`text-slate-600 mt-0.5 ${baseTextSize}`}>{proj.description}</p>
+                    <p className={`text-slate-700 mt-0.5 ${baseTextSize}`}>{proj.description}</p>
                   )}
                   {proj.technologies && proj.technologies.length > 0 && (
-                    <p className="text-[11px] text-slate-500 mt-0.5">{proj.technologies.join(', ')}</p>
+                    <div className="text-[11px] text-slate-500 font-mono mt-1">
+                      {proj.technologies.join(' · ')}
+                    </div>
                   )}
                 </div>
               ))}
@@ -153,24 +179,22 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
         return (
           <div key="custom" className="space-y-4">
             {customSections.map((section) => (
-              <section key={section.id} className="mb-4">
-                <h2 className={`${headingTextSize} tracking-widest uppercase text-slate-400 mb-2`}>
-                  {section.title}
+              <section key={section.id} className="mb-5">
+                <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+                  <span>{section.title}</span>
                 </h2>
                 <div className={itemGap}>
                   {section.items.map((item) => (
-                    <div key={item.id} className="border-s-2 ps-3" style={{ borderColor: primaryColor }}>
-                      <div className="flex justify-between items-baseline">
-                        <span className="font-black text-slate-900 text-sm">{item.title}</span>
+                    <div key={item.id}>
+                      <div className="flex justify-between items-baseline flex-wrap">
+                        <span className="font-bold text-slate-900 text-sm">{item.title}</span>
                         {item.date && (
-                          <span className="text-xs text-slate-400">{item.date}</span>
+                          <span className="text-xs text-slate-500 font-mono">{item.date}</span>
                         )}
                       </div>
-                      {item.subtitle && (
-                        <div className="text-xs text-slate-600 italic">{item.subtitle}</div>
-                      )}
+                      {item.subtitle && <div className="text-xs text-slate-600 mb-0.5">{item.subtitle}</div>}
                       {item.description && (
-                        <p className={`text-slate-600 mt-0.5 ${baseTextSize}`}>
+                        <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>
                           {item.description}
                         </p>
                       )}
@@ -192,46 +216,51 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       dir={dir}
       className={`resume-paper w-full min-h-[297mm] ${marginPadding} bg-white text-slate-800 shadow-md font-sans`}
     >
-      {/* Minimal Header */}
-      <header className="mb-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-4">
+      {/* Minimalist Asymmetric Header */}
+      <header className="pb-6 mb-6 border-b border-slate-200 flex justify-between items-start gap-4 flex-wrap sm:flex-nowrap">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">
+          <h1 className="text-3xl sm:text-4xl font-light tracking-tight text-slate-950">
             {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
           </h1>
-          <p className="text-sm font-bold text-slate-600 mt-0.5">
+          <p className="text-xs font-semibold tracking-widest uppercase mt-1" style={{ color: primaryColor }}>
             {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
           </p>
-
-          <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2.5 text-xs text-slate-500">
-            {personalInfo.email && <span>{personalInfo.email}</span>}
-            {personalInfo.phone && <span dir="ltr">• {personalInfo.phone}</span>}
-            {personalInfo.location && <span>• {personalInfo.location}</span>}
-            {personalInfo.website && (
-              <span>• {personalInfo.website.replace(/^https?:\/\//, '')}</span>
-            )}
-          </div>
-
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-600 max-w-2xl ${baseTextSize}`}>
+            <p className={`mt-3 text-slate-600 max-w-xl leading-relaxed ${baseTextSize}`}>
               {personalInfo.summary}
             </p>
           )}
         </div>
 
-        {showPhoto && (
-          <img
-            src={personalInfo.avatarUrl}
-            alt={personalInfo.fullName}
-            className={`w-20 h-20 object-cover border border-slate-200 shrink-0 ${photoBorderRadius}`}
-          />
-        )}
+        {/* Minimal Contact Box */}
+        <div className="text-xs text-slate-600 space-y-1 shrink-0 text-start sm:text-end">
+          {showPhoto && (
+            <div className="mb-2 flex sm:justify-end">
+              <img
+                src={personalInfo.avatarUrl}
+                alt={personalInfo.fullName}
+                className={`w-20 h-20 object-cover ${photoBorderRadius}`}
+              />
+            </div>
+          )}
+          {personalInfo.email && <div className="break-all">{personalInfo.email}</div>}
+          {personalInfo.phone && <div dir="ltr">{personalInfo.phone}</div>}
+          {personalInfo.location && <div>{personalInfo.location}</div>}
+          {personalInfo.website && (
+            <div>
+              <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline">
+                {personalInfo.website.replace(/^https?:\/\//, '')}
+              </a>
+            </div>
+          )}
+        </div>
       </header>
 
       {/* Sections */}
       <div className="space-y-4">
         {sectionOrder
           .filter((k) => k !== 'personal')
-          .map((key) => renderSection(key))}
+          .map((k) => renderSection(k))}
       </div>
     </div>
   );

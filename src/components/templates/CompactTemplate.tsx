@@ -1,0 +1,284 @@
+import React from 'react';
+import { ResumeContent, ResumeCustomization, ResumeLanguage } from '@/lib/types/resume';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Globe,
+  ExternalLink,
+  Briefcase,
+  GraduationCap,
+  Code2,
+  Languages,
+  FolderGit2,
+  Sparkles,
+} from 'lucide-react';
+import { getDir } from '@/lib/utils/fonts';
+import {
+  getSectionTitle,
+  isSectionHidden,
+  getTextSizes,
+  getHeaderStyles,
+} from '@/lib/utils/templateHelpers';
+
+interface TemplateProps {
+  content: ResumeContent;
+  customization: ResumeCustomization;
+  language: ResumeLanguage;
+}
+
+export const CompactTemplate: React.FC<TemplateProps> = ({ content, customization, language }) => {
+  const { personalInfo, workExperience, education, skills, languages, projects, customSections } = content;
+  const { style, sectionOrder, customSectionTitles, hiddenSections } = customization;
+  const primaryColor = style?.primaryColor || '#0369a1';
+  const dir = getDir(language);
+
+  const { baseTextSize, headingTextSize } = getTextSizes(style?.fontSize || 'sm', style?.headingSize || 'sm');
+  const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
+  const photoBorderRadius =
+    style?.photoShape === 'square'
+      ? 'rounded-none'
+      : style?.photoShape === 'rounded'
+      ? 'rounded-xl'
+      : 'rounded-full';
+
+  const showIcons = style?.showIcons !== false;
+  const headerStyleResult = getHeaderStyles(
+    { ...style, headerStyle: style?.headerStyle || 'underlined', headerLineThickness: 'thin' },
+    primaryColor
+  );
+
+  const renderSection = (sectionKey: string) => {
+    if (isSectionHidden(sectionKey, hiddenSections)) return null;
+
+    switch (sectionKey) {
+      case 'experience':
+        if (!workExperience || workExperience.length === 0) return null;
+        return (
+          <section key="experience" className="mb-3">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`} style={headerStyleResult.inlineStyle}>
+              {showIcons && <Briefcase className="w-3.5 h-3.5 shrink-0" />}
+              <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
+            </h2>
+            <div className="space-y-2">
+              {workExperience.map((exp) => (
+                <div key={exp.id}>
+                  <div className="flex justify-between items-baseline flex-wrap gap-1">
+                    <span className="font-bold text-slate-900 text-xs">
+                      {exp.position} <span className="font-semibold" style={{ color: primaryColor }}>• {exp.company}</span>
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-medium">
+                      {exp.startDate} – {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
+                      {exp.location && ` | ${exp.location}`}
+                    </span>
+                  </div>
+                  {exp.description && (
+                    <p className={`text-slate-700 whitespace-pre-line leading-snug text-xs mt-0.5`}>
+                      {exp.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'education':
+        if (!education || education.length === 0) return null;
+        return (
+          <section key="education" className="mb-3">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`} style={headerStyleResult.inlineStyle}>
+              {showIcons && <GraduationCap className="w-3.5 h-3.5 shrink-0" />}
+              <span>{getSectionTitle('education', language, customSectionTitles)}</span>
+            </h2>
+            <div className="space-y-1.5">
+              {education.map((edu) => (
+                <div key={edu.id} className="flex justify-between items-baseline flex-wrap gap-1">
+                  <div>
+                    <span className="font-bold text-slate-900 text-xs">
+                      {edu.degree} {edu.field && `in ${edu.field}`}
+                    </span>
+                    <span className="text-xs text-slate-600"> — {edu.institution}</span>
+                  </div>
+                  <span className="text-[10px] text-slate-500">
+                    {edu.startDate} – {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'skills':
+        if (!skills || skills.length === 0) return null;
+        return (
+          <section key="skills" className="mb-3">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`} style={headerStyleResult.inlineStyle}>
+              {showIcons && <Code2 className="w-3.5 h-3.5 shrink-0" />}
+              <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
+            </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {skills.map((skill) => (
+                <span
+                  key={skill.id}
+                  className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200/70"
+                >
+                  {skill.name}
+                  {skill.level && <span className="ms-1 text-[9px] text-slate-400">({skill.level}/5)</span>}
+                </span>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'languages':
+        if (!languages || languages.length === 0) return null;
+        return (
+          <section key="languages" className="mb-3">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`} style={headerStyleResult.inlineStyle}>
+              {showIcons && <Languages className="w-3.5 h-3.5 shrink-0" />}
+              <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
+            </h2>
+            <div className="flex flex-wrap gap-2 text-xs">
+              {languages.map((l) => (
+                <span key={l.id} className="text-slate-800">
+                  <strong className="font-bold">{l.name}:</strong> <span className="text-slate-600">{l.proficiency}</span>
+                </span>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'projects':
+        if (!projects || projects.length === 0) return null;
+        return (
+          <section key="projects" className="mb-3">
+            <h2 className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`} style={headerStyleResult.inlineStyle}>
+              {showIcons && <FolderGit2 className="w-3.5 h-3.5 shrink-0" />}
+              <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
+            </h2>
+            <div className="space-y-1.5">
+              {projects.map((proj) => (
+                <div key={proj.id}>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-slate-900 text-xs">{proj.title}</span>
+                    {proj.url && (
+                      <a href={proj.url} target="_blank" rel="noreferrer" className="text-blue-600">
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                    {proj.technologies && proj.technologies.length > 0 && (
+                      <span className="text-[10px] text-slate-500 ms-1">
+                        [{proj.technologies.join(', ')}]
+                      </span>
+                    )}
+                  </div>
+                  {proj.description && (
+                    <p className="text-xs text-slate-700 leading-snug">{proj.description}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'custom':
+        if (!customSections || customSections.length === 0) return null;
+        return (
+          <div key="custom" className="space-y-3">
+            {customSections.map((section) => (
+              <section key={section.id} className="mb-3">
+                <h2 className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`} style={headerStyleResult.inlineStyle}>
+                  {showIcons && <Sparkles className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{section.title}</span>
+                </h2>
+                <div className="space-y-1.5">
+                  {section.items.map((item) => (
+                    <div key={item.id}>
+                      <div className="flex justify-between items-baseline text-xs">
+                        <span className="font-bold text-slate-900">{item.title}</span>
+                        {item.date && <span className="text-[10px] text-slate-500">{item.date}</span>}
+                      </div>
+                      {item.description && (
+                        <p className="text-xs text-slate-700 leading-snug">{item.description}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div dir={dir} className="resume-paper w-full min-h-[297mm] p-6 bg-white text-slate-800 shadow-md font-sans">
+      {/* Dense Single-Line Header */}
+      <header className="border-b-2 pb-2.5 mb-3 flex items-center justify-between gap-4" style={{ borderColor: primaryColor }}>
+        <div className="flex items-center gap-4">
+          {showPhoto && (
+            <img
+              src={personalInfo.avatarUrl}
+              alt={personalInfo.fullName}
+              className={`w-14 h-14 object-cover border ${photoBorderRadius}`}
+              style={{ borderColor: primaryColor }}
+            />
+          )}
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight leading-tight">
+              {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
+            </h1>
+            <p className="text-xs font-bold" style={{ color: primaryColor }}>
+              {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
+            </p>
+          </div>
+        </div>
+
+        {/* Condensed Contact List */}
+        <div className="text-[11px] text-slate-600 flex flex-wrap gap-x-3 gap-y-1 justify-end max-w-xs text-end">
+          {personalInfo.email && (
+            <span className="flex items-center gap-1">
+              <Mail className="w-3 h-3 text-slate-400" />
+              {personalInfo.email}
+            </span>
+          )}
+          {personalInfo.phone && (
+            <span className="flex items-center gap-1">
+              <Phone className="w-3 h-3 text-slate-400" />
+              <span dir="ltr">{personalInfo.phone}</span>
+            </span>
+          )}
+          {personalInfo.location && (
+            <span className="flex items-center gap-1">
+              <MapPin className="w-3 h-3 text-slate-400" />
+              {personalInfo.location}
+            </span>
+          )}
+          {personalInfo.website && (
+            <span className="flex items-center gap-1">
+              <Globe className="w-3 h-3 text-slate-400" />
+              {personalInfo.website.replace(/^https?:\/\//, '')}
+            </span>
+          )}
+        </div>
+      </header>
+
+      {personalInfo.summary && (
+        <div className="mb-3 text-xs text-slate-700 leading-relaxed bg-slate-50/70 p-2 rounded border border-slate-200/60">
+          {personalInfo.summary}
+        </div>
+      )}
+
+      {/* Render sections in user order */}
+      <div className="space-y-2">
+        {sectionOrder
+          .filter((k) => k !== 'personal')
+          .map((k) => renderSection(k))}
+      </div>
+    </div>
+  );
+};

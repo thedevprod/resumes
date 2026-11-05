@@ -1,15 +1,27 @@
 import { z } from 'zod';
 
 export type ResumeLanguage = 'ar' | 'en' | 'fr';
-export type TemplateId = 'modern' | 'classic' | 'minimal';
+export type TemplateId = 'modern' | 'classic' | 'minimal' | 'executive' | 'compact' | 'creative';
 export type Density = 'compact' | 'normal' | 'spacious';
-export type FontFamily = 'inter' | 'cairo' | 'tajawal' | 'roboto' | 'merriweather' | 'amiri';
+export type FontFamily =
+  | 'inter'
+  | 'roboto'
+  | 'merriweather'
+  | 'playfair'
+  | 'outfit'
+  | 'lora'
+  | 'jetbrains'
+  | 'cairo'
+  | 'tajawal'
+  | 'amiri'
+  | 'almarai'
+  | 'changa';
 export type FontSize = 'sm' | 'base' | 'lg';
 export type LineHeight = 'tight' | 'normal' | 'relaxed';
 export type LetterSpacing = 'tight' | 'normal' | 'wide';
 export type PageMargin = 'compact' | 'normal' | 'spacious';
 export type PaperFormat = 'a4' | 'letter';
-export type HeaderStyle = 'underlined' | 'filled' | 'left-accent' | 'minimal';
+export type HeaderStyle = 'underlined' | 'double-underline' | 'left-accent' | 'filled' | 'minimal' | 'badge';
 export type PhotoShape = 'circle' | 'rounded' | 'square' | 'hidden';
 
 export interface ResumeStyle {
@@ -24,6 +36,8 @@ export interface ResumeStyle {
   pageMargin?: PageMargin;
   paperFormat?: PaperFormat;
   headerStyle?: HeaderStyle;
+  headerLineThickness?: 'thin' | 'medium' | 'thick';
+  showIcons?: boolean;
   photoShape?: PhotoShape;
   showPageNumbers?: boolean;
 }
@@ -109,6 +123,8 @@ export interface ResumeContent {
 export interface ResumeCustomization {
   style: ResumeStyle;
   sectionOrder: string[];
+  customSectionTitles?: Record<string, string>;
+  hiddenSections?: string[];
 }
 
 // Zod validation schemas for forms and API routes
@@ -194,7 +210,22 @@ export const resumeCustomizationSchema = z.object({
   style: z.object({
     primaryColor: z.string().default('#1e40af'),
     accentColor: z.string().optional().default('#64748b'),
-    fontFamily: z.enum(['inter', 'cairo', 'tajawal', 'roboto', 'merriweather', 'amiri']).default('inter'),
+    fontFamily: z
+      .enum([
+        'inter',
+        'roboto',
+        'merriweather',
+        'playfair',
+        'outfit',
+        'lora',
+        'jetbrains',
+        'cairo',
+        'tajawal',
+        'amiri',
+        'almarai',
+        'changa',
+      ])
+      .default('inter'),
     density: z.enum(['compact', 'normal', 'spacious']).default('normal'),
     fontSize: z.enum(['sm', 'base', 'lg']).default('base'),
     headingSize: z.enum(['sm', 'base', 'lg', 'xl']).optional().default('base'),
@@ -202,7 +233,12 @@ export const resumeCustomizationSchema = z.object({
     letterSpacing: z.enum(['tight', 'normal', 'wide']).optional().default('normal'),
     pageMargin: z.enum(['compact', 'normal', 'spacious']).optional().default('normal'),
     paperFormat: z.enum(['a4', 'letter']).optional().default('a4'),
-    headerStyle: z.enum(['underlined', 'filled', 'left-accent', 'minimal']).optional().default('underlined'),
+    headerStyle: z
+      .enum(['underlined', 'double-underline', 'left-accent', 'filled', 'minimal', 'badge'])
+      .optional()
+      .default('underlined'),
+    headerLineThickness: z.enum(['thin', 'medium', 'thick']).optional().default('medium'),
+    showIcons: z.boolean().optional().default(true),
     photoShape: z.enum(['circle', 'rounded', 'square', 'hidden']).optional().default('circle'),
     showPageNumbers: z.boolean().optional().default(false),
   }),
@@ -215,5 +251,7 @@ export const resumeCustomizationSchema = z.object({
     'projects',
     'custom',
   ]),
+  customSectionTitles: z.record(z.string(), z.string()).optional().default({}),
+  hiddenSections: z.array(z.string()).optional().default([]),
 });
 

@@ -6,14 +6,25 @@ export function getFontFamilyClass(font: FontFamily): string {
       return 'font-cairo';
     case 'tajawal':
       return 'font-tajawal';
-    case 'inter':
-      return 'font-inter';
+    case 'amiri':
+      return 'font-amiri';
+    case 'almarai':
+      return 'font-almarai';
+    case 'changa':
+      return 'font-changa';
     case 'roboto':
       return 'font-roboto';
     case 'merriweather':
       return 'font-merriweather';
-    case 'amiri':
-      return 'font-amiri';
+    case 'playfair':
+      return 'font-playfair';
+    case 'outfit':
+      return 'font-outfit';
+    case 'lora':
+      return 'font-lora';
+    case 'jetbrains':
+      return 'font-jetbrains';
+    case 'inter':
     default:
       return 'font-inter';
   }
@@ -37,4 +48,3 @@ export function isRTL(lang: ResumeLanguage | 'ar' | 'en' | 'fr'): boolean {
 export function getDir(lang: ResumeLanguage | 'ar' | 'en' | 'fr'): 'rtl' | 'ltr' {
   return isRTL(lang) ? 'rtl' : 'ltr';
 }
-

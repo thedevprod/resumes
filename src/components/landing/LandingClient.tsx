@@ -34,11 +34,13 @@ export const LandingClient: React.FC = () => {
   const handleGuestLogin = async (templateId?: string) => {
     setIsLoadingGuest(true);
     try {
-      const res = await fetch('/api/auth/guest', { method: 'POST' });
-      router.push('/editor/guest');
+      await fetch('/api/auth/guest', { method: 'POST' });
+      const query = templateId ? `?template=${templateId}` : '';
+      router.push(`/editor/guest${query}`);
     } catch (err) {
       console.error(err);
-      router.push('/editor/guest');
+      const query = templateId ? `?template=${templateId}` : '';
+      router.push(`/editor/guest${query}`);
     } finally {
       setIsLoadingGuest(false);
     }
@@ -144,6 +146,83 @@ export const LandingClient: React.FC = () => {
             <div className="border-s-2 border-purple-500 ps-2 space-y-1">
               <div className="h-1.5 w-20 bg-white rounded-sm" />
               <div className="h-1 w-full bg-slate-700 rounded-sm" />
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'executive' as const,
+      name: 'Executive Leadership',
+      category: 'C-Suite, Directors & VPs',
+      tagline: 'Distinguished dual-tone banner layout with strategic leadership highlights.',
+      accent: 'from-slate-700 to-slate-900',
+      bgTag: 'bg-slate-500/10 text-slate-300 border-slate-500/20',
+      features: ['Dual-Tone Executive Header', 'Strategic Mission Quote', 'Corporate Career Grid', 'High-Impact Board Ready'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex flex-col justify-between overflow-hidden text-[9px] shadow-inner select-none">
+          <div className="bg-slate-800 p-2 rounded-lg space-y-1 border-b border-blue-400/40">
+            <div className="h-2.5 w-28 bg-white rounded-sm font-bold" />
+            <div className="h-1.5 w-20 bg-blue-300 rounded-sm" />
+          </div>
+          <div className="space-y-1.5 pt-1">
+            <div className="h-1.5 w-16 bg-slate-400 rounded-sm" />
+            <div className="border-s-2 border-slate-500 ps-1.5 space-y-1">
+              <div className="h-1 w-full bg-slate-700 rounded-sm" />
+              <div className="h-1 w-3/4 bg-slate-700 rounded-sm" />
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'compact' as const,
+      name: 'Compact Density',
+      category: 'Engineering & Data Science',
+      tagline: 'High-density 1-page engineering format engineered to maximize content impact.',
+      accent: 'from-sky-600 to-cyan-600',
+      bgTag: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+      features: ['Single-Page Density Engine', 'Inline Tech & Metrics', 'Space-Efficient Dividers', 'Zero Page Spillover'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex flex-col justify-between overflow-hidden text-[9px] shadow-inner select-none">
+          <div className="flex justify-between items-center border-b border-sky-500 pb-1.5">
+            <div className="h-2.5 w-24 bg-white rounded-sm font-bold" />
+            <div className="h-1.5 w-16 bg-sky-400 rounded-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <div className="h-1.5 w-14 bg-sky-400 rounded-sm" />
+            <div className="h-1 w-full bg-slate-700 rounded-sm" />
+            <div className="h-1 w-5/6 bg-slate-700 rounded-sm" />
+            <div className="flex gap-1 pt-1">
+              <div className="h-2 w-8 bg-slate-800 rounded-xs" />
+              <div className="h-2 w-8 bg-slate-800 rounded-xs" />
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'creative' as const,
+      name: 'Creative Portfolio',
+      category: 'Design, Product & Media',
+      tagline: 'Asymmetric colored pillar with vibrant tags and graphic project showcases.',
+      accent: 'from-purple-600 to-pink-600',
+      bgTag: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+      features: ['Gradient Accent Pillar', 'Modern Skill Badges', 'Showcase Project Cards', 'Dynamic Visual Rhythm'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex gap-2 overflow-hidden text-[9px] shadow-inner select-none">
+          <div className="w-1/3 bg-gradient-to-b from-purple-700 to-indigo-900 rounded-lg p-1.5 space-y-1">
+            <div className="w-6 h-6 rounded-full bg-white/20 mx-auto" />
+            <div className="h-1.5 w-10 bg-white/80 rounded-xs mx-auto" />
+            <div className="h-1 w-12 bg-white/50 rounded-xs mx-auto" />
+          </div>
+          <div className="flex-1 space-y-1.5">
+            <div className="h-2.5 w-20 bg-white rounded-sm font-bold" />
+            <div className="h-1.5 w-14 bg-purple-400 rounded-sm" />
+            <div className="h-1 w-full bg-slate-700 rounded-sm" />
+            <div className="p-1.5 rounded bg-slate-800/80 border border-slate-700">
+              <div className="h-1.5 w-16 bg-white/80 rounded-xs mb-1" />
+              <div className="h-1 w-full bg-slate-700 rounded-xs" />
             </div>
           </div>
         </div>

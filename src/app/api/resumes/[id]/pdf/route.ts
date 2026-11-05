@@ -91,7 +91,7 @@ export async function GET(
       // Fallback instruction
       return NextResponse.json(
         {
-          error: 'Cloudflare Browser Rendering encountered an issue',
+          error: 'PDF rendering encountered a temporary issue',
           fallbackUrl: `/render/${id}?token=${INTERNAL_SECRET}&action=print`,
         },
         { status: 502 }
@@ -99,11 +99,10 @@ export async function GET(
     }
   }
 
-  // When running locally or without Cloudflare Browser Rendering paid add-on,
-  // return redirect instruction or renderUrl for client-side print
+  // Fallback to high-resolution vector print render
   return NextResponse.json({
     status: 'client_fallback',
-    message: 'Cloudflare Browser Rendering binding MY_BROWSER is available when deployed to Cloudflare with Browser Rendering enabled.',
+    message: 'Rendering PDF via High-Resolution Vector Export.',
     renderUrl: `/render/${id}?token=${INTERNAL_SECRET}&action=print`,
   });
 }

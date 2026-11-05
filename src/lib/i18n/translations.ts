@@ -23,6 +23,9 @@ export interface Translations {
   templateModern: string;
   templateClassic: string;
   templateMinimal: string;
+  templateExecutive: string;
+  templateCompact: string;
+  templateCreative: string;
   themeCustomization: string;
   primaryColor: string;
   typography: string;
@@ -131,6 +134,9 @@ export const translations: Record<UILanguage, Translations> = {
     templateModern: 'Modern Executive',
     templateClassic: 'Classic Professional',
     templateMinimal: 'Minimalist Tech',
+    templateExecutive: 'Executive Leadership',
+    templateCompact: 'Compact Density',
+    templateCreative: 'Creative Portfolio',
     themeCustomization: 'Theme & Layout Settings',
     primaryColor: 'Primary & Accent Color',
     typography: 'Typography & Font Family',
@@ -237,6 +243,9 @@ export const translations: Record<UILanguage, Translations> = {
     templateModern: 'عصري تنفيذي (شريط جانبي)',
     templateClassic: 'كلاسيكي رسمي (عمود واحد)',
     templateMinimal: 'بسيط تقني (مركّز)',
+    templateExecutive: 'قيادي تنفيذي (C-Level)',
+    templateCompact: 'عالي الكثافة (صفحة واحدة)',
+    templateCreative: 'إبداعي وتصميمي',
     themeCustomization: 'إعدادات المظهر والتصميم',
     primaryColor: 'اللون الرئيسي والفرعي',
     typography: 'نوع الخط والطباعة',
@@ -343,6 +352,9 @@ export const translations: Record<UILanguage, Translations> = {
     templateModern: 'Moderne Exécutif',
     templateClassic: 'Classique Professionnel',
     templateMinimal: 'Minimaliste Tech',
+    templateExecutive: 'Leadership Exécutif',
+    templateCompact: 'Haute Densité (1 Page)',
+    templateCreative: 'Portfolio Créatif',
     themeCustomization: 'Paramètres du thème et mise en page',
     primaryColor: 'Couleur principale et nuances',
     typography: 'Typographie et Polices',

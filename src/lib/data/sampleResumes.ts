@@ -25,6 +25,8 @@ export const defaultCustomization: ResumeCustomization = {
     'projects',
     'custom',
   ],
+  customSectionTitles: {},
+  hiddenSections: [],
 };
 
 export const sampleResumes: Record<ResumeLanguage, { title: string; content: ResumeContent; customization: ResumeCustomization }> = {
