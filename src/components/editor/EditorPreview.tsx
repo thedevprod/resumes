@@ -238,7 +238,7 @@ export const EditorPreview: React.FC = () => {
         className="flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start focus:outline-none focus:ring-1 focus:ring-blue-500/20"
       >
         <div
-          className="transition-transform duration-100 ease-out origin-top shadow-2xl rounded-sm ring-1 ring-slate-900/10 mb-12"
+          className="transition-transform duration-100 ease-out origin-top mb-16"
           style={{ width: paperWidth }}
         >
           <ResumeDocument

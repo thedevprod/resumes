@@ -40,6 +40,12 @@ export interface ResumeStyle {
   showIcons?: boolean;
   photoShape?: PhotoShape;
   showPageNumbers?: boolean;
+  // Precise numeric controls
+  customMarginMm?: number;
+  customFontSizePx?: number;
+  customHeadingSizePx?: number;
+  customLineHeight?: number;
+  customLetterSpacingEm?: number;
 }
 
 export interface PersonalInfo {
@@ -241,6 +247,11 @@ export const resumeCustomizationSchema = z.object({
     showIcons: z.boolean().optional().default(true),
     photoShape: z.enum(['circle', 'rounded', 'square', 'hidden']).optional().default('circle'),
     showPageNumbers: z.boolean().optional().default(false),
+    customMarginMm: z.number().min(5).max(35).optional().default(15),
+    customFontSizePx: z.number().min(9).max(20).optional().default(13),
+    customHeadingSizePx: z.number().min(12).max(30).optional().default(16),
+    customLineHeight: z.number().min(1.0).max(2.5).optional().default(1.4),
+    customLetterSpacingEm: z.number().min(-0.05).max(0.2).optional().default(0),
   }),
   sectionOrder: z.array(z.string()).default([
     'personal',

@@ -68,7 +68,9 @@ export function getDensityGap(density?: Density): string {
 
 export function getTextSizes(
   fontSize?: FontSize,
-  headingSize?: 'sm' | 'base' | 'lg' | 'xl'
+  headingSize?: 'sm' | 'base' | 'lg' | 'xl',
+  customFontSizePx?: number,
+  customHeadingSizePx?: number
 ) {
   const baseTextSize =
     fontSize === 'sm' ? 'text-xs' : fontSize === 'lg' ? 'text-base' : 'text-sm';
@@ -82,7 +84,25 @@ export function getTextSizes(
       ? 'text-lg font-black'
       : 'text-sm font-black';
 
-  return { baseTextSize, headingTextSize };
+  const baseInlineStyle = customFontSizePx ? { fontSize: `${customFontSizePx}px` } : undefined;
+  const headingInlineStyle = customHeadingSizePx ? { fontSize: `${customHeadingSizePx}px` } : undefined;
+
+  return { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle };
+}
+
+export function getMarginStyle(style?: ResumeStyle) {
+  if (style?.customMarginMm !== undefined && style?.customMarginMm !== null) {
+    return { padding: `${style.customMarginMm}mm` };
+  }
+  switch (style?.pageMargin) {
+    case 'compact':
+      return { padding: '10mm' };
+    case 'spacious':
+      return { padding: '20mm' };
+    case 'normal':
+    default:
+      return { padding: '15mm' };
+  }
 }
 
 export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
@@ -133,4 +153,3 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
       };
   }
 }
-

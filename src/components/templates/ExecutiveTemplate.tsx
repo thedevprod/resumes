@@ -21,6 +21,7 @@ import {
   getDensityGap,
   getTextSizes,
   getHeaderStyles,
+  getMarginStyle,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -37,9 +38,13 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize } = getTextSizes(style?.fontSize, style?.headingSize);
-  const marginPadding =
-    style?.pageMargin === 'compact' ? 'p-6 sm:p-7' : style?.pageMargin === 'spacious' ? 'p-10 sm:p-12' : 'p-8 sm:p-10';
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
+    style?.fontSize,
+    style?.headingSize,
+    style?.customFontSizePx,
+    style?.customHeadingSizePx
+  );
+  const marginStyle = getMarginStyle(style);
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const photoBorderRadius =
@@ -60,7 +65,10 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         if (!workExperience || workExperience.length === 0) return null;
         return (
           <section key="experience" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               {showIcons && <Briefcase className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
@@ -69,18 +77,21 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
                 <div key={exp.id} className="relative border-s-2 ps-3.5" style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-bold text-slate-950 text-sm tracking-tight">{exp.position}</h3>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
                       {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present') : exp.endDate}
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs text-slate-600 mb-1">
+                  <div className="flex justify-between text-xs text-slate-700 font-medium mb-1">
                     <span className="font-bold uppercase tracking-wider text-[11px]" style={{ color: primaryColor }}>
                       {exp.company}
                     </span>
                     {exp.location && <span>{exp.location}</span>}
                   </div>
                   {exp.description && (
-                    <p className={`text-slate-700 whitespace-pre-line leading-relaxed ${baseTextSize}`}>
+                    <p
+                      className={`text-slate-800 whitespace-pre-line leading-relaxed ${baseTextSize}`}
+                      style={baseInlineStyle}
+                    >
                       {exp.description}
                     </p>
                   )}
@@ -94,7 +105,10 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         if (!education || education.length === 0) return null;
         return (
           <section key="education" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
@@ -105,15 +119,15 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
                     <h3 className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </h3>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
                       {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
                     </span>
                   </div>
-                  <div className="text-xs font-semibold text-slate-600 mb-0.5" style={{ color: primaryColor }}>
+                  <div className="text-xs font-bold text-slate-700 mb-0.5" style={{ color: primaryColor }}>
                     {edu.institution}
                   </div>
                   {edu.description && (
-                    <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>{edu.description}</p>
+                    <p className={`text-slate-800 whitespace-pre-line ${baseTextSize}`} style={baseInlineStyle}>{edu.description}</p>
                   )}
                 </div>
               ))}
@@ -258,7 +272,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
   };
 
   return (
-    <div dir={dir} className="resume-paper w-full min-h-[297mm] bg-white text-slate-800 shadow-md font-sans">
+    <div dir={dir} className="resume-paper w-full min-h-[297mm] bg-white text-slate-800 shadow-md">
       {/* Executive Header Banner */}
       <header
         className="px-8 py-7 border-b"
@@ -329,7 +343,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       </header>
 
       {/* Main Body */}
-      <main className={marginPadding}>
+      <main style={marginStyle}>
         <div className="space-y-4">
           {sectionOrder
             .filter((key) => key !== 'personal')

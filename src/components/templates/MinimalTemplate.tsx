@@ -8,6 +8,7 @@ import {
   getDensityGap,
   getTextSizes,
   getHeaderStyles,
+  getMarginStyle,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -23,10 +24,13 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize } = getTextSizes(style?.fontSize, style?.headingSize);
-
-  const marginPadding =
-    style?.pageMargin === 'compact' ? 'p-6 sm:p-7' : style?.pageMargin === 'spacious' ? 'p-10 sm:p-12' : 'p-8 sm:p-10';
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
+    style?.fontSize,
+    style?.headingSize,
+    style?.customFontSizePx,
+    style?.customHeadingSizePx
+  );
+  const marginStyle = getMarginStyle(style);
 
   const photoBorderRadius =
     style?.photoShape === 'square'
@@ -49,24 +53,27 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
         if (!workExperience || workExperience.length === 0) return null;
         return (
           <section key="experience" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
                 <div key={exp.id}>
                   <div className="flex justify-between items-baseline flex-wrap">
-                    <span className="font-bold text-slate-900 text-sm">{exp.position}</span>
-                    <span className="text-xs text-slate-500 font-mono">
+                    <span className="font-bold text-slate-950 text-sm">{exp.position}</span>
+                    <span className="text-xs text-slate-700 font-mono font-semibold">
                       {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
                     </span>
                   </div>
-                  <div className="text-xs text-slate-600 mb-1">
-                    <span className="font-semibold text-slate-800">{exp.company}</span>
+                  <div className="text-xs text-slate-800 mb-1">
+                    <span className="font-bold text-slate-950">{exp.company}</span>
                     {exp.location && <span>, {exp.location}</span>}
                   </div>
                   {exp.description && (
-                    <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>
+                    <p className={`text-slate-800 whitespace-pre-line ${baseTextSize}`} style={baseInlineStyle}>
                       {exp.description}
                     </p>
                   )}
@@ -80,23 +87,26 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
         if (!education || education.length === 0) return null;
         return (
           <section key="education" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
                 <div key={edu.id}>
                   <div className="flex justify-between items-baseline flex-wrap">
-                    <span className="font-bold text-slate-900 text-sm">
+                    <span className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </span>
-                    <span className="text-xs text-slate-500 font-mono">
+                    <span className="text-xs text-slate-700 font-mono font-semibold">
                       {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
                     </span>
                   </div>
-                  <div className="text-xs text-slate-600 mb-1">{edu.institution}</div>
+                  <div className="text-xs font-semibold text-slate-800 mb-1">{edu.institution}</div>
                   {edu.description && (
-                    <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>{edu.description}</p>
+                    <p className={`text-slate-800 whitespace-pre-line ${baseTextSize}`} style={baseInlineStyle}>{edu.description}</p>
                   )}
                 </div>
               ))}
@@ -214,10 +224,11 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
   return (
     <div
       dir={dir}
-      className={`resume-paper w-full min-h-[297mm] ${marginPadding} bg-white text-slate-800 shadow-md font-sans`}
+      className="resume-paper w-full min-h-[297mm] bg-white text-slate-800 shadow-md"
+      style={marginStyle}
     >
       {/* Minimalist Asymmetric Header */}
-      <header className="pb-6 mb-6 border-b border-slate-200 flex justify-between items-start gap-4 flex-wrap sm:flex-nowrap">
+      <header className="pb-6 mb-6 border-b border-slate-300 flex justify-between items-start gap-4 flex-wrap sm:flex-nowrap">
         <div>
           <h1 className="text-3xl sm:text-4xl font-light tracking-tight text-slate-950">
             {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
@@ -226,14 +237,14 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
             {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
           </p>
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-600 max-w-xl leading-relaxed ${baseTextSize}`}>
+            <p className={`mt-3 text-slate-800 max-w-xl leading-relaxed ${baseTextSize}`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}
         </div>
 
         {/* Minimal Contact Box */}
-        <div className="text-xs text-slate-600 space-y-1 shrink-0 text-start sm:text-end">
+        <div className="text-xs text-slate-800 font-medium space-y-1 shrink-0 text-start sm:text-end">
           {showPhoto && (
             <div className="mb-2 flex sm:justify-end">
               <img
@@ -248,7 +259,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
           {personalInfo.location && <div>{personalInfo.location}</div>}
           {personalInfo.website && (
             <div>
-              <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline">
+              <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline font-semibold text-blue-700">
                 {personalInfo.website.replace(/^https?:\/\//, '')}
               </a>
             </div>

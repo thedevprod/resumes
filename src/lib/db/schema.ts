@@ -5,6 +5,10 @@ export const users = sqliteTable('users', {
   email: text('email').notNull().unique(),
   name: text('name'),
   avatarUrl: text('avatar_url'),
+  plan: text('plan').notNull().default('free'), // 'free' | 'plus' | 'full'
+  stripeCustomerId: text('stripe_customer_id'),
+  stripeSubscriptionId: text('stripe_subscription_id'),
+  subscriptionStatus: text('subscription_status').default('none'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 });
 

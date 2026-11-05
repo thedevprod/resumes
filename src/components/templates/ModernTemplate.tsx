@@ -20,6 +20,7 @@ import {
   getDensityGap,
   getTextSizes,
   getHeaderStyles,
+  getMarginStyle,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -35,10 +36,13 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize } = getTextSizes(style?.fontSize, style?.headingSize);
-
-  const marginPadding =
-    style?.pageMargin === 'compact' ? 'p-5' : style?.pageMargin === 'spacious' ? 'p-9' : 'p-7';
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
+    style?.fontSize,
+    style?.headingSize,
+    style?.customFontSizePx,
+    style?.customHeadingSizePx
+  );
+  const marginStyle = getMarginStyle(style);
 
   const photoBorderRadius =
     style?.photoShape === 'square'
@@ -59,7 +63,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         if (!workExperience || workExperience.length === 0) return null;
         return (
           <section key="experience" className="mb-4">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               {showIcons && <Briefcase className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
@@ -67,17 +74,20 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
               {workExperience.map((exp) => (
                 <div key={exp.id} className="relative">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
-                    <h3 className="font-black text-slate-900 text-sm">{exp.position}</h3>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                    <h3 className="font-black text-slate-950 text-sm">{exp.position}</h3>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
                       {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present') : exp.endDate}
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs text-slate-600 mb-1">
-                    <span className="font-semibold" style={{ color: primaryColor }}>{exp.company}</span>
+                  <div className="flex justify-between text-xs text-slate-700 font-medium mb-1">
+                    <span className="font-bold" style={{ color: primaryColor }}>{exp.company}</span>
                     {exp.location && <span>{exp.location}</span>}
                   </div>
                   {exp.description && (
-                    <p className={`text-slate-700 whitespace-pre-line leading-relaxed ${baseTextSize}`}>
+                    <p
+                      className={`text-slate-800 whitespace-pre-line leading-relaxed ${baseTextSize}`}
+                      style={baseInlineStyle}
+                    >
                       {exp.description}
                     </p>
                   )}
@@ -91,7 +101,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         if (!education || education.length === 0) return null;
         return (
           <section key="education" className="mb-4">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
@@ -99,18 +112,21 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
               {education.map((edu) => (
                 <div key={edu.id}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
-                    <h3 className="font-black text-slate-900 text-sm">
+                    <h3 className="font-black text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </h3>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
                       {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
                     </span>
                   </div>
-                  <div className="text-xs font-semibold text-slate-600 mb-1" style={{ color: primaryColor }}>
+                  <div className="text-xs font-bold text-slate-700 mb-1" style={{ color: primaryColor }}>
                     {edu.institution}
                   </div>
                   {edu.description && (
-                    <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>
+                    <p
+                      className={`text-slate-800 whitespace-pre-line ${baseTextSize}`}
+                      style={baseInlineStyle}
+                    >
                       {edu.description}
                     </p>
                   )}
@@ -124,7 +140,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         if (!projects || projects.length === 0) return null;
         return (
           <section key="projects" className="mb-4">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
@@ -132,24 +151,29 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
               {projects.map((proj) => (
                 <div key={proj.id}>
                   <div className="flex justify-between items-center">
-                    <h3 className="font-black text-slate-900 text-sm flex items-center gap-1.5">
+                    <h3 className="font-black text-slate-950 text-sm flex items-center gap-1.5">
                       <span>{proj.title}</span>
                       {proj.url && (
-                        <a href={proj.url} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-blue-600">
+                        <a href={proj.url} target="_blank" rel="noreferrer" className="text-blue-700 hover:text-blue-900 font-semibold">
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
                     </h3>
                   </div>
                   {proj.description && (
-                    <p className={`text-slate-700 mt-1 ${baseTextSize}`}>{proj.description}</p>
+                    <p
+                      className={`text-slate-800 mt-1 ${baseTextSize}`}
+                      style={baseInlineStyle}
+                    >
+                      {proj.description}
+                    </p>
                   )}
                   {proj.technologies && proj.technologies.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1.5">
                       {proj.technologies.map((tech, idx) => (
                         <span
                           key={idx}
-                          className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"
+                          className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800"
                         >
                           {tech}
                         </span>
@@ -168,7 +192,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           <div key="custom" className="space-y-4">
             {customSections.map((section) => (
               <section key={section.id} className="mb-4">
-                <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+                <h2
+                  className={`${headingTextSize} ${headerStyleResult.className}`}
+                  style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+                >
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
                   <span>{section.title}</span>
                 </h2>
@@ -176,16 +203,19 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                   {section.items.map((item) => (
                     <div key={item.id}>
                       <div className="flex justify-between items-baseline flex-wrap">
-                        <span className="font-black text-slate-900 text-sm">{item.title}</span>
+                        <span className="font-black text-slate-950 text-sm">{item.title}</span>
                         {item.date && (
-                          <span className="text-xs font-semibold text-slate-500">{item.date}</span>
+                          <span className="text-xs font-bold text-slate-700">{item.date}</span>
                         )}
                       </div>
                       {item.subtitle && (
-                        <div className="text-xs font-semibold text-slate-600 mb-1">{item.subtitle}</div>
+                        <div className="text-xs font-bold text-slate-700 mb-1">{item.subtitle}</div>
                       )}
                       {item.description && (
-                        <p className={`text-slate-700 whitespace-pre-line ${baseTextSize}`}>
+                        <p
+                          className={`text-slate-800 whitespace-pre-line ${baseTextSize}`}
+                          style={baseInlineStyle}
+                        >
                           {item.description}
                         </p>
                       )}
@@ -205,7 +235,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
   return (
     <div
       dir={dir}
-      className="resume-paper w-full min-h-[297mm] grid grid-cols-12 bg-white text-slate-800 shadow-md font-sans"
+      className="resume-paper w-full min-h-[297mm] grid grid-cols-12 bg-white text-slate-800 shadow-md"
     >
       {/* Left Sidebar - 4 columns */}
       <aside
@@ -325,17 +355,17 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       </aside>
 
       {/* Main Content - 8 columns */}
-      <main className={`col-span-8 ${marginPadding} flex flex-col justify-start`}>
+      <main className="col-span-8 flex flex-col justify-start" style={marginStyle}>
         {/* Header: Name, Title, Summary */}
-        <header className="mb-5 pb-4 border-b border-slate-200">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-tight">
+        <header className="mb-5 pb-4 border-b border-slate-300">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 leading-tight">
             {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
           </h1>
           <p className="text-sm sm:text-base font-bold mt-1" style={{ color: primaryColor }}>
             {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
           </p>
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-600 ${baseTextSize}`}>
+            <p className={`mt-3 text-slate-800 ${baseTextSize} leading-relaxed`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}

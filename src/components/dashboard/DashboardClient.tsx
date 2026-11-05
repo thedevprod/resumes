@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { SessionUser } from '@/lib/auth';
@@ -8,6 +8,7 @@ import { Resume } from '@/lib/db/schema';
 import { translations, UILanguage } from '@/lib/i18n/translations';
 import { ResumeLanguage, TemplateId } from '@/lib/types/resume';
 import { getDir, isRTL } from '@/lib/utils/fonts';
+import { PlanType, PLAN_CONFIGS } from '@/lib/stripe';
 import {
   Plus,
   FileText,
@@ -23,23 +24,106 @@ import {
   CheckCircle2,
   Layers,
   UserCheck,
+  Crown,
+  Zap,
+  Check,
+  X,
+  AlertTriangle,
+  CreditCard,
 } from 'lucide-react';
 
 interface DashboardClientProps {
   user: SessionUser;
   initialResumes: Resume[];
+  initialPlan?: PlanType;
 }
 
-export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialResumes }) => {
+export const DashboardClient: React.FC<DashboardClientProps> = ({
+  user,
+  initialResumes,
+  initialPlan = 'free',
+}) => {
   const router = useRouter();
   const [resumes, setResumes] = useState<Resume[]>(initialResumes);
+  const [plan, setPlan] = useState<PlanType>(initialPlan);
   const [uiLanguage, setUiLanguage] = useState<UILanguage>('en');
   const [isCreating, setIsCreating] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [billingPeriod, setBillingPeriod] = useState<'month' | 'year'>('month');
+  const [isCheckingOut, setIsCheckingOut] = useState<string | null>(null);
+  const [upgradeSuccessMessage, setUpgradeSuccessMessage] = useState<string | null>(null);
+
   const [newResumeLang, setNewResumeLang] = useState<ResumeLanguage>('en');
   const [newResumeTemplate, setNewResumeTemplate] = useState<TemplateId>('modern');
   const [newResumeTitle, setNewResumeTitle] = useState('');
   const [createModelFilter, setCreateModelFilter] = useState<'all' | 'corporate' | 'tech' | 'creative'>('all');
+
+  const planConfig = PLAN_CONFIGS[plan] || PLAN_CONFIGS.free;
+  const maxResumes = planConfig.maxResumes;
+  const isLimitReached = resumes.length >= maxResumes;
+
+  // On mount: check for Stripe Checkout return
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session_id');
+    const upgrade = params.get('upgrade');
+
+    if (sessionId && upgrade === 'success') {
+      fetch('/api/stripe/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && data.plan) {
+            setPlan(data.plan);
+            setUpgradeSuccessMessage(
+              `Payment successful! Your account is now upgraded to ${PLAN_CONFIGS[data.plan as PlanType]?.name || data.plan}.`
+            );
+            // Clean URL query params without full page reload
+            window.history.replaceState({}, '', '/dashboard');
+          }
+        })
+        .catch((err) => console.error('Verification error:', err));
+    }
+  }, []);
+
+  const handleStartCheckout = async (targetPlan: 'plus' | 'full') => {
+    setIsCheckingOut(targetPlan);
+    try {
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan: targetPlan,
+          billingPeriod,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to start Stripe checkout');
+      }
+
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } catch (err: any) {
+      alert(err.message || 'Error redirecting to Stripe payment');
+      setIsCheckingOut(null);
+    }
+  };
+
+  const handleOpenCreateModal = () => {
+    if (isLimitReached) {
+      setShowUpgradeModal(true);
+    } else {
+      setShowCreateModal(true);
+    }
+  };
 
   const modelsList = [
     {
@@ -109,11 +193,21 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
         }),
       });
 
-      if (!res.ok) throw new Error('Failed to create resume');
       const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 403 && data.planLimitReached) {
+          setShowCreateModal(false);
+          setShowUpgradeModal(true);
+          return;
+        }
+        throw new Error(data.error || 'Failed to create resume');
+      }
+
       router.push(`/editor/${data.resume.id}`);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error creating resume:', err);
+      alert(err.message || 'Error creating resume');
+    } finally {
       setIsCreating(false);
     }
   };
@@ -167,6 +261,30 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
 
         {/* User profile & actions */}
         <div className="flex items-center gap-3">
+          {/* Plan Pill */}
+          {plan === 'full' ? (
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-900 border border-purple-200">
+              <Crown className="w-3.5 h-3.5 text-purple-600" />
+              <span>Full Plan (Unlimited)</span>
+            </div>
+          ) : plan === 'plus' ? (
+            <button
+              onClick={() => setShowUpgradeModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
+            >
+              <Crown className="w-3.5 h-3.5 text-blue-600" />
+              <span>Plus Plan ({resumes.length}/3) • Upgrade</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowUpgradeModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer shadow-2xs"
+            >
+              <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+              <span>Free Plan ({resumes.length}/1) • Upgrade</span>
+            </button>
+          )}
+
           {/* UI Language Switcher */}
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs">
             <Globe2 className="w-3.5 h-3.5 text-slate-500 ms-1 hidden sm:block" />
@@ -218,6 +336,43 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+        {/* Upgrade Success Notification */}
+        {upgradeSuccessMessage && (
+          <div className="bg-emerald-50 border border-emerald-300 text-emerald-950 p-4 rounded-2xl flex items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-center gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <span className="text-sm font-bold">{upgradeSuccessMessage}</span>
+            </div>
+            <button
+              onClick={() => setUpgradeSuccessMessage(null)}
+              className="p-1 text-emerald-700 hover:text-emerald-950 rounded-lg hover:bg-emerald-100/60"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Quota Limit Warning Banner */}
+        {isLimitReached && (
+          <div className="bg-amber-50 border border-amber-300 text-amber-950 p-4 rounded-2xl flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap shadow-xs">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+              <div>
+                <div className="text-xs font-black uppercase tracking-wider text-amber-800">Plan Quota Reached</div>
+                <div className="text-sm font-bold text-amber-950">
+                  You have used {resumes.length} of {maxResumes} resumes allowed on your {planConfig.name} plan.
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowUpgradeModal(true)}
+              className="px-4 py-2 text-xs font-black text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-colors shrink-0 cursor-pointer"
+            >
+              Upgrade for More Resumes
+            </button>
+          </div>
+        )}
+
         {/* Production User Welcome Banner */}
         <div className="bg-linear-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="space-y-1">
@@ -236,8 +391,8 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
           </div>
 
           <button
-            onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 active:bg-blue-700 rounded-xl shadow-md transition-all shrink-0"
+            onClick={handleOpenCreateModal}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 active:bg-blue-700 rounded-xl shadow-md transition-all shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>{t.newResume}</span>
@@ -248,12 +403,14 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
             <h2 className="text-xl font-black text-slate-900 tracking-tight">{t.myResumes}</h2>
-            <p className="text-xs text-slate-500">{resumes.length} document(s) saved in your library</p>
+            <p className="text-xs text-slate-500">
+              {resumes.length} / {maxResumes === Infinity ? 'Unlimited' : maxResumes} document(s) used
+            </p>
           </div>
 
           <button
-            onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl shadow-sm transition-all"
+            onClick={handleOpenCreateModal}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl shadow-sm transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>{t.newResume}</span>
@@ -494,6 +651,292 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
           </div>
         </div>
       )}
+
+      {/* Upgrade Subscription Modal */}
+      {showUpgradeModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative my-8 animate-in fade-in zoom-in-95 duration-200">
+            {/* Close Button */}
+            <button
+              onClick={() => setShowUpgradeModal(false)}
+              className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* Modal Header */}
+            <div className="text-center max-w-lg mx-auto mb-6">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-3">
+                <Crown className="w-4 h-4 text-blue-600" />
+                <span>EdgeCV Studio Plans</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Unlock More Resumes & Power
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-2">
+                The free tier allows 1 active resume. Upgrade to create multiple tailored resumes for different roles and industries.
+              </p>
+
+              {/* Billing Cycle Switcher */}
+              <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl mt-4 border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod('month')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    billingPeriod === 'month'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Monthly Billing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod('year')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                    billingPeriod === 'year'
+                      ? 'bg-blue-600 text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <span>Yearly Billing</span>
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500 text-white font-black">
+                    Save ~35%
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Plans Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* 1. Free Tier */}
+              <div
+                className={`rounded-2xl p-5 border flex flex-col justify-between transition-all ${
+                  plan === 'free'
+                    ? 'border-slate-300 bg-slate-50/80 ring-1 ring-slate-200'
+                    : 'border-slate-200 bg-white'
+                }`}
+              >
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-xs font-black text-slate-500 uppercase tracking-wider">Free</span>
+                    {plan === 'free' && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                        Current
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-baseline gap-1 my-3">
+                    <span className="text-3xl font-black text-slate-950">$0</span>
+                    <span className="text-xs text-slate-500 font-medium">/forever</span>
+                  </div>
+                  <p className="text-xs text-slate-600 mb-4">Perfect for crafting and downloading 1 great resume.</p>
+                  <ul className="space-y-2 text-xs text-slate-700">
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span><strong>1 Active Resume</strong></span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Unlimited PDF Downloads</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Arabic & Latin Typography</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Vector A4 PDF Fidelity</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-6 pt-3 border-t border-slate-200">
+                  <button
+                    disabled
+                    className="w-full py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-500 text-center"
+                  >
+                    {plan === 'free' ? 'Your Current Plan' : 'Free Included'}
+                  </button>
+                </div>
+              </div>
+
+              {/* 2. Plus Tier */}
+              <div
+                className={`rounded-2xl p-5 border-2 flex flex-col justify-between transition-all relative ${
+                  plan === 'plus'
+                    ? 'border-blue-600 bg-blue-50/40 shadow-md ring-2 ring-blue-500/20'
+                    : 'border-blue-400/80 bg-white hover:border-blue-600 shadow-sm'
+                }`}
+              >
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                  Most Popular
+                </div>
+                <div>
+                  <div className="flex justify-between items-center mb-1 mt-1">
+                    <span className="text-xs font-black text-blue-700 uppercase tracking-wider">Plus Tier</span>
+                    {plan === 'plus' && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                        Current
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-baseline gap-1 my-3">
+                    <span className="text-3xl font-black text-slate-950">
+                      {billingPeriod === 'year' ? '$39' : '$4.99'}
+                    </span>
+                    <span className="text-xs text-slate-500 font-medium">
+                      /{billingPeriod === 'year' ? 'year' : 'month'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 mb-4">
+                    Target different industries with up to 3 specialized resumes.
+                  </p>
+                  <ul className="space-y-2 text-xs text-slate-700">
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-blue-600 shrink-0 stroke-[2.5]" />
+                      <span><strong>Up to 3 Active Resumes</strong></span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-blue-600 shrink-0 stroke-[2.5]" />
+                      <span>Unlimited PDF Downloads</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-blue-600 shrink-0 stroke-[2.5]" />
+                      <span>All 6 Premium Models</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-blue-600 shrink-0 stroke-[2.5]" />
+                      <span>Full Customization Controls</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-6 pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    disabled={plan === 'plus' || isCheckingOut !== null}
+                    onClick={() => handleStartCheckout('plus')}
+                    className={`w-full py-2.5 rounded-xl font-black text-xs transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer ${
+                      plan === 'plus'
+                        ? 'bg-blue-100 text-blue-800 cursor-default'
+                        : 'bg-blue-600 hover:bg-blue-700 text-white'
+                    }`}
+                  >
+                    <CreditCard className="w-3.5 h-3.5" />
+                    <span>
+                      {isCheckingOut === 'plus'
+                        ? 'Connecting to Stripe...'
+                        : plan === 'plus'
+                        ? 'Current Active Plan'
+                        : 'Upgrade to Plus'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 3. Full Tier */}
+              <div
+                className={`rounded-2xl p-5 border-2 flex flex-col justify-between transition-all relative ${
+                  plan === 'full'
+                    ? 'border-purple-600 bg-purple-50/40 shadow-md ring-2 ring-purple-500/20'
+                    : 'border-purple-300 bg-white hover:border-purple-500 shadow-sm'
+                }`}
+              >
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                  Best Value
+                </div>
+                <div>
+                  <div className="flex justify-between items-center mb-1 mt-1">
+                    <span className="text-xs font-black text-purple-700 uppercase tracking-wider">Full Tier</span>
+                    {plan === 'full' && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                        Current
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-baseline gap-1 my-3">
+                    <span className="text-3xl font-black text-slate-950">
+                      {billingPeriod === 'year' ? '$79' : '$9.99'}
+                    </span>
+                    <span className="text-xs text-slate-500 font-medium">
+                      /{billingPeriod === 'year' ? 'year' : 'month'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 mb-4">
+                    Unlimited resumes and early access to every new design and export capability.
+                  </p>
+                  <ul className="space-y-2 text-xs text-slate-700">
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[2.5]" />
+                      <span><strong>Unlimited Resumes</strong></span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[2.5]" />
+                      <span>Unlimited PDF Downloads</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[2.5]" />
+                      <span>All Current & Future Models</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[2.5]" />
+                      <span>Priority High-Res Rendering</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-6 pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    disabled={plan === 'full' || isCheckingOut !== null}
+                    onClick={() => handleStartCheckout('full')}
+                    className={`w-full py-2.5 rounded-xl font-black text-xs transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer ${
+                      plan === 'full'
+                        ? 'bg-purple-100 text-purple-800 cursor-default'
+                        : 'bg-purple-600 hover:bg-purple-700 text-white'
+                    }`}
+                  >
+                    <CreditCard className="w-3.5 h-3.5" />
+                    <span>
+                      {isCheckingOut === 'full'
+                        ? 'Connecting to Stripe...'
+                        : plan === 'full'
+                        ? 'Current Active Plan'
+                        : 'Upgrade to Full'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Bottom Security Notice */}
+            <div className="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span>Safe & encrypted payments processed directly by Stripe. Cancel anytime from your account.</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Footer */}
+      <footer className="mt-auto border-t border-slate-200 bg-white py-6 px-4 sm:px-8 text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-slate-700">EdgeCV Studio</span>
+            <span>•</span>
+            <span>Universal Multilingual Resume Maker</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-slate-900 transition-colors">
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <Link href="/terms" className="hover:text-slate-900 transition-colors">
+              Terms of Service
+            </Link>
+            <span>•</span>
+            <span>© 2026 EdgeCV Studio. All rights reserved.</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

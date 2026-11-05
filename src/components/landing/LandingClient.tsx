@@ -455,8 +455,16 @@ export const LandingClient: React.FC = () => {
           <span>•</span>
           <span>Universal Multilingual Resume Maker</span>
         </div>
-        <div>
-          <span>© 2026 EdgeCV Studio. All rights reserved.</span>
+        <div className="flex items-center gap-4">
+          <Link href="/privacy" className="hover:text-slate-300 transition-colors">
+            Privacy Policy
+          </Link>
+          <span>•</span>
+          <Link href="/terms" className="hover:text-slate-300 transition-colors">
+            Terms of Service
+          </Link>
+          <span className="hidden sm:inline">•</span>
+          <span className="hidden sm:inline">© 2026 EdgeCV Studio. All rights reserved.</span>
         </div>
       </footer>
     </div>

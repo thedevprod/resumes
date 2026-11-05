@@ -368,155 +368,284 @@ export const ThemeCustomizer: React.FC = () => {
       </div>
 
       {/* 6. Font Size Adjustments (Base Body + Section Headings) */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Base Body Size */}
-        <div>
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 block truncate">
-            {t.fontSizeScale}
-          </label>
-          <div className="grid grid-cols-3 gap-1.5 text-xs">
-            {[
-              { id: 'sm', label: 'Small' },
-              { id: 'base', label: 'Medium' },
-              { id: 'lg', label: 'Large' },
-            ].map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => updateStyle({ fontSize: s.id as FontSize })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                  style.fontSize === s.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
+      <div className="space-y-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {/* Base Body Size */}
+          <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
+                {t.fontSizeScale}
+              </label>
+              <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+                {(style.customFontSizePx || (style.fontSize === 'sm' ? 12 : style.fontSize === 'lg' ? 15 : 13.5)).toFixed(1)}px
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 text-xs mb-2.5">
+              {[
+                { id: 'sm', label: 'Small', px: 12 },
+                { id: 'base', label: 'Medium', px: 13.5 },
+                { id: 'lg', label: 'Large', px: 15 },
+              ].map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => updateStyle({ fontSize: s.id as FontSize, customFontSizePx: s.px })}
+                  className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
+                    (style.customFontSizePx ? style.customFontSizePx === s.px : style.fontSize === s.id)
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            {/* Numeric Slider */}
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min="9"
+                max="20"
+                step="0.5"
+                value={style.customFontSizePx || (style.fontSize === 'sm' ? 12 : style.fontSize === 'lg' ? 15 : 13.5)}
+                onChange={(e) => updateStyle({ customFontSizePx: parseFloat(e.target.value) })}
+                className="w-full accent-blue-600 cursor-pointer"
+              />
+              <input
+                type="number"
+                min="9"
+                max="20"
+                step="0.5"
+                value={style.customFontSizePx || (style.fontSize === 'sm' ? 12 : style.fontSize === 'lg' ? 15 : 13.5)}
+                onChange={(e) => updateStyle({ customFontSizePx: parseFloat(e.target.value) || 13.5 })}
+                className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Section Heading Size */}
-        <div>
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 block truncate">
-            {t.headingSize}
-          </label>
-          <div className="grid grid-cols-4 gap-1 text-xs">
-            {[
-              { id: 'sm', label: 'S' },
-              { id: 'base', label: 'M' },
-              { id: 'lg', label: 'L' },
-              { id: 'xl', label: 'XL' },
-            ].map((hs) => (
-              <button
-                key={hs.id}
-                type="button"
-                onClick={() => updateStyle({ headingSize: hs.id as any })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                  (style.headingSize || 'base') === hs.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                }`}
-              >
-                {hs.label}
-              </button>
-            ))}
+          {/* Section Heading Size */}
+          <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
+                {t.headingSize}
+              </label>
+              <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+                {(style.customHeadingSizePx || (style.headingSize === 'sm' ? 14 : style.headingSize === 'lg' ? 18 : style.headingSize === 'xl' ? 22 : 16)).toFixed(0)}px
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1 text-xs mb-2.5">
+              {[
+                { id: 'sm', label: 'S', px: 14 },
+                { id: 'base', label: 'M', px: 16 },
+                { id: 'lg', label: 'L', px: 18 },
+                { id: 'xl', label: 'XL', px: 22 },
+              ].map((hs) => (
+                <button
+                  key={hs.id}
+                  type="button"
+                  onClick={() => updateStyle({ headingSize: hs.id as any, customHeadingSizePx: hs.px })}
+                  className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
+                    (style.customHeadingSizePx ? style.customHeadingSizePx === hs.px : (style.headingSize || 'base') === hs.id)
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {hs.label}
+                </button>
+              ))}
+            </div>
+            {/* Numeric Slider */}
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min="12"
+                max="28"
+                step="1"
+                value={style.customHeadingSizePx || (style.headingSize === 'sm' ? 14 : style.headingSize === 'lg' ? 18 : style.headingSize === 'xl' ? 22 : 16)}
+                onChange={(e) => updateStyle({ customHeadingSizePx: parseFloat(e.target.value) })}
+                className="w-full accent-blue-600 cursor-pointer"
+              />
+              <input
+                type="number"
+                min="12"
+                max="28"
+                step="1"
+                value={style.customHeadingSizePx || (style.headingSize === 'sm' ? 14 : style.headingSize === 'lg' ? 18 : style.headingSize === 'xl' ? 22 : 16)}
+                onChange={(e) => updateStyle({ customHeadingSizePx: parseFloat(e.target.value) || 16 })}
+                className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
+              />
+            </div>
           </div>
         </div>
       </div>
 
       {/* 7. Text Spacing Controls (Line Height & Letter Spacing) */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Text Line Height */}
-        <div>
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 block truncate">
-            {t.lineSpacing}
-          </label>
-          <div className="grid grid-cols-3 gap-1.5 text-xs">
-            {[
-              { id: 'tight', label: 'Tight' },
-              { id: 'normal', label: 'Normal' },
-              { id: 'relaxed', label: 'Relaxed' },
-            ].map((lh) => (
-              <button
-                key={lh.id}
-                type="button"
-                onClick={() => updateStyle({ lineHeight: lh.id as LineHeight })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                  (style.lineHeight || 'normal') === lh.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                }`}
-              >
-                {lh.label}
-              </button>
-            ))}
+      <div className="space-y-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {/* Text Line Height */}
+          <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
+                {t.lineSpacing}
+              </label>
+              <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+                {(style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.5)).toFixed(2)}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 text-xs mb-2.5">
+              {[
+                { id: 'tight', label: 'Tight', val: 1.25 },
+                { id: 'normal', label: 'Normal', val: 1.5 },
+                { id: 'relaxed', label: 'Relaxed', val: 1.75 },
+              ].map((lh) => (
+                <button
+                  key={lh.id}
+                  type="button"
+                  onClick={() => updateStyle({ lineHeight: lh.id as LineHeight, customLineHeight: lh.val })}
+                  className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
+                    (style.customLineHeight ? style.customLineHeight === lh.val : (style.lineHeight || 'normal') === lh.id)
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {lh.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min="1.0"
+                max="2.4"
+                step="0.05"
+                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.5)}
+                onChange={(e) => updateStyle({ customLineHeight: parseFloat(e.target.value) })}
+                className="w-full accent-blue-600 cursor-pointer"
+              />
+              <input
+                type="number"
+                min="1.0"
+                max="2.4"
+                step="0.05"
+                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.5)}
+                onChange={(e) => updateStyle({ customLineHeight: parseFloat(e.target.value) || 1.5 })}
+                className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Letter Spacing */}
-        <div>
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 block truncate">
-            {t.letterSpacing}
-          </label>
-          <div className="grid grid-cols-3 gap-1.5 text-xs">
-            {[
-              { id: 'tight', label: 'Tight' },
-              { id: 'normal', label: 'Normal' },
-              { id: 'wide', label: 'Wide' },
-            ].map((ls) => (
-              <button
-                key={ls.id}
-                type="button"
-                onClick={() => updateStyle({ letterSpacing: ls.id as LetterSpacing })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                  (style.letterSpacing || 'normal') === ls.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                }`}
-              >
-                {ls.label}
-              </button>
-            ))}
+          {/* Letter Spacing */}
+          <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
+                {t.letterSpacing}
+              </label>
+              <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+                {(style.customLetterSpacingEm || (style.letterSpacing === 'tight' ? -0.02 : style.letterSpacing === 'wide' ? 0.05 : 0)).toFixed(2)}em
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 text-xs mb-2.5">
+              {[
+                { id: 'tight', label: 'Tight', val: -0.02 },
+                { id: 'normal', label: 'Normal', val: 0 },
+                { id: 'wide', label: 'Wide', val: 0.05 },
+              ].map((ls) => (
+                <button
+                  key={ls.id}
+                  type="button"
+                  onClick={() => updateStyle({ letterSpacing: ls.id as LetterSpacing, customLetterSpacingEm: ls.val })}
+                  className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
+                    (style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm === ls.val : (style.letterSpacing || 'normal') === ls.id)
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {ls.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min="-0.05"
+                max="0.15"
+                step="0.01"
+                value={style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm : (style.letterSpacing === 'tight' ? -0.02 : style.letterSpacing === 'wide' ? 0.05 : 0)}
+                onChange={(e) => updateStyle({ customLetterSpacingEm: parseFloat(e.target.value) })}
+                className="w-full accent-blue-600 cursor-pointer"
+              />
+              <input
+                type="number"
+                min="-0.05"
+                max="0.15"
+                step="0.01"
+                value={style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm : (style.letterSpacing === 'tight' ? -0.02 : style.letterSpacing === 'wide' ? 0.05 : 0)}
+                onChange={(e) => updateStyle({ customLetterSpacingEm: parseFloat(e.target.value) || 0 })}
+                className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
+              />
+            </div>
           </div>
         </div>
       </div>
 
       {/* 8. Page Settings: Margins & Paper Format */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Page Margins */}
-        <div>
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 block truncate">
-            {t.pageMargins}
+      <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
+            {t.pageMargins} (Precision mm)
           </label>
-          <div className="grid grid-cols-3 gap-1.5 text-xs">
-            {[
-              { id: 'compact', label: '10mm' },
-              { id: 'normal', label: '15mm' },
-              { id: 'spacious', label: '20mm' },
-            ].map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => updateStyle({ pageMargin: m.id as PageMargin })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                  (style.pageMargin || 'normal') === m.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+            {(style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15))}mm
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5 text-xs">
+          {[
+            { id: 'compact', label: '10mm (Compact)', mm: 10 },
+            { id: 'normal', label: '15mm (Normal)', mm: 15 },
+            { id: 'spacious', label: '20mm (Spacious)', mm: 20 },
+          ].map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => updateStyle({ pageMargin: m.id as PageMargin, customMarginMm: m.mm })}
+              className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
+                (style.customMarginMm ? style.customMarginMm === m.mm : (style.pageMargin || 'normal') === m.id)
+                  ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                  : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        {/* Numeric Margin Slider & Input */}
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            min="5"
+            max="35"
+            step="1"
+            value={style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15)}
+            onChange={(e) => updateStyle({ customMarginMm: parseInt(e.target.value, 10) })}
+            className="w-full accent-blue-600 cursor-pointer"
+          />
+          <input
+            type="number"
+            min="5"
+            max="35"
+            step="1"
+            value={style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15)}
+            onChange={(e) => updateStyle({ customMarginMm: parseInt(e.target.value, 10) || 15 })}
+            className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
+          />
         </div>
 
         {/* Paper Format */}
-        <div>
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 block truncate">
+        <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+          <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
             {t.paperFormat}
           </label>
-          <div className="grid grid-cols-2 gap-1.5 text-xs">
+          <div className="flex gap-1.5 text-xs">
             {[
               { id: 'a4', label: 'A4' },
               { id: 'letter', label: 'Letter' },
@@ -525,7 +654,7 @@ export const ThemeCustomizer: React.FC = () => {
                 key={p.id}
                 type="button"
                 onClick={() => updateStyle({ paperFormat: p.id as PaperFormat })}
-                className={`py-2 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
+                className={`py-1 px-3 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
                   (style.paperFormat || 'a4') === p.id
                     ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                     : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'

@@ -20,6 +20,7 @@ import {
   getDensityGap,
   getTextSizes,
   getHeaderStyles,
+  getMarginStyle,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -35,9 +36,13 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize } = getTextSizes(style?.fontSize, style?.headingSize);
-  const marginPadding =
-    style?.pageMargin === 'compact' ? 'p-5 sm:p-6' : style?.pageMargin === 'spacious' ? 'p-9 sm:p-10' : 'p-7 sm:p-8';
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
+    style?.fontSize,
+    style?.headingSize,
+    style?.customFontSizePx,
+    style?.customHeadingSizePx
+  );
+  const marginStyle = getMarginStyle(style);
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const photoBorderRadius =
@@ -61,7 +66,10 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
         if (!workExperience || workExperience.length === 0) return null;
         return (
           <section key="experience" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               {showIcons && <Briefcase className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
@@ -69,10 +77,10 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
               {workExperience.map((exp) => (
                 <div
                   key={exp.id}
-                  className="p-3.5 rounded-xl border border-slate-100 bg-white shadow-2xs hover:border-slate-200 transition-all"
+                  className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-slate-300 transition-all"
                 >
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
-                    <h3 className="font-black text-slate-900 text-sm">{exp.position}</h3>
+                    <h3 className="font-black text-slate-950 text-sm">{exp.position}</h3>
                     <span
                       className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                       style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
@@ -81,10 +89,13 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
                     </span>
                   </div>
                   <div className="text-xs font-bold mt-0.5 mb-1" style={{ color: primaryColor }}>
-                    {exp.company} {exp.location && <span className="text-slate-400 font-normal">• {exp.location}</span>}
+                    {exp.company} {exp.location && <span className="text-slate-600 font-semibold">• {exp.location}</span>}
                   </div>
                   {exp.description && (
-                    <p className={`text-slate-700 whitespace-pre-line mt-1.5 leading-relaxed ${baseTextSize}`}>
+                    <p
+                      className={`text-slate-800 whitespace-pre-line mt-1.5 leading-relaxed ${baseTextSize}`}
+                      style={baseInlineStyle}
+                    >
                       {exp.description}
                     </p>
                   )}
@@ -98,24 +109,27 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
         if (!education || education.length === 0) return null;
         return (
           <section key="education" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="p-3 rounded-xl border border-slate-100 bg-white shadow-2xs">
+                <div key={edu.id} className="p-3 rounded-xl border border-slate-200 bg-white shadow-2xs">
                   <div className="flex justify-between items-baseline flex-wrap">
-                    <h3 className="font-bold text-slate-900 text-sm">
+                    <h3 className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </h3>
-                    <span className="text-xs text-slate-500 font-medium">{edu.startDate} — {edu.endDate}</span>
+                    <span className="text-xs text-slate-700 font-semibold">{edu.startDate} — {edu.endDate}</span>
                   </div>
-                  <div className="text-xs font-semibold mt-0.5" style={{ color: primaryColor }}>
+                  <div className="text-xs font-bold mt-0.5" style={{ color: primaryColor }}>
                     {edu.institution}
                   </div>
                   {edu.description && (
-                    <p className={`text-slate-600 mt-1 ${baseTextSize}`}>{edu.description}</p>
+                    <p className={`text-slate-800 mt-1 ${baseTextSize}`} style={baseInlineStyle}>{edu.description}</p>
                   )}
                 </div>
               ))}
@@ -127,7 +141,10 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
         if (!projects || projects.length === 0) return null;
         return (
           <section key="projects" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              className={`${headingTextSize} ${headerStyleResult.className}`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
+            >
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
@@ -135,19 +152,19 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
               {projects.map((proj) => (
                 <div
                   key={proj.id}
-                  className="p-3 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col justify-between"
+                  className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-900 text-sm">{proj.title}</span>
+                      <span className="font-bold text-slate-950 text-sm">{proj.title}</span>
                       {proj.url && (
-                        <a href={proj.url} target="_blank" rel="noreferrer" style={{ color: primaryColor }}>
+                        <a href={proj.url} target="_blank" rel="noreferrer" style={{ color: primaryColor }} className="font-bold">
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
                     </div>
                     {proj.description && (
-                      <p className={`text-slate-600 mt-1 text-xs line-clamp-3`}>{proj.description}</p>
+                      <p className={`text-slate-800 mt-1 text-xs line-clamp-3`} style={baseInlineStyle}>{proj.description}</p>
                     )}
                   </div>
                   {proj.technologies && proj.technologies.length > 0 && (
@@ -155,7 +172,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
                       {proj.technologies.map((t, idx) => (
                         <span
                           key={idx}
-                          className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200"
+                          className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white text-slate-800 border border-slate-300"
                         >
                           {t}
                         </span>
@@ -205,7 +222,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
   };
 
   return (
-    <div dir={dir} className="resume-paper w-full min-h-[297mm] grid grid-cols-12 bg-white text-slate-800 shadow-md font-sans">
+    <div dir={dir} className="resume-paper w-full min-h-[297mm] grid grid-cols-12 bg-white text-slate-800 shadow-md">
       {/* Creative Sidebar */}
       <aside
         className="col-span-4 p-6 text-white flex flex-col justify-between"
@@ -299,16 +316,16 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       </aside>
 
       {/* Main Column */}
-      <main className={`col-span-8 ${marginPadding} flex flex-col justify-start`}>
-        <header className="mb-6 pb-4 border-b border-slate-100">
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
+      <main className="col-span-8 flex flex-col justify-start" style={marginStyle}>
+        <header className="mb-6 pb-4 border-b border-slate-200">
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-950 leading-tight">
             {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
           </h1>
           <p className="text-base font-bold mt-1" style={{ color: primaryColor }}>
             {personalInfo.jobTitle || (language === 'ar' ? 'المصمم / المطور' : 'Creative Director / Specialist')}
           </p>
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-600 leading-relaxed ${baseTextSize}`}>
+            <p className={`mt-3 text-slate-800 leading-relaxed ${baseTextSize}`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}
