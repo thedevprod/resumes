@@ -439,3 +439,4 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
     </div>
   );
 };
+

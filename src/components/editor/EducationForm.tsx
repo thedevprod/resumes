@@ -103,3 +103,4 @@ export const EducationForm: React.FC = () => {
     </div>
   );
 };
+

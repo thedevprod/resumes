@@ -193,3 +193,4 @@ export const LandingClient: React.FC = () => {
     </div>
   );
 };
+

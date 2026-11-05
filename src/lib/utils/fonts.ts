@@ -35,3 +35,4 @@ export function isRTL(lang: ResumeLanguage | 'ar' | 'en' | 'fr'): boolean {
 export function getDir(lang: ResumeLanguage | 'ar' | 'en' | 'fr'): 'rtl' | 'ltr' {
   return isRTL(lang) ? 'rtl' : 'ltr';
 }
+

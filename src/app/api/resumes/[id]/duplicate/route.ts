@@ -43,3 +43,4 @@ export async function POST(
   const [duplicated] = await db.select().from(resumes).where(eq(resumes.id, newId));
   return NextResponse.json({ resume: duplicated }, { status: 201 });
 }
+

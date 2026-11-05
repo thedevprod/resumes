@@ -325,3 +325,4 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
     </div>
   );
 };
+

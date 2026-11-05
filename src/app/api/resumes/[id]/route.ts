@@ -113,3 +113,4 @@ export async function DELETE(
   await db.delete(resumes).where(and(eq(resumes.id, id), eq(resumes.userId, session.user.id)));
   return NextResponse.json({ success: true });
 }
+

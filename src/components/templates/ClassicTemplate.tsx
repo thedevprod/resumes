@@ -265,3 +265,4 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
     </div>
   );
 };
+

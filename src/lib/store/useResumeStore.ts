@@ -506,3 +506,4 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     }
   },
 }));
+

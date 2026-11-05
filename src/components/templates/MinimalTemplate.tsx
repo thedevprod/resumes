@@ -179,3 +179,4 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
     </div>
   );
 };
+

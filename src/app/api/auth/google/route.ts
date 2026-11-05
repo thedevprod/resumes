@@ -24,3 +24,4 @@ export async function GET(req: NextRequest) {
   const qs = new URLSearchParams(options);
   return NextResponse.redirect(`${rootUrl}?${qs.toString()}`);
 }
+

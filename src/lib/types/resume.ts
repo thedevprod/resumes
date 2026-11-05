@@ -190,3 +190,4 @@ export const resumeCustomizationSchema = z.object({
     'custom',
   ]),
 });
+

@@ -371,3 +371,4 @@ export const translations: Record<UILanguage, Translations> = {
     printFallbackNotice: 'Rendu PDF haute résolution avec Cloudflare Browser Rendering Puppeteer.',
   },
 };
+

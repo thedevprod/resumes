@@ -33,3 +33,4 @@ export const EditorInitializer: React.FC<Props> = ({ resume }) => {
 
   return <ResumeEditor />;
 };
+

@@ -25,3 +25,4 @@ JWT_SECRET = "dev-jwt-edge-secret-key-super-secure"
 GOOGLE_CLIENT_ID = ""
 GOOGLE_CLIENT_SECRET = ""
 NEXT_PUBLIC_APP_URL = "http://localhost:3000"
+
