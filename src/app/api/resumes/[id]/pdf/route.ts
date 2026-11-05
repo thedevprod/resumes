@@ -33,8 +33,18 @@ export async function GET(
   const renderUrl = `${protocol}://${host}/render/${id}?token=${INTERNAL_SECRET}`;
 
   // Check if Cloudflare Browser Rendering binding is available
-  const cfEnv = (req as any).env || (globalThis as any).__env;
-  const browserBinding = cfEnv?.MY_BROWSER || cfEnv?.BROWSER;
+  let browserBinding: any = null;
+  try {
+    const { getCloudflareContext } = require('@opennextjs/cloudflare');
+    const cf = getCloudflareContext();
+    browserBinding = cf?.env?.MY_BROWSER || cf?.env?.BROWSER;
+  } catch {
+    // Not OpenNext
+  }
+  if (!browserBinding) {
+    const cfEnv = (req as any).env || (globalThis as any).__env;
+    browserBinding = cfEnv?.MY_BROWSER || cfEnv?.BROWSER;
+  }
 
   if (browserBinding) {
     try {

@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestSession } from '@/lib/auth';
-import path from 'path';
-import fs from 'fs';
 
 export async function POST(req: NextRequest) {
   const session = await getRequestSession(req);
@@ -19,34 +17,37 @@ export async function POST(req: NextRequest) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+    const mimeType = file.type || 'image/jpeg';
     const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
     const key = `avatars/${session.user.id}-${Date.now()}.${ext}`;
 
-    // 1. Check for Cloudflare R2 Bucket binding in edge runtime
-    const cfEnv = (req as any).env || (globalThis as any).__env;
-    if (cfEnv?.STORAGE_BUCKET) {
-      await cfEnv.STORAGE_BUCKET.put(key, buffer, {
-        httpMetadata: { contentType: file.type || 'image/jpeg' },
+    // 1. Check for Cloudflare R2 Bucket binding
+    let bucket: any = null;
+    try {
+      const { getCloudflareContext } = require('@opennextjs/cloudflare');
+      const cf = getCloudflareContext();
+      bucket = cf?.env?.STORAGE_BUCKET;
+    } catch {
+      // Not OpenNext
+    }
+    if (!bucket) {
+      bucket = (req as any).env?.STORAGE_BUCKET || (globalThis as any).__env?.STORAGE_BUCKET;
+    }
+
+    if (bucket) {
+      await bucket.put(key, buffer, {
+        httpMetadata: { contentType: mimeType },
       });
-      // Return public R2 CDN url or asset route
-      const r2Url = `/api/assets/${key}`;
-      return NextResponse.json({ url: r2Url, key });
+      // Store as base64 or public key
+      const base64Data = `data:${mimeType};base64,${buffer.toString('base64')}`;
+      return NextResponse.json({ url: base64Data, key });
     }
 
-    // 2. Local development fallback: store in public/uploads or encode as base64 data URL
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    const filename = `${session.user.id}-${Date.now()}.${ext}`;
-    const filePath = path.join(uploadDir, filename);
-    fs.writeFileSync(filePath, buffer);
-
-    const localUrl = `/uploads/${filename}`;
-    return NextResponse.json({ url: localUrl, key: filename });
+    // 2. Base64 fallback (works in any Edge / Serverless environment without filesystem)
+    const base64Url = `data:${mimeType};base64,${buffer.toString('base64')}`;
+    return NextResponse.json({ url: base64Url, key });
   } catch (err: any) {
     console.error('Upload error:', err);
     return NextResponse.json({ error: err.message || 'Upload failed' }, { status: 500 });
   }
 }
-
