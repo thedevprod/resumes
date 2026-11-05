@@ -12,6 +12,8 @@ export function getFontFamilyClass(font: FontFamily): string {
       return 'font-roboto';
     case 'merriweather':
       return 'font-merriweather';
+    case 'amiri':
+      return 'font-amiri';
     default:
       return 'font-inter';
   }

@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useResumeStore } from '@/lib/store/useResumeStore';
 import { translations, UILanguage } from '@/lib/i18n/translations';
-import { ResumeLanguage } from '@/lib/types/resume';
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,9 +12,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Globe2,
-  FileText,
   Lock,
   Sparkles,
+  Pencil,
+  LayoutDashboard,
 } from 'lucide-react';
 import { isRTL } from '@/lib/utils/fonts';
 
@@ -25,8 +25,6 @@ export const EditorHeader: React.FC = () => {
     isGuest,
     title,
     setTitle,
-    language,
-    setLanguage,
     uiLanguage,
     setUiLanguage,
     saveStatus,
@@ -84,38 +82,43 @@ export const EditorHeader: React.FC = () => {
 
   return (
     <>
-      <header className="h-16 border-b border-slate-200 bg-white px-4 flex items-center justify-between gap-4 sticky top-0 z-30 shadow-xs">
-        {/* Left: Back & Title */}
+      <header className="h-16 border-b border-slate-200 bg-white px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30 shadow-xs">
+        {/* Left: Enhanced Navigation & Document Title */}
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href={isGuest ? '/' : '/dashboard'}
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors flex items-center gap-1 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 shadow-2xs transition-all shrink-0 active:scale-95"
             title={isGuest ? 'Back to Home' : t.dashboard}
           >
-            {uiRtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
+            {uiRtl ? <ArrowRight className="w-4 h-4 text-slate-600" /> : <ArrowLeft className="w-4 h-4 text-slate-600" />}
             <span className="hidden sm:inline">{isGuest ? 'Home' : t.dashboard}</span>
           </Link>
 
-          <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+          <div className="h-5 w-px bg-slate-200 shrink-0 hidden sm:block" />
 
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t.newResume}
-            className="text-sm sm:text-base font-bold text-slate-900 border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-hidden px-1.5 py-1 rounded transition-colors truncate max-w-[180px] sm:max-w-[280px]"
-          />
+          {/* Editable Document Title with icon indicator */}
+          <div className="flex items-center gap-1.5 group relative min-w-0">
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t.newResume}
+              className="text-sm sm:text-base font-black text-slate-900 bg-transparent hover:bg-slate-100/70 focus:bg-white border-b-2 border-transparent hover:border-slate-300 focus:border-blue-600 focus:outline-hidden px-2 py-1 rounded-lg transition-all truncate max-w-[160px] sm:max-w-[280px] md:max-w-[340px]"
+            />
+            <Pencil className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition-colors pointer-events-none hidden sm:block" />
+          </div>
         </div>
 
         {/* Center: Save Status or Guest Warning */}
         <div className="hidden md:flex items-center gap-2 text-xs font-medium">
           {isGuest ? (
-            <div className="flex items-center gap-2 bg-amber-50 border border-amber-200/80 text-amber-800 px-3 py-1 rounded-full text-xs font-semibold">
+            <div className="flex items-center gap-2 bg-amber-50 border border-amber-200/80 text-amber-800 px-3.5 py-1 rounded-full text-xs font-semibold shadow-2xs">
               <Lock className="w-3.5 h-3.5 text-amber-600" />
-              <span>Guest Preview Mode (Not Saved)</span>
+              <span>{t.guestMode}</span>
+              <span className="text-amber-400">•</span>
               <a
                 href="/api/auth/google"
-                className="ms-1 text-blue-600 hover:text-blue-700 underline font-bold"
+                className="text-blue-600 hover:text-blue-700 underline font-bold"
               >
                 Sign in to save
               </a>
@@ -123,19 +126,19 @@ export const EditorHeader: React.FC = () => {
           ) : (
             <>
               {saveStatus === 'saving' && (
-                <span className="inline-flex items-center gap-1.5 text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1.5 text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 font-semibold text-xs">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   <span>{t.saving}</span>
                 </span>
               )}
               {saveStatus === 'saved' && (
-                <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100 font-semibold text-xs">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{t.saved}</span>
                 </span>
               )}
               {saveStatus === 'error' && (
-                <span className="inline-flex items-center gap-1.5 text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1.5 text-rose-600 bg-rose-50 px-3 py-1 rounded-full border border-rose-100 font-semibold text-xs">
                   <AlertCircle className="w-3.5 h-3.5" />
                   <span>{t.saveError}</span>
                 </span>
@@ -144,43 +147,21 @@ export const EditorHeader: React.FC = () => {
           )}
         </div>
 
-        {/* Right: Language switchers & Actions */}
+        {/* Right: UI Interface Language & Primary Export PDF Action */}
         <div className="flex items-center gap-2.5">
-          {/* Document Language Selector (Controls resume direction & fonts) */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
-            <FileText className="w-3.5 h-3.5 text-slate-500 ms-1 hidden sm:block" />
-            <span className="text-[11px] font-semibold text-slate-600 hidden lg:inline me-1">
-              Doc:
-            </span>
-            {(['en', 'fr', 'ar'] as ResumeLanguage[]).map((lang) => (
-              <button
-                key={lang}
-                onClick={() => setLanguage(lang)}
-                className={`px-2 py-1 text-xs font-semibold rounded-md transition-all ${
-                  language === lang
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
-                }`}
-                title={`Set resume document language to ${lang.toUpperCase()}`}
-              >
-                {lang.toUpperCase()}
-              </button>
-            ))}
-          </div>
-
-          {/* UI Interface Language Selector (Controls editor UI translation) */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+          {/* UI Interface Language Selector ONLY (Doc language moved to constructor panel) */}
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
             <Globe2 className="w-3.5 h-3.5 text-slate-500 ms-1 hidden sm:block" />
-            <span className="text-[11px] font-semibold text-slate-600 hidden lg:inline me-1">
+            <span className="text-[11px] font-bold text-slate-500 hidden xl:inline me-1">
               UI:
             </span>
             {(['en', 'fr', 'ar'] as UILanguage[]).map((lang) => (
               <button
                 key={lang}
                 onClick={() => setUiLanguage(lang)}
-                className={`px-2 py-1 text-xs font-semibold rounded-md transition-all ${
+                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
                   uiLanguage === lang
-                    ? 'bg-slate-800 text-white shadow-xs'
+                    ? 'bg-blue-600 text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
                 }`}
                 title={`Switch UI language to ${lang === 'ar' ? 'العربية' : lang === 'fr' ? 'Français' : 'English'}`}
@@ -190,11 +171,11 @@ export const EditorHeader: React.FC = () => {
             ))}
           </div>
 
-          {/* Export PDF Button */}
+          {/* Enhanced Primary Export PDF Button */}
           <button
             onClick={handleExportPdf}
             disabled={isExporting}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 rounded-lg shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-black text-white bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 disabled:opacity-50 rounded-xl shadow-md shadow-blue-500/20 transition-all shrink-0 cursor-pointer"
           >
             {isExporting ? (
               <>
@@ -203,7 +184,7 @@ export const EditorHeader: React.FC = () => {
               </>
             ) : (
               <>
-                {isGuest ? <Lock className="w-3.5 h-3.5" /> : <Download className="w-4 h-4" />}
+                {isGuest ? <Lock className="w-4 h-4" /> : <Download className="w-4 h-4 stroke-[2.5]" />}
                 <span>{t.downloadPdf}</span>
               </>
             )}
@@ -222,7 +203,7 @@ export const EditorHeader: React.FC = () => {
             <div className="space-y-2">
               <h3 className="text-lg font-bold text-slate-900">Sign in to Save & Download</h3>
               <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
-                You are currently in <strong>Guest Preview</strong> mode. Sign in with your Google account to download high-resolution A4 PDFs and store your resumes securely on Cloudflare D1.
+                You are currently in <strong>Guest Preview</strong> mode. Sign in with your Google account to download high-resolution vector PDFs and save your resumes securely in your cloud library.
               </p>
             </div>
 

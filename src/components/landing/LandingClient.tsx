@@ -9,35 +9,33 @@ import {
   Globe2,
   Sparkles,
   Zap,
-  ShieldCheck,
   FileDown,
   Layers,
   ArrowRight,
   Database,
-  Cloud,
   CheckCircle2,
-  Code2,
   Eye,
-  Lock,
+  Sliders,
+  Type,
+  Maximize2,
+  Palette,
+  Check,
 } from 'lucide-react';
 
 export const LandingClient: React.FC = () => {
   const router = useRouter();
   const [uiLanguage, setUiLanguage] = useState<UILanguage>('en');
   const [isLoadingGuest, setIsLoadingGuest] = useState(false);
+  const [selectedModel, setSelectedModel] = useState<'modern' | 'classic' | 'minimal'>('modern');
 
   const t = translations[uiLanguage];
   const uiDir = getDir(uiLanguage);
 
-  const handleGuestLogin = async () => {
+  const handleGuestLogin = async (templateId?: string) => {
     setIsLoadingGuest(true);
     try {
       const res = await fetch('/api/auth/guest', { method: 'POST' });
-      if (res.ok) {
-        router.push('/editor/guest');
-      } else {
-        router.push('/editor/guest');
-      }
+      router.push('/editor/guest');
     } catch (err) {
       console.error(err);
       router.push('/editor/guest');
@@ -46,31 +44,138 @@ export const LandingClient: React.FC = () => {
     }
   };
 
+  const resumeModels = [
+    {
+      id: 'modern' as const,
+      name: t.templateModern,
+      category: 'Executive & Tech',
+      tagline: 'Dual-column layout with sidebar for skills, photo, and quick-scan contact data.',
+      accent: 'from-blue-600 to-indigo-600',
+      bgTag: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+      features: ['2-Column Dynamic Grid', 'Accent Colored Sidebar', 'Skill Proficiency Meters', 'ATS Optimized'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex gap-2.5 overflow-hidden text-[9px] shadow-inner select-none">
+          <div className="w-1/3 bg-slate-800/80 rounded-lg p-2 flex flex-col justify-between border-e border-slate-700/50">
+            <div className="space-y-1.5">
+              <div className="w-9 h-9 rounded-full bg-blue-500/30 border border-blue-400/40 mx-auto" />
+              <div className="h-1.5 w-12 bg-blue-400 rounded-sm mx-auto" />
+              <div className="h-1 w-16 bg-slate-600 rounded-sm mx-auto" />
+              <div className="pt-2 space-y-1">
+                <div className="h-1 w-full bg-slate-700 rounded-sm" />
+                <div className="h-1 w-3/4 bg-slate-700 rounded-sm" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <div className="h-1 w-10 bg-blue-400 rounded-sm" />
+              <div className="h-1.5 w-full bg-slate-700 rounded-full overflow-hidden">
+                <div className="h-full bg-blue-500 w-4/5" />
+              </div>
+            </div>
+          </div>
+          <div className="flex-1 p-1 space-y-2">
+            <div className="space-y-1 border-b border-slate-800 pb-2">
+              <div className="h-2.5 w-24 bg-white rounded-sm font-bold" />
+              <div className="h-1.5 w-16 bg-blue-400 rounded-sm" />
+              <div className="h-1 w-full bg-slate-600 rounded-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="h-1.5 w-14 bg-slate-400 rounded-sm" />
+              <div className="h-1 w-full bg-slate-700 rounded-sm" />
+              <div className="h-1 w-5/6 bg-slate-700 rounded-sm" />
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'classic' as const,
+      name: t.templateClassic,
+      category: 'Corporate, Finance & Law',
+      tagline: 'Timeless single-column typography with clean horizontal section dividers.',
+      accent: 'from-emerald-600 to-teal-600',
+      bgTag: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      features: ['Centered Formal Header', 'Serif / Sans Pairings', 'Horizontal Section Bars', 'Maximum Content Density'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex flex-col justify-between overflow-hidden text-[9px] shadow-inner select-none">
+          <div className="text-center space-y-1.5 border-b border-slate-800 pb-2.5">
+            <div className="h-2.5 w-28 bg-white rounded-sm mx-auto font-bold" />
+            <div className="h-1.5 w-20 bg-emerald-400 rounded-sm mx-auto" />
+            <div className="flex justify-center gap-2 pt-0.5">
+              <div className="h-1 w-10 bg-slate-600 rounded-sm" />
+              <div className="h-1 w-10 bg-slate-600 rounded-sm" />
+              <div className="h-1 w-10 bg-slate-600 rounded-sm" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="space-y-1">
+              <div className="h-1.5 w-20 bg-emerald-400 rounded-sm border-b border-emerald-500/40 pb-1" />
+              <div className="h-1 w-full bg-slate-700 rounded-sm" />
+              <div className="h-1 w-4/5 bg-slate-700 rounded-sm" />
+            </div>
+            <div className="space-y-1">
+              <div className="h-1.5 w-16 bg-emerald-400 rounded-sm border-b border-emerald-500/40 pb-1" />
+              <div className="h-1 w-full bg-slate-700 rounded-sm" />
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'minimal' as const,
+      name: t.templateMinimal,
+      category: 'Creative, Design & Tech',
+      tagline: 'High-contrast minimalist layout focusing on impactful achievements and skills.',
+      accent: 'from-purple-600 to-pink-600',
+      bgTag: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+      features: ['Minimalist Left Line Accents', 'Uncluttered Breathing Room', 'Modern High-Contrast', 'Universal ATS Parsing'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex flex-col justify-between overflow-hidden text-[9px] shadow-inner select-none">
+          <div className="space-y-1 border-b border-slate-800 pb-2">
+            <div className="h-3 w-28 bg-white rounded-sm" />
+            <div className="h-1.5 w-20 bg-purple-400 rounded-sm" />
+            <div className="h-1 w-40 bg-slate-600 rounded-sm" />
+          </div>
+          <div className="space-y-2">
+            <div className="border-s-2 border-purple-500 ps-2 space-y-1">
+              <div className="h-1.5 w-24 bg-white rounded-sm" />
+              <div className="h-1 w-full bg-slate-700 rounded-sm" />
+              <div className="h-1 w-3/4 bg-slate-700 rounded-sm" />
+            </div>
+            <div className="border-s-2 border-purple-500 ps-2 space-y-1">
+              <div className="h-1.5 w-20 bg-white rounded-sm" />
+              <div className="h-1 w-full bg-slate-700 rounded-sm" />
+            </div>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div dir={uiDir} className="min-h-screen bg-slate-900 text-white font-sans flex flex-col selection:bg-blue-600 selection:text-white">
+    <div dir={uiDir} className="min-h-screen bg-slate-950 text-white font-sans flex flex-col selection:bg-blue-600 selection:text-white">
       {/* Top Navbar */}
-      <header className="h-20 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-6 sm:px-12 flex items-center justify-between sticky top-0 z-30">
+      <header className="h-20 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-6 sm:px-12 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-blue-500/30">
+          <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-blue-500/30">
             E
           </div>
           <div>
-            <span className="text-lg font-black tracking-tight text-white block">EdgeCV</span>
+            <span className="text-lg font-black tracking-tight text-white block">EdgeCV Studio</span>
             <span className="text-[10px] text-blue-400 font-bold uppercase tracking-wider block">
-              Multilingual Cloudflare Suite
+              Professional Resume Studio
             </span>
           </div>
         </div>
 
-        {/* UI Language Switcher & Quick Guest */}
+        {/* UI Language Switcher & Try as Guest */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700 text-xs">
+          <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
             <Globe2 className="w-3.5 h-3.5 text-slate-400 ms-1 hidden sm:block" />
             {(['en', 'fr', 'ar'] as UILanguage[]).map((lang) => (
               <button
                 key={lang}
                 onClick={() => setUiLanguage(lang)}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                   uiLanguage === lang
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'text-slate-400 hover:text-white'
@@ -82,9 +187,9 @@ export const LandingClient: React.FC = () => {
           </div>
 
           <button
-            onClick={handleGuestLogin}
+            onClick={() => handleGuestLogin()}
             disabled={isLoadingGuest}
-            className="px-4 py-2 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-black text-white bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <Eye className="w-3.5 h-3.5 text-blue-400" />
             <span>{isLoadingGuest ? 'Opening...' : t.tryAsGuest}</span>
@@ -93,39 +198,39 @@ export const LandingClient: React.FC = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="flex-1 flex flex-col justify-center items-center text-center px-6 py-16 sm:py-24 max-w-5xl mx-auto space-y-8">
+      <section className="flex flex-col justify-center items-center text-center px-6 py-16 sm:py-24 max-w-5xl mx-auto space-y-8">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 shadow-xs">
           <Sparkles className="w-4 h-4 text-blue-400 animate-pulse" />
-          <span>Cloudflare D1 • R2 Storage • Browser Rendering Puppeteer</span>
+          <span>Interactive Builder • Studio Typography • High-Resolution Vector PDF</span>
         </div>
 
         <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight max-w-4xl">
           {uiLanguage === 'ar' ? (
             <>
-              سيرتك الذاتية المهنية بـ <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 to-emerald-400">العربية والإنجليزية والفرنسية</span> على الحوسبة الطرفية
+              سيرتك الذاتية المهنية بـ <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 via-indigo-300 to-emerald-400">العربية والإنجليزية والفرنسية</span> بدقة متناهية
             </>
           ) : uiLanguage === 'fr' ? (
             <>
-              Créez des CV multilingues avec <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 to-indigo-400">aperçu instantané</span> sur Cloudflare Edge
+              Créez des CV multilingues avec <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 to-indigo-400">aperçu instantané</span> et export PDF haute fidélité
             </>
           ) : (
             <>
-              Interactive Multilingual Resumes with <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 to-indigo-400">Sub-Second Edge Rendering</span>
+              Craft Professional Multilingual Resumes with <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 via-indigo-300 to-emerald-400">Instant Vector PDF Precision</span>
             </>
           )}
         </h1>
 
         <p className="text-base sm:text-lg text-slate-400 max-w-2xl leading-relaxed">
-          {t.tagline}. Fully decoupled interface and document language, variable Arabic typography (Cairo/Tajawal), native RTL layout, and zero-egress PDF generation.
+          {t.tagline}. Fully decoupled interface and document language, variable bilingual typography (Cairo, Tajawal, Amiri, Inter), card-based section editor, and customizable page margins.
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 w-full max-w-md">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 w-full max-w-md">
           {/* Try as Guest Button */}
           <button
-            onClick={handleGuestLogin}
+            onClick={() => handleGuestLogin()}
             disabled={isLoadingGuest}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 transition-all flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-black text-sm bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-xl shadow-blue-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
           >
             <Eye className="w-4 h-4" />
             <span>{isLoadingGuest ? 'Opening Editor...' : t.tryAsGuest}</span>
@@ -134,7 +239,7 @@ export const LandingClient: React.FC = () => {
           {/* Google OAuth Login */}
           <a
             href="/api/auth/google"
-            className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-all flex items-center justify-center gap-2.5 shadow-xs"
+            className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-sm bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 transition-all flex items-center justify-center gap-2.5 shadow-xs"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path
@@ -158,56 +263,121 @@ export const LandingClient: React.FC = () => {
           </a>
         </div>
 
-        {/* Guest vs Account helper pill */}
         <p className="text-xs text-slate-400">
           {uiLanguage === 'ar'
-            ? 'يمكن للزائر تجربة جميع القوالب والمعاينة الحية فوراً • يلزم تسجيل الدخول عبر Google لحفظ السير وتنزيل ملفات PDF'
-            : 'Guests can freely experiment with templates & live preview • Sign in with Google to save to D1 & export PDFs'}
+            ? 'يمكن للزائر تجربة جميع النماذج والقوالب فوراً • يلزم تسجيل الدخول عبر Google لحفظ السير في السحابة وتنزيل ملفات PDF'
+            : 'Guests can freely experiment with models & live preview • Sign in with Google to save to cloud library & export PDFs'}
         </p>
+      </section>
 
-        {/* Feature Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 text-start w-full">
-          <div className="p-6 bg-slate-800/50 border border-slate-700/60 rounded-2xl space-y-3">
+      {/* Resume Models & Templates Showcase Section */}
+      <section className="px-6 py-16 bg-slate-900/60 border-y border-slate-800/80">
+        <div className="max-w-6xl mx-auto space-y-10">
+          <div className="text-center space-y-2 max-w-2xl mx-auto">
+            <span className="text-xs font-black uppercase tracking-wider text-blue-400">
+              Curated Layouts
+            </span>
+            <h2 className="text-3xl font-black text-white tracking-tight">
+              {uiLanguage === 'ar' ? 'نماذج وتصاميم السيرة الذاتية المتاحة' : 'Professional Resume Models & Templates'}
+            </h2>
+            <p className="text-sm text-slate-400">
+              {uiLanguage === 'ar'
+                ? 'اختر من بين تشكيلة النماذج المصممة وفق أفضل معايير أنظمة التوظيف (ATS) مع دعم كامل للغات متعددة.'
+                : 'Select from our curated models engineered for ATS compatibility, international recruiters, and bilingual typography.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {resumeModels.map((model) => (
+              <div
+                key={model.id}
+                className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 space-y-5 flex flex-col justify-between transition-all hover:shadow-xl hover:-translate-y-1"
+              >
+                <div className="space-y-4">
+                  {/* Model preview miniaturization */}
+                  {model.previewMockup}
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="font-black text-white text-base">{model.name}</h3>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${model.bgTag}`}>
+                        {model.category}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      {model.tagline}
+                    </p>
+                  </div>
+
+                  {/* Bullet features */}
+                  <ul className="space-y-1.5 pt-2 text-xs text-slate-300 border-t border-slate-800/80">
+                    {model.features.map((feat, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <Check className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleGuestLogin(model.id)}
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-black text-white bg-slate-800 hover:bg-blue-600 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <span>Build with this Model</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Feature Grid */}
+      <section className="px-6 py-16 max-w-6xl mx-auto w-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-start">
+          <div className="p-6 bg-slate-900/50 border border-slate-800 rounded-2xl space-y-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
               <Globe2 className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-white text-base">RTL & Multilingual Core</h3>
+            <h3 className="font-bold text-white text-base">Bilingual RTL & LTR Core</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Native Arabic RTL bidirectional layout with variable typography (Cairo & Tajawal) alongside English & French LTR.
+              Native Arabic RTL bidirectional layout with variable typography (Cairo, Tajawal, Amiri) alongside English & French LTR.
             </p>
           </div>
 
-          <div className="p-6 bg-slate-800/50 border border-slate-700/60 rounded-2xl space-y-3">
+          <div className="p-6 bg-slate-900/50 border border-slate-800 rounded-2xl space-y-3">
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
-              <Layers className="w-5 h-5" />
+              <Sliders className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-white text-base">Dynamic Templates</h3>
+            <h3 className="font-bold text-white text-base">Comprehensive Layout Controls</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Switch seamlessly between Modern, Classic, and Minimalist templates with custom color schemes and live side-by-side preview.
+              Adjust text line-height, letter spacing, font scales, page margins (10mm to 20mm), and paper format (A4 / US Letter) with live feedback.
             </p>
           </div>
 
-          <div className="p-6 bg-slate-800/50 border border-slate-700/60 rounded-2xl space-y-3">
+          <div className="p-6 bg-slate-900/50 border border-slate-800 rounded-2xl space-y-3">
             <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
               <FileDown className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-white text-base">Serverless PDF Engine</h3>
+            <h3 className="font-bold text-white text-base">High-Precision Vector PDF</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Pixel-perfect A4 printing rendered directly on Cloudflare edge infrastructure without external PDF service egress.
+              Generate crisp, vector-sharp PDF files with perfect print fidelity, custom margins, and professional typography ready for employers.
             </p>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="h-16 border-t border-slate-800 flex items-center justify-between px-6 sm:px-12 text-xs text-slate-400">
+      <footer className="h-16 border-t border-slate-800/80 flex items-center justify-between px-6 sm:px-12 text-xs text-slate-500">
         <div className="flex items-center gap-2">
-          <span>EdgeCV Suite</span>
+          <span className="font-bold text-slate-400">EdgeCV Studio</span>
           <span>•</span>
-          <span>Cloudflare Workers D1 & R2</span>
+          <span>Universal Multilingual Resume Maker</span>
         </div>
         <div>
-          <span>Next.js 16 • Tailwind CSS v4</span>
+          <span>© 2026 EdgeCV Studio. All rights reserved.</span>
         </div>
       </footer>
     </div>

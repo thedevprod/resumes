@@ -23,8 +23,26 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   isPrint = false,
 }) => {
   const dir = getDir(language);
-  const fontClass = getFontFamilyClass(customization.style.fontFamily);
-  const primaryColor = customization.style.primaryColor || '#2563eb';
+  const fontClass = getFontFamilyClass(customization.style?.fontFamily || 'inter');
+  const primaryColor = customization.style?.primaryColor || '#1e40af';
+
+  const isLetter = customization.style?.paperFormat === 'letter';
+  const paperWidth = isLetter ? '215.9mm' : '210mm';
+  const paperMinHeight = isLetter ? '279.4mm' : '297mm';
+
+  const lineHeightClass =
+    customization.style?.lineHeight === 'tight'
+      ? 'leading-snug'
+      : customization.style?.lineHeight === 'relaxed'
+      ? 'leading-relaxed'
+      : 'leading-normal';
+
+  const letterSpacingClass =
+    customization.style?.letterSpacing === 'tight'
+      ? 'tracking-tight'
+      : customization.style?.letterSpacing === 'wide'
+      ? 'tracking-wide'
+      : 'tracking-normal';
 
   const renderTemplate = () => {
     switch (templateId) {
@@ -42,10 +60,12 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     <div
       id="resume-document-root"
       dir={dir}
-      className={`resume-paper-wrapper ${fontClass}`}
+      className={`resume-paper-wrapper ${fontClass} ${lineHeightClass} ${letterSpacingClass} bg-white`}
       style={
         {
           '--primary-color': primaryColor,
+          width: isPrint ? '100%' : paperWidth,
+          minHeight: isPrint ? 'auto' : paperMinHeight,
           transform: isPrint ? 'none' : `scale(${scale})`,
           transformOrigin: 'top center',
           transition: 'transform 0.15s ease-out',
@@ -56,4 +76,3 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     </div>
   );
 };
-

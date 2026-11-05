@@ -109,7 +109,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
               {t.appName}
             </h1>
             <span className="text-[10px] text-blue-600 font-bold uppercase tracking-wider">
-              Cloudflare Edge D1 • R2 • Puppeteer
+              Professional Resume Studio • Instant PDF Export
             </span>
           </div>
         </div>
@@ -172,15 +172,15 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30">
               <Sparkles className="w-3.5 h-3.5 text-blue-300" />
-              <span>Cloudflare D1 & R2 • High-Performance Edge Storage</span>
+              <span>Professional Studio • Cloud Library & Instant Vector PDF</span>
             </div>
             <h2 className="text-xl font-bold tracking-tight">
               {uiLanguage === 'ar' ? `مرحباً بك، ${user.name || 'مستخدم'}` : `Welcome back, ${user.name || 'User'}`}
             </h2>
             <p className="text-xs text-blue-200 max-w-xl">
               {uiLanguage === 'ar'
-                ? 'أنشئ وعدّل سيرتك الذاتية بسهولة مع حفظ تلقائي في قاعدة بيانات Cloudflare D1 وتصدير بجودة A4.'
-                : 'Create and manage your multilingual resumes with instant preview, auto-save to Cloudflare D1, and high-res PDF export.'}
+                ? 'أنشئ وعدّل سيرتك الذاتية بسهولة مع حفظ تلقائي في مكتبتك السحابية وتصدير بجودة A4 عالية الدقة.'
+                : 'Create and manage your multilingual resumes with instant preview, cloud auto-save, and high-res PDF export.'}
             </p>
           </div>
 
@@ -197,7 +197,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
             <h2 className="text-xl font-black text-slate-900 tracking-tight">{t.myResumes}</h2>
-            <p className="text-xs text-slate-500">{resumes.length} document(s) stored in Cloudflare D1</p>
+            <p className="text-xs text-slate-500">{resumes.length} document(s) saved in your library</p>
           </div>
 
           <button

@@ -26,6 +26,10 @@
   font-family: 'Merriweather', Georgia, serif;
 }
 
+.font-amiri {
+  font-family: 'Amiri', Georgia, serif;
+}
+
 /* Ensure proper Arabic Bidirectional Shaping and Ligatures */
 [dir="rtl"] {
   direction: rtl;

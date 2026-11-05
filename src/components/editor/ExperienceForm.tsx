@@ -99,7 +99,7 @@ export const ExperienceForm: React.FC = () => {
               rows={3}
               value={exp.description}
               onChange={(e) => updateExperience(exp.id, { description: e.target.value })}
-              placeholder="• Architected microservices on Cloudflare Workers..."
+              placeholder="• Architected microservices and scalable cloud systems..."
               className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white font-sans leading-relaxed"
             />
           </div>

@@ -3,9 +3,18 @@ import { ResumeContent, ResumeCustomization, ResumeLanguage } from '../types/res
 export const defaultCustomization: ResumeCustomization = {
   style: {
     primaryColor: '#1e40af', // Indigo/Blue primary
+    accentColor: '#475569',
     fontFamily: 'inter',
     density: 'normal',
     fontSize: 'base',
+    headingSize: 'base',
+    lineHeight: 'normal',
+    letterSpacing: 'normal',
+    pageMargin: 'normal',
+    paperFormat: 'a4',
+    headerStyle: 'underlined',
+    photoShape: 'circle',
+    showPageNumbers: false,
   },
   sectionOrder: [
     'personal',
@@ -24,10 +33,14 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
     customization: {
       ...defaultCustomization,
       style: {
+        ...defaultCustomization.style,
         primaryColor: '#0f766e', // Teal accent
         fontFamily: 'inter',
         density: 'normal',
         fontSize: 'base',
+        headingSize: 'base',
+        pageMargin: 'normal',
+        paperFormat: 'a4',
       },
     },
     content: {
@@ -40,23 +53,23 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
         website: 'https://alexwright.dev',
         avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&h=300&fit=crop&crop=face',
         summary:
-          'Passionate Senior Full-Stack Engineer with 8+ years of experience designing high-throughput distributed systems, modern web apps with Next.js/React, and serverless Cloudflare Workers infrastructure. Proven track record scaling edge APIs to millions of active users.',
+          'Passionate Senior Full-Stack Engineer with 8+ years of experience designing high-throughput distributed systems, modern web apps with Next.js/React, and scalable cloud architectures. Proven track record delivering mission-critical applications to millions of active users.',
       },
       workExperience: [
         {
           id: 'exp-1',
-          company: 'CloudScale Technologies',
-          position: 'Lead Edge Infrastructure Engineer',
+          company: 'Nexus Scale Technologies',
+          position: 'Lead Cloud Infrastructure Engineer',
           location: 'San Francisco, CA',
           startDate: '2021-03',
           endDate: '',
           current: true,
           description:
-            '• Architected serverless microservices on Cloudflare Workers and D1 database, reducing global P99 latency by 64%.\n• Built real-time collaborative workspace supporting 250k+ daily active users using WebSockets and Durable Objects.\n• Mentored 8 junior and mid-level engineers in TypeScript and distributed system patterns.',
+            '• Architected distributed microservices and serverless database clusters, reducing global P99 latency by 64%.\n• Built real-time collaborative workspace supporting 250k+ daily active users using WebSockets and event streams.\n• Mentored 8 junior and mid-level engineers in TypeScript and distributed system design patterns.',
         },
         {
           id: 'exp-2',
-          company: 'Nexus Software Labs',
+          company: 'Apex Software Labs',
           position: 'Senior Frontend Engineer',
           location: 'Austin, TX',
           startDate: '2018-06',
@@ -81,10 +94,10 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
       skills: [
         { id: 'sk-1', name: 'TypeScript & JavaScript', level: 5, category: 'Languages' },
         { id: 'sk-2', name: 'Next.js & React', level: 5, category: 'Frontend' },
-        { id: 'sk-3', name: 'Cloudflare Workers & D1', level: 5, category: 'Cloud/Edge' },
+        { id: 'sk-3', name: 'Distributed Systems & Cloud', level: 5, category: 'Cloud' },
         { id: 'sk-4', name: 'Tailwind CSS', level: 5, category: 'Frontend' },
-        { id: 'sk-5', name: 'Drizzle ORM & SQLite', level: 4, category: 'Database' },
-        { id: 'sk-6', name: 'Docker & CI/CD', level: 4, category: 'DevOps' },
+        { id: 'sk-5', name: 'PostgreSQL & Drizzle ORM', level: 4, category: 'Database' },
+        { id: 'sk-6', name: 'Docker & CI/CD Pipelines', level: 4, category: 'DevOps' },
       ],
       languages: [
         { id: 'lang-1', name: 'English', proficiency: 'Native' },
@@ -96,17 +109,17 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
           id: 'proj-1',
           title: 'EdgeCV - Global Resume Engine',
           description:
-            'Edge-first multilingual resume builder with sub-second PDF generation powered by Cloudflare Browser Rendering.',
+            'Universal multilingual resume builder with sub-second vector PDF generation and interactive design controls.',
           url: 'https://edgecv.dev',
-          technologies: ['Next.js', 'Cloudflare D1', 'Tailwind CSS', 'Drizzle'],
+          technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Drizzle ORM'],
         },
         {
           id: 'proj-2',
-          title: 'FastCache KV Engine',
+          title: 'FastCache Engine',
           description:
-            'Ultra low-latency cache abstraction layer over Cloudflare KV with stale-while-revalidate semantics.',
+            'Ultra low-latency cache abstraction layer with stale-while-revalidate semantics and atomic invalidation.',
           url: 'https://github.com/example/fastcache',
-          technologies: ['TypeScript', 'Cloudflare Workers', 'Vitest'],
+          technologies: ['TypeScript', 'Node.js', 'Vitest'],
         },
       ],
       customSections: [
@@ -116,10 +129,10 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
           items: [
             {
               id: 'c-item-1',
-              title: 'Cloudflare Certified Systems Specialist',
-              subtitle: 'Cloudflare Inc.',
+              title: 'AWS Certified Solutions Architect — Professional',
+              subtitle: 'Amazon Web Services',
               date: '2023',
-              description: 'Demonstrated mastery in edge security, serverless compute, and distributed storage.',
+              description: 'Demonstrated mastery in distributed architectures, network security, and high-availability cloud systems.',
             },
           ],
         },
@@ -131,10 +144,14 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
     customization: {
       ...defaultCustomization,
       style: {
+        ...defaultCustomization.style,
         primaryColor: '#047857', // Emerald green
         fontFamily: 'cairo',
         density: 'normal',
         fontSize: 'base',
+        headingSize: 'base',
+        pageMargin: 'normal',
+        paperFormat: 'a4',
       },
     },
     content: {
@@ -147,7 +164,7 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
         website: 'https://tariq-dev.ae',
         avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop&crop=face',
         summary:
-          'مهندس برمجيات متقدم بخبرة تزيد عن 8 سنوات في تصميم وتطوير الأنظمة السحابية الموزعة عالية الكفاءة وتطبيقات الويب الحديثة باستخدام تقنيات Next.js و React وحلول Cloudflare Edge. شغوف ببناء واجهات مستخدم سريعة الاستجابة وداعمة للغة العربية بأعلى المعايير.',
+          'مهندس برمجيات متقدم بخبرة تزيد عن 8 سنوات في تصميم وتطوير الأنظمة السحابية الموزعة عالية الكفاءة وتطبيقات الويب الحديثة باستخدام تقنيات Next.js و React. شغوف ببناء واجهات مستخدم سريعة الاستجابة وداعمة للغة العربية بأعلى المعايير.',
       },
       workExperience: [
         {
@@ -159,7 +176,7 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
           endDate: '',
           current: true,
           description:
-            '• قيادة بنية الخدمات المصغرة على خوادم Cloudflare Workers وقواعد بيانات D1، مما ساهم في خفض زمن الاستجابة العالمي بنسبة 60%.\n• تصميم نظام عمل تعاوني متزامن يخدم أكثر من 200,000 مستخدم يومياً باستخدام تقنيات Durable Objects.\n• تدريب وإرشاد المهندسين في أفضل ممارسات TypeScript والهندسة البرمجية النظيفة.',
+            '• قيادة بنية الخدمات المصغرة على خوادم الحوسبة السحابية وقواعد البيانات الموزعة، مما ساهم في خفض زمن الاستجابة بنسبة 60%.\n• تصميم نظام عمل تعاوني متزامن يخدم أكثر من 200,000 مستخدم يومياً باستخدام بروتوكولات المزامنة في الوقت الحقيقي.\n• تدريب وإرشاد المهندسين في أفضل ممارسات TypeScript والهندسة البرمجية النظيفة.',
         },
         {
           id: 'exp-2',
@@ -188,9 +205,9 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
       skills: [
         { id: 'sk-1', name: 'TypeScript & JavaScript', level: 5, category: 'لغات البرمجة' },
         { id: 'sk-2', name: 'Next.js & React (App Router)', level: 5, category: 'الواجهات الأمامية' },
-        { id: 'sk-3', name: 'Cloudflare Workers & D1', level: 5, category: 'الأنظمة السحابية' },
+        { id: 'sk-3', name: 'الأنظمة السحابية والشبكات', level: 5, category: 'الأنظمة السحابية' },
         { id: 'sk-4', name: 'Tailwind CSS & RTL Styling', level: 5, category: 'التصميم والواجهات' },
-        { id: 'sk-5', name: 'Drizzle ORM & SQLite', level: 4, category: 'قواعد البيانات' },
+        { id: 'sk-5', name: 'Drizzle ORM & SQL', level: 4, category: 'قواعد البيانات' },
         { id: 'sk-6', name: 'Docker & Kubernetes', level: 4, category: 'العمليات والتشغيل' },
       ],
       languages: [
@@ -202,9 +219,9 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
         {
           id: 'proj-1',
           title: 'منصة سيرة السحابية',
-          description: 'منشئ سير ذاتية فائق السرعة يدعم لغات متعددة ويعتمد كلياً على بيئة الحوسبة الطرفية Cloudflare.',
+          description: 'منشئ سير ذاتية فائق السرعة يدعم لغات متعددة مع خيارات تصدير وتصميم احترافية متنوعة.',
           url: 'https://seerah.cloud',
-          technologies: ['Next.js', 'Cloudflare D1', 'Tailwind CSS', 'Drizzle ORM'],
+          technologies: ['Next.js', 'PostgreSQL', 'Tailwind CSS', 'Drizzle ORM'],
         },
         {
           id: 'proj-2',
@@ -221,10 +238,10 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
           items: [
             {
               id: 'c-item-1',
-              title: 'مهندس حلول سحابية معتمد من Cloudflare',
-              subtitle: 'شركة Cloudflare العالمية',
+              title: 'مهندس حلول سحابية معتمد دولياً',
+              subtitle: 'المعهد العالمي للحوسبة السحابية',
               date: '2023',
-              description: 'شهادة إتقان البنية التحتية الطرفية والأمان السحابي وقواعد البيانات الخفيفة.',
+              description: 'شهادة إتقان البنية التحتية السحابية، الأمان الموزع وقواعد البيانات الحديثة.',
             },
           ],
         },
@@ -236,10 +253,14 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
     customization: {
       ...defaultCustomization,
       style: {
+        ...defaultCustomization.style,
         primaryColor: '#1d4ed8', // Royal Blue
         fontFamily: 'inter',
         density: 'normal',
         fontSize: 'base',
+        headingSize: 'base',
+        pageMargin: 'normal',
+        paperFormat: 'a4',
       },
     },
     content: {
@@ -252,19 +273,19 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
         website: 'https://julienlaurent.fr',
         avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&h=300&fit=crop&crop=face',
         summary:
-          'Ingénieur logiciel senior avec plus de 8 ans d\'expérience dans la conception d\'applications web performantes et d\'architectures serverless sur Cloudflare. Spécialiste Next.js, TypeScript et interfaces réactives hautement scalables.',
+          'Ingénieur logiciel senior avec plus de 8 ans d\'expérience dans la conception d\'applications web performantes et d\'architectures cloud hautement distribuées. Spécialiste Next.js, TypeScript et interfaces réactives scalables.',
       },
       workExperience: [
         {
           id: 'exp-1',
           company: 'NextGen Cloud Solutions',
-          position: 'Lead Développeur Cloud Edge',
+          position: 'Lead Développeur Cloud',
           location: 'Paris, France',
           startDate: '2021-02',
           endDate: '',
           current: true,
           description:
-            '• Conception de microservices serverless avec Cloudflare Workers et D1, réduisant la latence globale P99 de 55%.\n• Direction technique d\'une plateforme collaborative pour plus de 180 000 utilisateurs actifs quotidiens.\n• Mise en place de pipelines CI/CD automatisés et de tests de performance rigoureux.',
+            '• Conception de microservices modernes et bases de données managées, réduisant la latence globale P99 de 55%.\n• Direction technique d\'une plateforme collaborative pour plus de 180 000 utilisateurs actifs quotidiens.\n• Mise en place de pipelines CI/CD automatisés et de tests de performance rigoureux.',
         },
         {
           id: 'exp-2',
@@ -293,9 +314,9 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
       skills: [
         { id: 'sk-1', name: 'TypeScript & Node.js', level: 5, category: 'Langages' },
         { id: 'sk-2', name: 'Next.js & React', level: 5, category: 'Frontend' },
-        { id: 'sk-3', name: 'Cloudflare Workers & D1', level: 5, category: 'Cloud Edge' },
+        { id: 'sk-3', name: 'Architectures Cloud & Microservices', level: 5, category: 'Cloud' },
         { id: 'sk-4', name: 'Tailwind CSS', level: 5, category: 'Styling' },
-        { id: 'sk-5', name: 'Drizzle ORM & SQLite', level: 4, category: 'Bases de données' },
+        { id: 'sk-5', name: 'PostgreSQL & ORM', level: 4, category: 'Bases de données' },
         { id: 'sk-6', name: 'Docker & Kubernetes', level: 4, category: 'DevOps' },
       ],
       languages: [
@@ -306,17 +327,17 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
       projects: [
         {
           id: 'proj-1',
-          title: 'Générateur de CV Edge',
+          title: 'Générateur de CV Studio',
           description: 'Constructeur de CV multilingue ultra-rapide avec aperçu dynamique et export PDF haute fidélité.',
-          url: 'https://cv-edge.fr',
-          technologies: ['Next.js', 'Cloudflare D1', 'Tailwind CSS', 'Drizzle'],
+          url: 'https://cv-studio.fr',
+          technologies: ['Next.js', 'PostgreSQL', 'Tailwind CSS', 'TypeScript'],
         },
         {
           id: 'proj-2',
-          title: 'Moniteur d\'API Edge',
-          description: 'Outil de surveillance temps réel déployé aux limites du réseau avec Cloudflare Workers.',
-          url: 'https://github.com/example/edge-monitor',
-          technologies: ['TypeScript', 'Cloudflare Workers'],
+          title: 'Moniteur de Systèmes Distribués',
+          description: 'Outil de surveillance temps réel haute performance pour microservices.',
+          url: 'https://github.com/example/cloud-monitor',
+          technologies: ['TypeScript', 'Node.js', 'Docker'],
         },
       ],
       customSections: [
@@ -327,9 +348,9 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
             {
               id: 'c-item-1',
               title: 'Architecte Cloud Certifié',
-              subtitle: 'Cloudflare Academy',
+              subtitle: 'Cloud Architecture Institute',
               date: '2023',
-              description: 'Certification validant l\'excellence dans l\'architecture Edge et la sécurité réseau.',
+              description: 'Certification validant l\'excellence dans l\'architecture cloud et la sécurité logicielle.',
             },
           ],
         },
@@ -337,4 +358,3 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
     },
   },
 };
-

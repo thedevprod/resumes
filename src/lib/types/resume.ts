@@ -3,8 +3,30 @@ import { z } from 'zod';
 export type ResumeLanguage = 'ar' | 'en' | 'fr';
 export type TemplateId = 'modern' | 'classic' | 'minimal';
 export type Density = 'compact' | 'normal' | 'spacious';
-export type FontFamily = 'inter' | 'cairo' | 'tajawal' | 'roboto' | 'merriweather';
+export type FontFamily = 'inter' | 'cairo' | 'tajawal' | 'roboto' | 'merriweather' | 'amiri';
 export type FontSize = 'sm' | 'base' | 'lg';
+export type LineHeight = 'tight' | 'normal' | 'relaxed';
+export type LetterSpacing = 'tight' | 'normal' | 'wide';
+export type PageMargin = 'compact' | 'normal' | 'spacious';
+export type PaperFormat = 'a4' | 'letter';
+export type HeaderStyle = 'underlined' | 'filled' | 'left-accent' | 'minimal';
+export type PhotoShape = 'circle' | 'rounded' | 'square' | 'hidden';
+
+export interface ResumeStyle {
+  primaryColor: string;
+  accentColor?: string;
+  fontFamily: FontFamily;
+  density: Density;
+  fontSize: FontSize;
+  headingSize?: 'sm' | 'base' | 'lg' | 'xl';
+  lineHeight?: LineHeight;
+  letterSpacing?: LetterSpacing;
+  pageMargin?: PageMargin;
+  paperFormat?: PaperFormat;
+  headerStyle?: HeaderStyle;
+  photoShape?: PhotoShape;
+  showPageNumbers?: boolean;
+}
 
 export interface PersonalInfo {
   fullName: string;
@@ -85,12 +107,7 @@ export interface ResumeContent {
 }
 
 export interface ResumeCustomization {
-  style: {
-    primaryColor: string;
-    fontFamily: FontFamily;
-    density: Density;
-    fontSize: FontSize;
-  };
+  style: ResumeStyle;
   sectionOrder: string[];
 }
 
@@ -175,10 +192,19 @@ export const resumeContentSchema = z.object({
 
 export const resumeCustomizationSchema = z.object({
   style: z.object({
-    primaryColor: z.string().default('#2563eb'),
-    fontFamily: z.enum(['inter', 'cairo', 'tajawal', 'roboto', 'merriweather']).default('inter'),
+    primaryColor: z.string().default('#1e40af'),
+    accentColor: z.string().optional().default('#64748b'),
+    fontFamily: z.enum(['inter', 'cairo', 'tajawal', 'roboto', 'merriweather', 'amiri']).default('inter'),
     density: z.enum(['compact', 'normal', 'spacious']).default('normal'),
     fontSize: z.enum(['sm', 'base', 'lg']).default('base'),
+    headingSize: z.enum(['sm', 'base', 'lg', 'xl']).optional().default('base'),
+    lineHeight: z.enum(['tight', 'normal', 'relaxed']).optional().default('normal'),
+    letterSpacing: z.enum(['tight', 'normal', 'wide']).optional().default('normal'),
+    pageMargin: z.enum(['compact', 'normal', 'spacious']).optional().default('normal'),
+    paperFormat: z.enum(['a4', 'letter']).optional().default('a4'),
+    headerStyle: z.enum(['underlined', 'filled', 'left-accent', 'minimal']).optional().default('underlined'),
+    photoShape: z.enum(['circle', 'rounded', 'square', 'hidden']).optional().default('circle'),
+    showPageNumbers: z.boolean().optional().default(false),
   }),
   sectionOrder: z.array(z.string()).default([
     'personal',

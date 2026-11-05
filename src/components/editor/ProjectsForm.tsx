@@ -80,7 +80,7 @@ export const ProjectsForm: React.FC = () => {
                     .filter(Boolean),
                 })
               }
-              placeholder="Next.js, Cloudflare D1, Tailwind CSS, TypeScript"
+              placeholder="Next.js, PostgreSQL, Tailwind CSS, TypeScript"
               className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
             />
           </div>

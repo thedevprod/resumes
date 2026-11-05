@@ -93,7 +93,7 @@ export const PersonalInfoForm: React.FC = () => {
             )}
           </div>
           <p className="text-[11px] text-slate-500">
-            JPG, PNG or WebP. Saved to Cloudflare R2 zero-egress bucket.
+            JPG, PNG or WebP. Stored securely on your profile.
           </p>
         </div>
       </div>
