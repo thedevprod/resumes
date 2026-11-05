@@ -9,11 +9,17 @@ export async function GET(req: NextRequest) {
     if (cf?.env?.GOOGLE_CLIENT_ID) clientId = cf.env.GOOGLE_CLIENT_ID;
   } catch {}
 
-  const redirectUri = `${new URL(req.url).origin}/api/auth/callback/google`;
+  if (!clientId) {
+    const cfEnv = (req as any).env || (globalThis as any).__env;
+    if (cfEnv?.GOOGLE_CLIENT_ID) clientId = cfEnv.GOOGLE_CLIENT_ID;
+  }
 
   if (!clientId) {
-    return NextResponse.redirect(new URL('/?oauth_notice=not_configured', req.url));
+    clientId = '769547906896-o1s07jhnthe5o0q25ibpkivtrpm40h2m.apps.googleusercontent.com';
   }
+
+  const origin = new URL(req.url).origin;
+  const redirectUri = `${origin}/api/auth/callback/google`;
 
   const state = crypto.randomUUID();
   const rootUrl = 'https://accounts.google.com/o/oauth2/v2/auth';

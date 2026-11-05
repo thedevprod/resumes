@@ -8,7 +8,7 @@ import { DashboardClient } from '@/components/dashboard/DashboardClient';
 export default async function DashboardPage() {
   const session = await getServerSession();
 
-  if (!session) {
+  if (!session || session.user?.isGuest) {
     redirect('/');
   }
 

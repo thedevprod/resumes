@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { translations, UILanguage } from '@/lib/i18n/translations';
 import { getDir } from '@/lib/utils/fonts';
@@ -16,27 +17,32 @@ import {
   Cloud,
   CheckCircle2,
   Code2,
+  Eye,
+  Lock,
 } from 'lucide-react';
 
 export const LandingClient: React.FC = () => {
   const router = useRouter();
   const [uiLanguage, setUiLanguage] = useState<UILanguage>('en');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingGuest, setIsLoadingGuest] = useState(false);
 
   const t = translations[uiLanguage];
   const uiDir = getDir(uiLanguage);
 
-  const handleDemoLogin = async (demoUser: 'demo' | 'bob' = 'demo') => {
-    setIsLoading(true);
+  const handleGuestLogin = async () => {
+    setIsLoadingGuest(true);
     try {
-      const res = await fetch(`/api/auth/demo?user=${demoUser}`, { method: 'POST' });
+      const res = await fetch('/api/auth/guest', { method: 'POST' });
       if (res.ok) {
-        router.push('/dashboard');
+        router.push('/editor/guest');
+      } else {
+        router.push('/editor/guest');
       }
     } catch (err) {
       console.error(err);
+      router.push('/editor/guest');
     } finally {
-      setIsLoading(false);
+      setIsLoadingGuest(false);
     }
   };
 
@@ -56,7 +62,7 @@ export const LandingClient: React.FC = () => {
           </div>
         </div>
 
-        {/* UI Language Switcher & Quick Demo */}
+        {/* UI Language Switcher & Quick Guest */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700 text-xs">
             <Globe2 className="w-3.5 h-3.5 text-slate-400 ms-1 hidden sm:block" />
@@ -76,12 +82,12 @@ export const LandingClient: React.FC = () => {
           </div>
 
           <button
-            onClick={() => handleDemoLogin('demo')}
-            disabled={isLoading}
-            className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-md shadow-blue-600/30 transition-all flex items-center gap-1.5"
+            onClick={handleGuestLogin}
+            disabled={isLoadingGuest}
+            className="px-4 py-2 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
           >
-            <span>{t.demoLogin}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <Eye className="w-3.5 h-3.5 text-blue-400" />
+            <span>{isLoadingGuest ? 'Opening...' : t.tryAsGuest}</span>
           </button>
         </div>
       </header>
@@ -114,15 +120,15 @@ export const LandingClient: React.FC = () => {
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
-          {/* Quick Demo Login */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 w-full max-w-md">
+          {/* Try as Guest Button */}
           <button
-            onClick={() => handleDemoLogin('demo')}
-            disabled={isLoading}
+            onClick={handleGuestLogin}
+            disabled={isLoadingGuest}
             className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-600/30 transition-all flex items-center justify-center gap-2"
           >
-            <Zap className="w-4 h-4" />
-            <span>{isLoading ? 'Connecting...' : t.demoLogin}</span>
+            <Eye className="w-4 h-4" />
+            <span>{isLoadingGuest ? 'Opening Editor...' : t.tryAsGuest}</span>
           </button>
 
           {/* Google OAuth Login */}
@@ -152,25 +158,32 @@ export const LandingClient: React.FC = () => {
           </a>
         </div>
 
+        {/* Guest vs Account helper pill */}
+        <p className="text-xs text-slate-400">
+          {uiLanguage === 'ar'
+            ? 'يمكن للزائر تجربة جميع القوالب والمعاينة الحية فوراً • يلزم تسجيل الدخول عبر Google لحفظ السير وتنزيل ملفات PDF'
+            : 'Guests can freely experiment with templates & live preview • Sign in with Google to save to D1 & export PDFs'}
+        </p>
+
         {/* Feature Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 text-start w-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 text-start w-full">
           <div className="p-6 bg-slate-800/50 border border-slate-700/60 rounded-2xl space-y-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
               <Globe2 className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-white text-base">True RTL & BiDi Typography</h3>
+            <h3 className="font-bold text-white text-base">RTL & Multilingual Core</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Native Arabic bidirectional layout with Cairo and Tajawal glyphs, fully decoupled from interface language.
+              Native Arabic RTL bidirectional layout with variable typography (Cairo & Tajawal) alongside English & French LTR.
             </p>
           </div>
 
           <div className="p-6 bg-slate-800/50 border border-slate-700/60 rounded-2xl space-y-3">
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
-              <Database className="w-5 h-5" />
+              <Layers className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-white text-base">Cloudflare D1 & Drizzle</h3>
+            <h3 className="font-bold text-white text-base">Dynamic Templates</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Serverless SQLite querying with Drizzle ORM, 800ms debounced autosave, and strict user row isolation.
+              Switch seamlessly between Modern, Classic, and Minimalist templates with custom color schemes and live side-by-side preview.
             </p>
           </div>
 
@@ -178,19 +191,25 @@ export const LandingClient: React.FC = () => {
             <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
               <FileDown className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-white text-base">Browser Rendering PDF</h3>
+            <h3 className="font-bold text-white text-base">Serverless PDF Engine</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Puppeteer binding generating pixel-perfect A4 documents at 1240 x 1754 with font networkidle0 wait condition.
+              Pixel-perfect A4 printing rendered directly on Cloudflare edge infrastructure without external PDF service egress.
             </p>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="py-6 border-t border-slate-800 text-center text-xs text-slate-500">
-        <p>Built for Cloudflare Pages & Workers • Next.js App Router • Tailwind CSS • Drizzle ORM</p>
+      <footer className="h-16 border-t border-slate-800 flex items-center justify-between px-6 sm:px-12 text-xs text-slate-400">
+        <div className="flex items-center gap-2">
+          <span>EdgeCV Suite</span>
+          <span>•</span>
+          <span>Cloudflare Workers D1 & R2</span>
+        </div>
+        <div>
+          <span>Next.js 16 • Tailwind CSS v4</span>
+        </div>
       </footer>
     </div>
   );
 };
-

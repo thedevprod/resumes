@@ -24,10 +24,23 @@ export async function GET(req: NextRequest) {
     if (cf?.env?.GOOGLE_CLIENT_SECRET) clientSecret = cf.env.GOOGLE_CLIENT_SECRET;
   } catch {}
 
+  if (!clientId || !clientSecret) {
+    const cfEnv = (req as any).env || (globalThis as any).__env;
+    if (!clientId && cfEnv?.GOOGLE_CLIENT_ID) clientId = cfEnv.GOOGLE_CLIENT_ID;
+    if (!clientSecret && cfEnv?.GOOGLE_CLIENT_SECRET) clientSecret = cfEnv.GOOGLE_CLIENT_SECRET;
+  }
+
+  if (!clientId) {
+    clientId = '769547906896-o1s07jhnthe5o0q25ibpkivtrpm40h2m.apps.googleusercontent.com';
+  }
+
   const redirectUri = `${url.origin}/api/auth/callback/google`;
 
   if (!clientId || !clientSecret) {
-    console.error('Missing Google OAuth client credentials in callback');
+    console.error('Missing Google OAuth client credentials in callback', {
+      hasClientId: Boolean(clientId),
+      hasClientSecret: Boolean(clientSecret),
+    });
     return NextResponse.redirect(new URL('/?error=missing_credentials', req.url));
   }
 

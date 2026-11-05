@@ -96,11 +96,6 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
     router.refresh();
   };
 
-  const handleSwitchUser = async (demoUser: 'demo' | 'bob') => {
-    await fetch(`/api/auth/demo?user=${demoUser}`, { method: 'POST' });
-    window.location.reload();
-  };
-
   return (
     <div dir={uiDir} className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col">
       {/* Top Navbar */}
@@ -172,45 +167,30 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({ user, initialR
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
-        {/* Row Isolation & Security Banner */}
-        <div className="bg-linear-to-r from-blue-900 to-indigo-950 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        {/* Production User Welcome Banner */}
+        <div className="bg-linear-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-300" />
-              <span>Strict User Row Isolation Active (`user_id == session.user.id`)</span>
+              <Sparkles className="w-3.5 h-3.5 text-blue-300" />
+              <span>Cloudflare D1 & R2 • High-Performance Edge Storage</span>
             </div>
             <h2 className="text-xl font-bold tracking-tight">
               {uiLanguage === 'ar' ? `مرحباً بك، ${user.name || 'مستخدم'}` : `Welcome back, ${user.name || 'User'}`}
             </h2>
             <p className="text-xs text-blue-200 max-w-xl">
-              All resumes are encrypted and isolated on Cloudflare D1 Serverless SQLite. Switch demo users below to verify that user rows are strictly isolated.
+              {uiLanguage === 'ar'
+                ? 'أنشئ وعدّل سيرتك الذاتية بسهولة مع حفظ تلقائي في قاعدة بيانات Cloudflare D1 وتصدير بجودة A4.'
+                : 'Create and manage your multilingual resumes with instant preview, auto-save to Cloudflare D1, and high-res PDF export.'}
             </p>
           </div>
 
-          {/* Test Isolation Switcher */}
-          <div className="flex items-center gap-2 bg-white/10 p-2 rounded-xl backdrop-blur-xs border border-white/10 text-xs">
-            <span className="text-[11px] font-medium text-blue-200">Test Row Isolation:</span>
-            <button
-              onClick={() => handleSwitchUser('demo')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
-                user.email === 'demo@example.com'
-                  ? 'bg-blue-500 text-white shadow-xs'
-                  : 'bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              Alex (EN/AR)
-            </button>
-            <button
-              onClick={() => handleSwitchUser('bob')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
-                user.email === 'bob@example.com'
-                  ? 'bg-blue-500 text-white shadow-xs'
-                  : 'bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              Bob (FR Isolated)
-            </button>
-          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 active:bg-blue-700 rounded-xl shadow-md transition-all shrink-0"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>{t.newResume}</span>
+          </button>
         </div>
 
         {/* Section Header: My Resumes + Create Button */}

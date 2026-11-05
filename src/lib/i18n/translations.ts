@@ -88,6 +88,8 @@ export interface Translations {
   documentLanguageLabel: string;
   loginWithGoogle: string;
   demoLogin: string;
+  tryAsGuest: string;
+  guestMode: string;
   signOut: string;
   guestUser: string;
   printFallbackNotice: string;
@@ -181,7 +183,9 @@ export const translations: Record<UILanguage, Translations> = {
     uiLanguageLabel: 'UI Interface Language',
     documentLanguageLabel: 'Resume Document Language',
     loginWithGoogle: 'Sign in with Google',
-    demoLogin: 'Quick Demo Login',
+    demoLogin: 'Try as Guest',
+    tryAsGuest: 'Try as Guest (Live Preview)',
+    guestMode: 'Guest Preview Mode',
     signOut: 'Sign Out',
     guestUser: 'Guest User',
     printFallbackNotice: 'High-res Edge PDF generation via Cloudflare Browser Rendering Puppeteer.',
@@ -273,7 +277,9 @@ export const translations: Record<UILanguage, Translations> = {
     uiLanguageLabel: 'لغة واجهة التطبيق',
     documentLanguageLabel: 'لغة وثيقة السيرة الذاتية',
     loginWithGoogle: 'تسجيل الدخول عبر Google',
-    demoLogin: 'دخول تجريبي فوري',
+    demoLogin: 'جرّب كزائر',
+    tryAsGuest: 'جرّب كزائر (معاينة حية)',
+    guestMode: 'وضع المعاينة كزائر',
     signOut: 'تسجيل الخروج',
     guestUser: 'مستخدم تجريبي',
     printFallbackNotice: 'تصدير عالي الدقة يعتمد على محرك Puppeteer السحابي من Cloudflare Browser Rendering.',
@@ -365,7 +371,9 @@ export const translations: Record<UILanguage, Translations> = {
     uiLanguageLabel: 'Langue de l\'interface',
     documentLanguageLabel: 'Langue du document CV',
     loginWithGoogle: 'Se connecter avec Google',
-    demoLogin: 'Connexion Démo Rapide',
+    demoLogin: 'Essayer en tant qu\'invité',
+    tryAsGuest: 'Essayer en tant qu\'invité (Aperçu en direct)',
+    guestMode: 'Mode Aperçu Invité',
     signOut: 'Déconnexion',
     guestUser: 'Utilisateur invité',
     printFallbackNotice: 'Rendu PDF haute résolution avec Cloudflare Browser Rendering Puppeteer.',

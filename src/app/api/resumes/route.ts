@@ -29,6 +29,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  // Guests cannot create persistent resumes in D1
+  if (session.user.isGuest || session.user.id === 'guest') {
+    return NextResponse.json(
+      { error: 'Guests cannot save resumes. Please sign in with Google.', isGuest: true },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = await req.json().catch(() => ({}));
     const language: ResumeLanguage = body.language || 'en';
