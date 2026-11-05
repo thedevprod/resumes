@@ -7,6 +7,7 @@ export interface SessionUser {
   email: string;
   name?: string | null;
   avatarUrl?: string | null;
+  isGuest?: boolean;
 }
 
 export interface Session {
@@ -27,6 +28,7 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
     email: user.email,
     name: user.name || '',
     avatarUrl: user.avatarUrl || '',
+    isGuest: Boolean(user.isGuest),
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -45,8 +47,9 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       email: payload.email as string,
       name: (payload.name as string) || null,
       avatarUrl: (payload.avatarUrl as string) || null,
+      isGuest: Boolean(payload.isGuest),
     };
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -85,4 +88,3 @@ export async function getRequestSession(req: NextRequest): Promise<Session | nul
 }
 
 export { COOKIE_NAME };
-

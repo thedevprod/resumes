@@ -20,6 +20,7 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 interface ResumeState {
   resumeId: string | null;
+  isGuest: boolean;
   title: string;
   language: ResumeLanguage;
   templateId: TemplateId | string;
@@ -38,7 +39,9 @@ interface ResumeState {
     templateId: string;
     content: ResumeContent;
     customization: ResumeCustomization;
+    isGuest?: boolean;
   }) => void;
+  setIsGuest: (isGuest: boolean) => void;
   setTitle: (title: string) => void;
   setLanguage: (lang: ResumeLanguage) => void;
   setUiLanguage: (lang: UILanguage) => void;
@@ -88,6 +91,7 @@ interface ResumeState {
 
 export const useResumeStore = create<ResumeState>((set, get) => ({
   resumeId: null,
+  isGuest: false,
   title: 'Untitled Resume',
   language: 'en',
   templateId: 'modern',
@@ -116,14 +120,17 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
   initResume: (data) =>
     set({
       resumeId: data.id,
+      isGuest: Boolean(data.isGuest || data.id === 'guest'),
       title: data.title,
       language: data.language,
       templateId: data.templateId,
       content: data.content,
       customization: data.customization,
       isDirty: false,
-      saveStatus: 'saved',
+      saveStatus: data.isGuest ? 'idle' : 'saved',
     }),
+
+  setIsGuest: (isGuest) => set({ isGuest }),
 
   setTitle: (title) => set({ title, isDirty: true }),
 
@@ -476,8 +483,14 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     }),
 
   triggerSave: async () => {
-    const { resumeId, title, language, templateId, content, customization } = get();
+    const { resumeId, isGuest, title, language, templateId, content, customization } = get();
     if (!resumeId) return;
+
+    if (isGuest || resumeId === 'guest') {
+      // Guest edits in memory only; saving to D1 is disabled
+      set({ isDirty: false, saveStatus: 'idle' });
+      return;
+    }
 
     set({ saveStatus: 'saving' });
     try {

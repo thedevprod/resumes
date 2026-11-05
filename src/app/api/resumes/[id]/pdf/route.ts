@@ -16,6 +16,17 @@ export async function GET(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  // Enforce: Guests cannot download/export PDF
+  if (session.user.isGuest || session.user.id === 'guest' || id === 'guest') {
+    return NextResponse.json(
+      {
+        error: 'Guests cannot export PDF. Please sign in with Google to download your high-resolution resume.',
+        isGuest: true,
+      },
+      { status: 403 }
+    );
+  }
+
   const db = getDb();
   // Ensure user owns this resume
   const existing = await db

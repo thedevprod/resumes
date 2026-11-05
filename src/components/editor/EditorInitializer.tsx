@@ -8,9 +8,10 @@ import { ResumeEditor } from './ResumeEditor';
 
 interface Props {
   resume: Resume;
+  isGuest?: boolean;
 }
 
-export const EditorInitializer: React.FC<Props> = ({ resume }) => {
+export const EditorInitializer: React.FC<Props> = ({ resume, isGuest = false }) => {
   const initResume = useResumeStore((state) => state.initResume);
 
   useEffect(() => {
@@ -25,12 +26,12 @@ export const EditorInitializer: React.FC<Props> = ({ resume }) => {
         templateId: resume.templateId,
         content,
         customization,
+        isGuest,
       });
     } catch (err) {
       console.error('Failed to parse resume JSON data:', err);
     }
-  }, [resume, initResume]);
+  }, [resume, initResume, isGuest]);
 
   return <ResumeEditor />;
 };
-

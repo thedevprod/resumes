@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(req: NextRequest) {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
+  let clientId = process.env.GOOGLE_CLIENT_ID;
+
+  try {
+    const { getCloudflareContext } = require('@opennextjs/cloudflare');
+    const cf = getCloudflareContext();
+    if (cf?.env?.GOOGLE_CLIENT_ID) clientId = cf.env.GOOGLE_CLIENT_ID;
+  } catch {}
+
   const redirectUri = `${new URL(req.url).origin}/api/auth/callback/google`;
 
   if (!clientId) {
-    // If Google Client ID is not configured, inform the user and redirect to dashboard with demo login
     return NextResponse.redirect(new URL('/?oauth_notice=not_configured', req.url));
   }
 
@@ -24,4 +30,3 @@ export async function GET(req: NextRequest) {
   const qs = new URLSearchParams(options);
   return NextResponse.redirect(`${rootUrl}?${qs.toString()}`);
 }
-

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { users } from '@/lib/db/schema';
+import { users, resumes } from '@/lib/db/schema';
 import { signSessionToken, COOKIE_NAME } from '@/lib/auth';
 import { eq } from 'drizzle-orm';
+import { sampleResumes } from '@/lib/data/sampleResumes';
 
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
@@ -13,11 +14,20 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL('/?error=oauth_cancelled', req.url));
   }
 
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  let clientId = process.env.GOOGLE_CLIENT_ID;
+  let clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+  try {
+    const { getCloudflareContext } = require('@opennextjs/cloudflare');
+    const cf = getCloudflareContext();
+    if (cf?.env?.GOOGLE_CLIENT_ID) clientId = cf.env.GOOGLE_CLIENT_ID;
+    if (cf?.env?.GOOGLE_CLIENT_SECRET) clientSecret = cf.env.GOOGLE_CLIENT_SECRET;
+  } catch {}
+
   const redirectUri = `${url.origin}/api/auth/callback/google`;
 
   if (!clientId || !clientSecret) {
+    console.error('Missing Google OAuth client credentials in callback');
     return NextResponse.redirect(new URL('/?error=missing_credentials', req.url));
   }
 
@@ -66,6 +76,34 @@ export async function GET(req: NextRequest) {
         avatarUrl: profile.picture,
         createdAt: new Date(),
       });
+
+      // Seed starter resumes for the new user (Arabic & English)
+      const enSample = sampleResumes.en;
+      const arSample = sampleResumes.ar;
+
+      await db.insert(resumes).values({
+        id: crypto.randomUUID(),
+        userId,
+        title: enSample.title,
+        language: 'en',
+        templateId: 'modern',
+        contentJson: JSON.stringify(enSample.content),
+        customizationJson: JSON.stringify(enSample.customization),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      await db.insert(resumes).values({
+        id: crypto.randomUUID(),
+        userId,
+        title: arSample.title,
+        language: 'ar',
+        templateId: 'classic',
+        contentJson: JSON.stringify(arSample.content),
+        customizationJson: JSON.stringify(arSample.customization),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
     }
 
     // 3. Create session JWT
@@ -91,4 +129,3 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL('/?error=server_error', req.url));
   }
 }
-

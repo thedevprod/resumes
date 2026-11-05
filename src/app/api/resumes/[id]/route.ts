@@ -3,6 +3,7 @@ import { getRequestSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { resumes } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
+import { sampleResumes, defaultCustomization } from '@/lib/data/sampleResumes';
 
 const INTERNAL_SECRET = process.env.INTERNAL_SECRET || 'dev-secret-cf-render-token-98765';
 
@@ -12,13 +13,30 @@ export async function GET(
 ) {
   const { id } = await params;
   const token = req.nextUrl.searchParams.get('token');
-
-  // Check if authorized via internal secret (for Cloudflare Browser Rendering Puppeteer export)
   const isInternalService = token && token === INTERNAL_SECRET;
 
   const session = await getRequestSession(req);
   if (!session && !isInternalService) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  // Handle in-memory guest resume
+  if (id === 'guest' || session?.user?.isGuest) {
+    const lang = req.nextUrl.searchParams.get('lang') || 'en';
+    const sample = sampleResumes[lang as 'ar' | 'en' | 'fr'] || sampleResumes.en;
+    return NextResponse.json({
+      resume: {
+        id: 'guest',
+        userId: 'guest',
+        title: sample.title,
+        language: lang,
+        templateId: 'modern',
+        contentJson: JSON.stringify(sample.content),
+        customizationJson: JSON.stringify(sample.customization),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    });
   }
 
   const db = getDb();
@@ -27,7 +45,7 @@ export async function GET(
   if (isInternalService) {
     queryResult = await db.select().from(resumes).where(eq(resumes.id, id));
   } else {
-    // Enforce user row isolation: user_id == session.user.id
+    // Strict user row isolation: user_id == session.user.id
     queryResult = await db
       .select()
       .from(resumes)
@@ -49,6 +67,14 @@ export async function PUT(
   const session = await getRequestSession(req);
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  // Guests cannot mutate database
+  if (session.user.isGuest || session.user.id === 'guest' || id === 'guest') {
+    return NextResponse.json(
+      { error: 'Guests cannot save. Please sign in with Google to save your resume.', isGuest: true },
+      { status: 403 }
+    );
   }
 
   try {
@@ -99,8 +125,11 @@ export async function DELETE(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  if (session.user.isGuest || session.user.id === 'guest') {
+    return NextResponse.json({ error: 'Guests cannot delete records' }, { status: 403 });
+  }
+
   const db = getDb();
-  // Enforce user row isolation on delete
   const existing = await db
     .select()
     .from(resumes)
@@ -113,4 +142,3 @@ export async function DELETE(
   await db.delete(resumes).where(and(eq(resumes.id, id), eq(resumes.userId, session.user.id)));
   return NextResponse.json({ success: true });
 }
-

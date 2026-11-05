@@ -27,6 +27,5 @@ binding = "MY_BROWSER"
 INTERNAL_SECRET = "dev-secret-cf-render-token-98765"
 JWT_SECRET = "dev-jwt-edge-secret-key-super-secure"
 GOOGLE_CLIENT_ID = "769547906896-o1s07jhnthe5o0q25ibpkivtrpm40h2m.apps.googleusercontent.com"
-GOOGLE_CLIENT_SECRET = "[OAUTH_CLIENT_SECRET]"
 NEXT_PUBLIC_APP_URL = "http://localhost:3000"
 
