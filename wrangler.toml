@@ -1,4 +1,5 @@
 name = "multilingual-resume-builder"
+account_id = "de0b89e5607a7387c9769cf3d37af36b"
 main = ".open-next/worker.js"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -6,8 +7,8 @@ compatibility_flags = ["nodejs_compat"]
 # Cloudflare D1 Database binding
 [[d1_databases]]
 binding = "DB"
-database_name = "resume-builder-d1"
-database_id = "xxxxxx-d1-database-id"
+database_name = "resumers"
+database_id = "c0bce577-7904-4eca-a926-2b2e6f73b51e"
 migrations_dir = "drizzle/migrations"
 
 # Cloudflare R2 Bucket binding for Avatars & Assets
@@ -22,7 +23,7 @@ binding = "MY_BROWSER"
 [vars]
 INTERNAL_SECRET = "dev-secret-cf-render-token-98765"
 JWT_SECRET = "dev-jwt-edge-secret-key-super-secure"
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "769547906896-o1s07jhnthe5o0q25ibpkivtrpm40h2m.apps.googleusercontent.com"
 GOOGLE_CLIENT_SECRET = ""
 NEXT_PUBLIC_APP_URL = "http://localhost:3000"
 
