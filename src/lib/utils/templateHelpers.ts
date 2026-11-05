@@ -133,3 +133,4 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
       };
   }
 }
+

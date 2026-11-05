@@ -35,7 +35,7 @@ import {
 } from 'lucide-react';
 
 export const ResumeEditor: React.FC = () => {
-  const { uiLanguage, content, customization, setCustomSectionTitle } = useResumeStore();
+  const { uiLanguage, content, customization, setCustomSectionTitle, triggerSave } = useResumeStore();
   const t = translations[uiLanguage];
   const uiDir = getDir(uiLanguage);
 
@@ -44,6 +44,35 @@ export const ResumeEditor: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<'content' | 'reorder' | 'theme'>('content');
   const [mobileView, setMobileView] = useState<'editor' | 'preview'>('editor');
+
+  // Keyboard navigation shortcuts (Ctrl+S, Alt+1/2/3)
+  React.useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      // 1. Ctrl + S / Cmd + S -> Save resume immediately
+      if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+        e.preventDefault();
+        triggerSave();
+        return;
+      }
+
+      // 2. Alt + 1/2/3 -> Switch between constructor tabs
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (e.key === '1') {
+          e.preventDefault();
+          setActiveTab('content');
+        } else if (e.key === '2') {
+          e.preventDefault();
+          setActiveTab('theme');
+        } else if (e.key === '3') {
+          e.preventDefault();
+          setActiveTab('reorder');
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [triggerSave]);
 
   // Track which section cards are open/expanded (card accordion view)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
@@ -295,8 +324,17 @@ export const ResumeEditor: React.FC = () => {
                       >
                         {/* Interactive Card Header */}
                         <div
+                          role="button"
+                          tabIndex={0}
+                          aria-expanded={isOpen}
                           onClick={() => toggleSection(card.id)}
-                          className="w-full p-4 flex items-center justify-between gap-3 text-start transition-colors cursor-pointer select-none"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              toggleSection(card.id);
+                            }
+                          }}
+                          className="w-full p-4 flex items-center justify-between gap-3 text-start transition-colors cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded-2xl"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
                             <div

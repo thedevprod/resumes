@@ -282,3 +282,4 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
     </div>
   );
 };
+

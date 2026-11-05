@@ -339,3 +339,4 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
     </div>
   );
 };
+
