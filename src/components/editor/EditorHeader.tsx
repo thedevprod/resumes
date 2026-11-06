@@ -90,7 +90,8 @@ export const EditorHeader: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 shadow-2xs transition-all shrink-0 active:scale-95"
             title={isGuest ? 'Back to Home' : t.dashboard}
           >
-            {uiRtl ? <ArrowRight className="w-4 h-4 text-slate-600" /> : <ArrowLeft className="w-4 h-4 text-slate-600" />}
+            <img src="/icon.png" alt="cvlyom logo" className="w-4 h-4 rounded object-contain shrink-0" />
+            {uiRtl ? <ArrowRight className="w-3.5 h-3.5 text-slate-600" /> : <ArrowLeft className="w-3.5 h-3.5 text-slate-600" />}
             <span className="hidden sm:inline">{isGuest ? 'Home' : t.dashboard}</span>
           </Link>
 

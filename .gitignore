@@ -47,5 +47,4 @@ next-env.d.ts
 
 # agents & skills
 .agents/
-Icon.png
 skills-lock.json

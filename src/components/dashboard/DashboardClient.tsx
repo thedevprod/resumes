@@ -246,9 +246,11 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
       {/* Top Navbar */}
       <header className="h-16 border-b border-slate-200 bg-white px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20 shadow-2xs">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black shadow-sm">
-            C
-          </div>
+          <img
+            src="/icon.png"
+            alt="cvlyom logo"
+            className="w-9 h-9 rounded-xl object-contain shadow-xs"
+          />
           <div>
             <h1 className="text-base font-extrabold tracking-tight text-slate-900 leading-none">
               {t.appName}
@@ -666,6 +668,9 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
 
             {/* Modal Header */}
             <div className="text-center max-w-lg mx-auto mb-6">
+              <div className="flex justify-center mb-3">
+                <img src="/icon.png" alt="cvlyom" className="w-12 h-12 rounded-2xl object-contain shadow-xs" />
+              </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-3">
                 <Crown className="w-4 h-4 text-blue-600" />
                 <span>cvlyom Plans</span>
@@ -919,7 +924,8 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
       {/* Footer */}
       <footer className="mt-auto border-t border-slate-200 bg-white py-6 px-4 sm:px-8 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            <img src="/icon.png" alt="cvlyom" className="w-6 h-6 rounded-lg object-contain" />
             <span className="font-bold text-slate-700">cvlyom</span>
             <span>•</span>
             <span>Universal Multilingual Resume Maker</span>

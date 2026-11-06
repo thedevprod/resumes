@@ -16,10 +16,8 @@ export default function PrivacyPage() {
           <ArrowLeft className="w-4 h-4" />
           <span>Back to cvlyom</span>
         </Link>
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-black text-white text-xs shadow-md">
-            C
-          </div>
+        <div className="flex items-center gap-2.5">
+          <img src="/icon.png" alt="cvlyom" className="w-8 h-8 rounded-xl object-contain shadow-md" />
           <span className="font-bold text-white text-sm">cvlyom</span>
         </div>
       </header>
