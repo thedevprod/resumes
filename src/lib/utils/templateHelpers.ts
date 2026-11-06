@@ -183,37 +183,36 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
   switch (headerStyle) {
     case 'double-underline':
       return {
-        className: `border-b-4 border-double pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
+        className: `w-full border-b-4 border-double pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
         inlineStyle: { color: primaryColor, borderColor: primaryColor },
       };
     case 'left-accent':
       return {
-        className: `${accentThicknessClass} ps-2.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
+        className: `w-full ${accentThicknessClass} ps-2.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
         inlineStyle: { color: primaryColor, borderColor: primaryColor },
       };
     case 'filled':
       return {
-        className: `px-3 py-1 rounded-md text-white mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
+        className: `w-full px-3 py-1 rounded-md text-white mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
         inlineStyle: { backgroundColor: primaryColor, color: '#ffffff' },
       };
     case 'badge':
       return {
-        className: `px-2.5 py-0.5 rounded-full border mb-3 inline-flex items-center gap-1.5 uppercase tracking-wider font-bold ${alignClass}`,
+        className: `w-full mb-3 flex items-center ${alignClass}`,
         inlineStyle: {
           color: primaryColor,
           borderColor: `${primaryColor}40`,
-          backgroundColor: `${primaryColor}10`,
         },
       };
     case 'minimal':
       return {
-        className: `mb-2.5 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
+        className: `w-full mb-2.5 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
         inlineStyle: { color: primaryColor },
       };
     case 'underlined':
     default:
       return {
-        className: `${borderThicknessClass} pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
+        className: `w-full ${borderThicknessClass} pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
         inlineStyle: { color: primaryColor, borderColor: `${primaryColor}40` },
       };
   }

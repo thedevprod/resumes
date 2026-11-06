@@ -20,6 +20,7 @@ import {
   getTextSizes,
   getHeaderStyles,
   getMarginStyle,
+  getDensityGap,
   getLanguageFillPercentage,
 } from '@/lib/utils/templateHelpers';
 
@@ -35,6 +36,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
   const primaryColor = style?.primaryColor || '#0369a1';
   const dir = getDir(language);
 
+  const itemGap = getDensityGap(style?.density);
   const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
@@ -66,7 +68,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {showIcons && <Briefcase className="w-3.5 h-3.5 shrink-0" />}
               <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
-            <div className="space-y-2">
+            <div className={itemGap}>
               {workExperience.map((exp) => (
                 <div key={exp.id} data-break-id={`exp-${exp.id}`} className="resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
@@ -103,7 +105,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {showIcons && <GraduationCap className="w-3.5 h-3.5 shrink-0" />}
               <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
-            <div className="space-y-1.5">
+            <div className={itemGap}>
               {education.map((edu) => (
                 <div key={edu.id} data-break-id={`edu-${edu.id}`} className="flex justify-between items-baseline flex-wrap gap-1 resume-card resume-break-avoid">
                   <div>
@@ -187,7 +189,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {showIcons && <FolderGit2 className="w-3.5 h-3.5 shrink-0" />}
               <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
-            <div className="space-y-1.5">
+            <div className={itemGap}>
               {projects.map((proj) => (
                 <div key={proj.id} data-break-id={`proj-${proj.id}`} className="resume-card resume-break-avoid">
                   <div className="flex items-center gap-1.5">
@@ -225,7 +227,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
                   {showIcons && <Sparkles className="w-3.5 h-3.5 shrink-0" />}
                   <span>{section.title}</span>
                 </h2>
-                <div className="space-y-1.5">
+                <div className={itemGap}>
                   {section.items.map((item) => (
                     <div key={item.id} data-break-id={`custom-${item.id}`} className="resume-card resume-break-avoid">
                       <div className="flex justify-between items-baseline text-xs">

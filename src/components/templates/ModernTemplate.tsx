@@ -257,8 +257,8 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           {!isSectionHidden('personal', hiddenSections) && (
             <div>
               <h3
-                className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b"
-                style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
+                className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className}`}
+                style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
               >
                 {getSectionTitle('personal', language, customSectionTitles)}
               </h3>
@@ -297,8 +297,8 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           {skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) && (
             <div data-break-id="sidebar-skills" className="resume-card resume-break-avoid">
               <h3
-                className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b flex items-center gap-1.5 resume-section-header"
-                style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
+                className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className}`}
+                style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
               >
                 {showIcons && <Code2 className="w-3.5 h-3.5" />}
                 <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
@@ -331,8 +331,8 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           {languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) && (
             <div data-break-id="sidebar-languages" className="resume-card resume-break-avoid">
               <h3
-                className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b flex items-center gap-1.5 resume-section-header"
-                style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
+                className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className}`}
+                style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
               >
                 {showIcons && <Languages className="w-3.5 h-3.5" />}
                 <span>{getSectionTitle('languages', language, customSectionTitles)}</span>

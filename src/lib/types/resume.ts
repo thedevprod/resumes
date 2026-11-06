@@ -35,7 +35,21 @@ export type TemplateId =
   | 'contrast'
   | 'cobalt'
   | 'terracotta'
-  | 'gridline';
+  | 'gridline'
+  | 'prism'
+  | 'aurora'
+  | 'nexus'
+  | 'catalyst'
+  | 'vanguard'
+  | 'summit'
+  | 'matrix'
+  | 'harmony'
+  | 'glacier'
+  | 'velvet'
+  | 'beacon'
+  | 'ember'
+  | 'quantum'
+  | 'heritage';
 export type Density = 'compact' | 'normal' | 'spacious';
 export type Alignment = 'left' | 'center' | 'right';
 export type FontFamily =

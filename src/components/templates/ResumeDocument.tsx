@@ -16,26 +16,40 @@ import {
   AcademicTemplate,
   ArchitectTemplate,
   AtsTemplate,
+  AuroraTemplate,
+  BeaconTemplate,
   BoldTemplate,
+  CatalystTemplate,
   CobaltTemplate,
   ConsultantTemplate,
   ContrastTemplate,
   EditorialTemplate,
+  EmberTemplate,
   FilmTemplate,
+  GlacierTemplate,
   GridlineTemplate,
+  HarmonyTemplate,
   HealthcareTemplate,
+  HeritageTemplate,
   LegalTemplate,
+  MatrixTemplate,
   MetricsTemplate,
   MonochromeTemplate,
+  NexusTemplate,
   NewspaperTemplate,
   NoirTemplate,
   OrbitTemplate,
   PortfolioTemplate,
+  PrismTemplate,
   ProductTemplate,
+  QuantumTemplate,
   QuietTemplate,
   ResearchTemplate,
+  SummitTemplate,
   SwissTemplate,
   TerracottaTemplate,
+  VanguardTemplate,
+  VelvetTemplate,
   ZenTemplate,
 } from './AdditionalTemplates';
 import { getFontFamilyClass, getFontFamilyCss, getDir } from '@/lib/utils/fonts';
@@ -315,17 +329,63 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         return <TerracottaTemplate content={content} customization={customization} language={language} />;
       case 'gridline':
         return <GridlineTemplate content={content} customization={customization} language={language} />;
+      case 'prism':
+        return <PrismTemplate content={content} customization={customization} language={language} />;
+      case 'aurora':
+        return <AuroraTemplate content={content} customization={customization} language={language} />;
+      case 'nexus':
+        return <NexusTemplate content={content} customization={customization} language={language} />;
+      case 'catalyst':
+        return <CatalystTemplate content={content} customization={customization} language={language} />;
+      case 'vanguard':
+        return <VanguardTemplate content={content} customization={customization} language={language} />;
+      case 'summit':
+        return <SummitTemplate content={content} customization={customization} language={language} />;
+      case 'matrix':
+        return <MatrixTemplate content={content} customization={customization} language={language} />;
+      case 'harmony':
+        return <HarmonyTemplate content={content} customization={customization} language={language} />;
+      case 'glacier':
+        return <GlacierTemplate content={content} customization={customization} language={language} />;
+      case 'velvet':
+        return <VelvetTemplate content={content} customization={customization} language={language} />;
+      case 'beacon':
+        return <BeaconTemplate content={content} customization={customization} language={language} />;
+      case 'ember':
+        return <EmberTemplate content={content} customization={customization} language={language} />;
+      case 'quantum':
+        return <QuantumTemplate content={content} customization={customization} language={language} />;
+      case 'heritage':
+        return <HeritageTemplate content={content} customization={customization} language={language} />;
       case 'modern':
       default:
         return <ModernTemplate content={content} customization={customization} language={language} />;
     }
   };
 
+  const calculatedLineHeight =
+    customLineHeight !== undefined
+      ? customLineHeight
+      : customization.style?.lineHeight === 'tight'
+      ? 1.25
+      : customization.style?.lineHeight === 'relaxed'
+      ? 1.75
+      : 1.45;
+
+  const calculatedLetterSpacing =
+    customLetterSpacingEm !== undefined
+      ? `${customLetterSpacingEm}em`
+      : customization.style?.letterSpacing === 'tight'
+      ? '-0.025em'
+      : customization.style?.letterSpacing === 'wide'
+      ? '0.05em'
+      : undefined;
+
   const sharedRootStyle: React.CSSProperties = {
     fontFamily: fontCss,
     '--primary-color': primaryColor,
-    ...(customLineHeight ? { lineHeight: customLineHeight } : {}),
-    ...(customLetterSpacingEm !== undefined ? { letterSpacing: `${customLetterSpacingEm}em` } : {}),
+    lineHeight: calculatedLineHeight,
+    ...(calculatedLetterSpacing ? { letterSpacing: calculatedLetterSpacing } : {}),
   } as React.CSSProperties;
 
   // Print mode (for Puppeteer PDF export and browser window.print):

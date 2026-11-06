@@ -157,6 +157,20 @@ export const ThemeCustomizer: React.FC = () => {
     { id: 'cobalt', category: 'tech', name: 'Cobalt', desc: 'Blue systems profile with side rail', previewClass: 'bg-blue-950 border-b-4 border-blue-400' },
     { id: 'terracotta', category: 'creative', name: 'Terracotta', desc: 'Warm studio resume with strong rules', previewClass: 'border-s-8 border-orange-700 bg-orange-50' },
     { id: 'gridline', category: 'tech', name: 'Gridline', desc: 'Monospaced technical information grid', previewClass: 'border border-cyan-600' },
+    { id: 'prism', category: 'creative', name: 'Prism', desc: 'Prismatic creative gradient banner & dual column', previewClass: 'bg-gradient-to-r from-slate-900 to-indigo-900 border-s-4 border-indigo-400' },
+    { id: 'aurora', category: 'tech', name: 'Aurora', desc: 'Nordic clean layout with soft emerald highlights', previewClass: 'bg-teal-50 border-s-4 border-teal-500' },
+    { id: 'nexus', category: 'tech', name: 'Nexus', desc: 'Connected nodes & data-dense tech layout', previewClass: 'border border-sky-400 bg-slate-50' },
+    { id: 'catalyst', category: 'corporate', name: 'Catalyst', desc: 'High-impact operator format with bold metrics', previewClass: 'border-b-4 border-orange-500' },
+    { id: 'vanguard', category: 'corporate', name: 'Vanguard', desc: 'Contemporary executive layout with bold left rail', previewClass: 'border-s-6 border-blue-900 bg-slate-50' },
+    { id: 'summit', category: 'corporate', name: 'Summit', desc: 'Executive alpine layout with structured dividers', previewClass: 'border-y-2 border-stone-800 bg-[#faf8f5]' },
+    { id: 'matrix', category: 'tech', name: 'Matrix', desc: 'Cyber-terminal aesthetic with monospaced accents', previewClass: 'bg-slate-950 border border-emerald-500' },
+    { id: 'harmony', category: 'creative', name: 'Harmony', desc: 'Balanced wellness & educator profile with soft curves', previewClass: 'bg-[#fcfaf7] border-s-4 border-emerald-600' },
+    { id: 'glacier', category: 'creative', name: 'Glacier', desc: 'Crisp, cool minimalist layout with ice-blue accents', previewClass: 'border-b-4 border-sky-300 bg-white' },
+    { id: 'velvet', category: 'creative', name: 'Velvet', desc: 'High-luxury boutique editorial profile', previewClass: 'border-s-4 border-fuchsia-800 bg-[#faf9fa]' },
+    { id: 'beacon', category: 'tech', name: 'Beacon', desc: 'Product and engineering leadership layout', previewClass: 'border-2 border-blue-600 bg-blue-50/50' },
+    { id: 'ember', category: 'creative', name: 'Ember', desc: 'High-energy warm layout with burnt-orange accents', previewClass: 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' },
+    { id: 'quantum', category: 'tech', name: 'Quantum', desc: 'Research & deep-tech layout with formulaic clarity', previewClass: 'border-b-4 border-violet-600 bg-slate-50' },
+    { id: 'heritage', category: 'corporate', name: 'Heritage', desc: 'Traditional Ivy-league style with classic double rules', previewClass: 'border-y-4 border-double border-stone-800 bg-[#faf8f2]' },
   ];
 
   const filteredModels =
