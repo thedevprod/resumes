@@ -308,7 +308,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight font-mono text-white">
                 {personalInfo.fullName}
               </h1>
-              <div className="text-xs font-mono font-bold mt-1" style={{ color: '#38bdf8' }}>
+              <div className="text-xs font-mono font-bold mt-1" style={{ color: primaryColor }}>
                 {personalInfo.jobTitle}
               </div>
             </div>
@@ -319,25 +319,25 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
         <div className="flex flex-wrap gap-2.5 mt-3 pt-3 border-t border-slate-800 text-[11px] font-mono text-slate-300">
           {personalInfo.email && (
             <span className="flex items-center gap-1.5">
-              <Mail className="w-3 h-3 text-sky-400" />
+              {showIcons && <Mail className="w-3 h-3" style={{ color: primaryColor }} />}
               <span>{personalInfo.email}</span>
             </span>
           )}
           {personalInfo.phone && (
             <span className="flex items-center gap-1.5">
-              <Phone className="w-3 h-3 text-sky-400" />
+              {showIcons && <Phone className="w-3 h-3" style={{ color: primaryColor }} />}
               <span>{personalInfo.phone}</span>
             </span>
           )}
           {personalInfo.location && (
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-3 h-3 text-sky-400" />
+              {showIcons && <MapPin className="w-3 h-3" style={{ color: primaryColor }} />}
               <span>{personalInfo.location}</span>
             </span>
           )}
           {personalInfo.website && (
             <span className="flex items-center gap-1.5">
-              <Globe className="w-3 h-3 text-sky-400" />
+              {showIcons && <Globe className="w-3 h-3" style={{ color: primaryColor }} />}
               <span>{personalInfo.website}</span>
             </span>
           )}

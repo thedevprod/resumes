@@ -271,25 +271,33 @@ export const StartupTemplate: React.FC<TemplateProps> = ({ content, customizatio
       style={{ ...marginStyle, ...baseInlineStyle }}
     >
       {/* Bold Header Banner with Gradient Accent */}
-      <header className="mb-6 p-5 rounded-2xl bg-linear-to-r from-slate-950 via-slate-900 to-slate-950 text-white shadow-sm border border-slate-800">
+      <header className="mb-6 p-5 rounded-2xl bg-slate-950 text-white shadow-sm border border-slate-800">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             {showPhoto && (
               <img
                 src={personalInfo.avatarUrl}
                 alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-                className={`w-16 h-16 object-cover border-2 border-orange-500/60 shadow-md ${photoBorderRadius}`}
+                className={`w-16 h-16 object-cover border-2 shadow-md ${photoBorderRadius}`}
+                style={{ borderColor: primaryColor }}
               />
             )}
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-400/30 mb-1.5">
-                <Sparkles className="w-3 h-3 text-orange-400" />
+              <div
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold mb-1.5 border"
+                style={{
+                  backgroundColor: `${primaryColor}25`,
+                  color: primaryColor,
+                  borderColor: `${primaryColor}40`,
+                }}
+              >
+                <Sparkles className="w-3 h-3" style={{ color: primaryColor }} />
                 <span>Verified Professional</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
                 {personalInfo.fullName}
               </h1>
-              <div className="text-xs sm:text-sm font-bold text-orange-400 mt-0.5">
+              <div className="text-xs sm:text-sm font-bold mt-0.5" style={{ color: primaryColor }}>
                 {personalInfo.jobTitle}
               </div>
             </div>
@@ -300,25 +308,25 @@ export const StartupTemplate: React.FC<TemplateProps> = ({ content, customizatio
         <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 font-medium">
           {personalInfo.email && (
             <span className="flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-orange-400" />
+              {showIcons && <Mail className="w-3.5 h-3.5" style={{ color: primaryColor }} />}
               <span>{personalInfo.email}</span>
             </span>
           )}
           {personalInfo.phone && (
             <span className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-orange-400" />
-              <span>{personalInfo.phone}</span>
+              {showIcons && <Phone className="w-3.5 h-3.5" style={{ color: primaryColor }} />}
+              <span dir="ltr">{personalInfo.phone}</span>
             </span>
           )}
           {personalInfo.location && (
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-orange-400" />
+              {showIcons && <MapPin className="w-3.5 h-3.5" style={{ color: primaryColor }} />}
               <span>{personalInfo.location}</span>
             </span>
           )}
           {personalInfo.website && (
             <span className="flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-orange-400" />
+              {showIcons && <Globe className="w-3.5 h-3.5" style={{ color: primaryColor }} />}
               <span>{personalInfo.website}</span>
             </span>
           )}

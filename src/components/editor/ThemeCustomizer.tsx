@@ -35,6 +35,7 @@ import {
   AlignCenter,
   AlignRight,
 } from 'lucide-react';
+import { TEMPLATES_CATALOG } from './TemplateSelector';
 
 const PRESET_COLORS = [
   '#1e40af', // Navy Blue
@@ -62,124 +63,6 @@ export const ThemeCustomizer: React.FC = () => {
 
   const t = translations[uiLanguage];
   const { style } = customization;
-
-  const [modelFilter, setModelFilter] = useState<'all' | 'corporate' | 'tech' | 'creative'>('all');
-
-  const allModels = [
-    {
-      id: 'modern',
-      category: 'tech',
-      name: 'Modern Tech',
-      desc: 'Dual Column with Accent Sidebar',
-      previewClass: 'border-s-4 border-s-blue-600',
-    },
-    {
-      id: 'classic',
-      category: 'corporate',
-      name: 'Classic Corporate',
-      desc: 'Timeless Single Column with Dividers',
-      previewClass: 'border-t-4 border-t-blue-600',
-    },
-    {
-      id: 'executive',
-      category: 'corporate',
-      name: 'Executive Leadership',
-      desc: 'Dual-Tone Banner & Strategic Summary',
-      previewClass: 'bg-slate-800 border-b-2 border-blue-400',
-    },
-    {
-      id: 'compact',
-      category: 'tech',
-      name: 'Compact Density',
-      desc: 'High-Density 1-Page Engineering Layout',
-      previewClass: 'border-b-4 border-b-sky-600',
-    },
-    {
-      id: 'creative',
-      category: 'creative',
-      name: 'Creative Portfolio',
-      desc: 'Vibrant Accent Pillar & Skill Pills',
-      previewClass: 'bg-gradient-to-r from-purple-600 to-indigo-700',
-    },
-    {
-      id: 'minimal',
-      category: 'creative',
-      name: 'Clean Minimalist',
-      desc: 'High-Impact Whitespace & Typography',
-      previewClass: 'border border-slate-300',
-    },
-    {
-      id: 'tech',
-      category: 'tech',
-      name: 'Developer Terminal',
-      desc: 'Code Comments & Terminal Aesthetic',
-      previewClass: 'bg-slate-900 border-s-4 border-s-emerald-400',
-    },
-    {
-      id: 'elegant',
-      category: 'corporate',
-      name: 'Academic & Editorial',
-      desc: 'Luxury Serif with Symmetrical Rules',
-      previewClass: 'border-b-2 border-indigo-700 bg-slate-50',
-    },
-    {
-      id: 'timeline',
-      category: 'creative',
-      name: 'Visual Timeline',
-      desc: 'Connected Chronological Milestones',
-      previewClass: 'border-s-4 border-s-teal-600',
-    },
-    {
-      id: 'startup',
-      category: 'corporate',
-      name: 'Startup & Product',
-      desc: 'High-Impact Header & Metric Badges',
-      previewClass: 'bg-slate-900 border-t-4 border-t-orange-500',
-    },
-    { id: 'editorial', category: 'creative', name: 'Editorial', desc: 'Magazine-inspired serif hierarchy', previewClass: 'border-y-4 border-double border-stone-800 bg-stone-50' },
-    { id: 'swiss', category: 'corporate', name: 'Swiss Grid', desc: 'Precise red-accent information grid', previewClass: 'border-t-2 border-slate-950' },
-    { id: 'monochrome', category: 'creative', name: 'Monochrome', desc: 'High-contrast art direction', previewClass: 'border-y-2 border-black' },
-    { id: 'noir', category: 'creative', name: 'Noir', desc: 'Dark leadership profile with gold accents', previewClass: 'bg-slate-950 border-s-4 border-amber-400' },
-    { id: 'academic', category: 'corporate', name: 'Academic', desc: 'Formal research and education layout', previewClass: 'border-y border-slate-500 bg-stone-50' },
-    { id: 'portfolio', category: 'creative', name: 'Portfolio', desc: 'Cyan studio profile with framed projects', previewClass: 'bg-slate-900 border-b-4 border-cyan-400' },
-    { id: 'ats', category: 'corporate', name: 'ATS Focus', desc: 'Plain, searchable, hiring-system friendly', previewClass: 'border-b border-black' },
-    { id: 'bold', category: 'creative', name: 'Bold Signal', desc: 'Orange editorial blocks and strong type', previewClass: 'border-s-4 border-orange-500 bg-orange-50' },
-    { id: 'zen', category: 'creative', name: 'Zen', desc: 'Quiet whitespace and green details', previewClass: 'border-s-2 border-emerald-500 bg-stone-50' },
-    { id: 'metrics', category: 'tech', name: 'Metrics', desc: 'Indigo product profile with skill meters', previewClass: 'bg-indigo-950 border-b-4 border-indigo-400' },
-    { id: 'orbit', category: 'tech', name: 'Orbit', desc: 'Violet systems layout with modular cards', previewClass: 'border-s-4 border-violet-500' },
-    { id: 'newspaper', category: 'creative', name: 'Newspaper', desc: 'Classic newsroom columns and rules', previewClass: 'border-y-4 border-stone-900 bg-stone-50' },
-    { id: 'architect', category: 'creative', name: 'Architect', desc: 'Structured editorial portfolio', previewClass: 'border-s-8 border-stone-900 bg-stone-100' },
-    { id: 'consultant', category: 'corporate', name: 'Consultant', desc: 'Teal advisory profile with side rail', previewClass: 'border-b border-teal-700' },
-    { id: 'healthcare', category: 'corporate', name: 'Healthcare', desc: 'Calm clinical profile with clear cards', previewClass: 'bg-emerald-700 border-b-4 border-emerald-300' },
-    { id: 'legal', category: 'corporate', name: 'Legal', desc: 'Formal serif counsel layout', previewClass: 'border-b-4 border-slate-950' },
-    { id: 'film', category: 'creative', name: 'Film', desc: 'Dark red cinematic profile', previewClass: 'bg-zinc-950 border-s-2 border-red-500' },
-    { id: 'product', category: 'tech', name: 'Product', desc: 'Product manager profile with modular cards', previewClass: 'bg-slate-50 border border-slate-200' },
-    { id: 'research', category: 'corporate', name: 'Research', desc: 'Focused publications and academic hierarchy', previewClass: 'border-b border-slate-900' },
-    { id: 'quiet', category: 'creative', name: 'Quiet', desc: 'Soft, restrained whitespace layout', previewClass: 'bg-stone-50 border-s-2 border-slate-400' },
-    { id: 'contrast', category: 'creative', name: 'Contrast', desc: 'Black and lime high-impact layout', previewClass: 'bg-black border-b-4 border-lime-300' },
-    { id: 'cobalt', category: 'tech', name: 'Cobalt', desc: 'Blue systems profile with side rail', previewClass: 'bg-blue-950 border-b-4 border-blue-400' },
-    { id: 'terracotta', category: 'creative', name: 'Terracotta', desc: 'Warm studio resume with strong rules', previewClass: 'border-s-8 border-orange-700 bg-orange-50' },
-    { id: 'gridline', category: 'tech', name: 'Gridline', desc: 'Monospaced technical information grid', previewClass: 'border border-cyan-600' },
-    { id: 'prism', category: 'creative', name: 'Prism', desc: 'Prismatic creative gradient banner & dual column', previewClass: 'bg-gradient-to-r from-slate-900 to-indigo-900 border-s-4 border-indigo-400' },
-    { id: 'aurora', category: 'tech', name: 'Aurora', desc: 'Nordic clean layout with soft emerald highlights', previewClass: 'bg-teal-50 border-s-4 border-teal-500' },
-    { id: 'nexus', category: 'tech', name: 'Nexus', desc: 'Connected nodes & data-dense tech layout', previewClass: 'border border-sky-400 bg-slate-50' },
-    { id: 'catalyst', category: 'corporate', name: 'Catalyst', desc: 'High-impact operator format with bold metrics', previewClass: 'border-b-4 border-orange-500' },
-    { id: 'vanguard', category: 'corporate', name: 'Vanguard', desc: 'Contemporary executive layout with bold left rail', previewClass: 'border-s-6 border-blue-900 bg-slate-50' },
-    { id: 'summit', category: 'corporate', name: 'Summit', desc: 'Executive alpine layout with structured dividers', previewClass: 'border-y-2 border-stone-800 bg-[#faf8f5]' },
-    { id: 'matrix', category: 'tech', name: 'Matrix', desc: 'Cyber-terminal aesthetic with monospaced accents', previewClass: 'bg-slate-950 border border-emerald-500' },
-    { id: 'harmony', category: 'creative', name: 'Harmony', desc: 'Balanced wellness & educator profile with soft curves', previewClass: 'bg-[#fcfaf7] border-s-4 border-emerald-600' },
-    { id: 'glacier', category: 'creative', name: 'Glacier', desc: 'Crisp, cool minimalist layout with ice-blue accents', previewClass: 'border-b-4 border-sky-300 bg-white' },
-    { id: 'velvet', category: 'creative', name: 'Velvet', desc: 'High-luxury boutique editorial profile', previewClass: 'border-s-4 border-fuchsia-800 bg-[#faf9fa]' },
-    { id: 'beacon', category: 'tech', name: 'Beacon', desc: 'Product and engineering leadership layout', previewClass: 'border-2 border-blue-600 bg-blue-50/50' },
-    { id: 'ember', category: 'creative', name: 'Ember', desc: 'High-energy warm layout with burnt-orange accents', previewClass: 'bg-gradient-to-r from-orange-500 to-amber-500 text-white' },
-    { id: 'quantum', category: 'tech', name: 'Quantum', desc: 'Research & deep-tech layout with formulaic clarity', previewClass: 'border-b-4 border-violet-600 bg-slate-50' },
-    { id: 'heritage', category: 'corporate', name: 'Heritage', desc: 'Traditional Ivy-league style with classic double rules', previewClass: 'border-y-4 border-double border-stone-800 bg-[#faf8f2]' },
-  ];
-
-  const filteredModels =
-    modelFilter === 'all'
-      ? allModels
-      : allModels.filter((m) => m.category === modelFilter);
 
   // Language-based font library
   const arabicFonts: { id: FontFamily; name: string; fontClass: string; badge: string }[] = [
@@ -242,56 +125,24 @@ export const ThemeCustomizer: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Resume Models Gallery */}
-      <div>
-        <div className="flex items-center justify-between mb-2.5">
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Layout className="w-4 h-4 text-blue-600" />
-            <span>Resume Models ({allModels.length})</span>
-          </label>
-
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'corporate', label: 'Corporate' },
-              { id: 'tech', label: 'Tech' },
-              { id: 'creative', label: 'Creative' },
-            ].map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setModelFilter(cat.id as any)}
-                className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
-                  modelFilter === cat.id
-                    ? 'bg-white text-blue-700 shadow-2xs font-black'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+      {/* 2. Active Template Indicator */}
+      <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            Active Resume Model
+          </span>
+          <div className="flex items-center gap-2">
+            <h3 className="text-xs font-black text-slate-900">
+              {TEMPLATES_CATALOG.find((t) => t.id === templateId)?.name || templateId}
+            </h3>
+            <span className="text-[9px] px-1.5 py-0.2 rounded-md font-mono bg-blue-100 text-blue-700 font-bold">
+              {TEMPLATES_CATALOG.find((t) => t.id === templateId)?.archetype || 'Archetype'}
+            </span>
           </div>
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {filteredModels.map((tmpl) => (
-            <button
-              key={tmpl.id}
-              type="button"
-              onClick={() => setTemplateId(tmpl.id)}
-              className={`p-2.5 text-start rounded-xl border transition-all cursor-pointer ${
-                templateId === tmpl.id
-                  ? 'border-blue-600 bg-blue-50/60 text-blue-950 ring-2 ring-blue-500/20 shadow-xs'
-                  : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-              }`}
-            >
-              <div className={`h-11 w-full rounded-md mb-2 shadow-2xs ${tmpl.previewClass}`} />
-              <span className="block text-xs font-black truncate">{tmpl.name}</span>
-              <span className="block text-[10px] text-slate-500 truncate mt-0.5">{tmpl.desc}</span>
-            </button>
-          ))}
-        </div>
+        <span className="text-[10px] text-blue-600 font-bold bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+          Browse 48 in Templates Tab
+        </span>
       </div>
 
       {/* 3. Primary & Accent Colors */}

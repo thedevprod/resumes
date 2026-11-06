@@ -15,6 +15,7 @@ import { ProjectsForm } from './ProjectsForm';
 import { CustomSectionsForm } from './CustomSectionsForm';
 import { SectionReorder } from './SectionReorder';
 import { ThemeCustomizer } from './ThemeCustomizer';
+import { TemplateSelector } from './TemplateSelector';
 import { EditorPreview } from './EditorPreview';
 import {
   User,
@@ -32,6 +33,7 @@ import {
   Edit2,
   Check,
   X,
+  Layout,
 } from 'lucide-react';
 
 export const ResumeEditor: React.FC = () => {
@@ -42,10 +44,10 @@ export const ResumeEditor: React.FC = () => {
   // Hook for 800ms debounced auto-save
   useAutoSave(800);
 
-  const [activeTab, setActiveTab] = useState<'content' | 'reorder' | 'theme'>('content');
+  const [activeTab, setActiveTab] = useState<'content' | 'templates' | 'theme' | 'reorder'>('content');
   const [mobileView, setMobileView] = useState<'editor' | 'preview'>('editor');
 
-  // Keyboard navigation shortcuts (Ctrl+S, Alt+1/2/3)
+  // Keyboard navigation shortcuts (Ctrl+S, Alt+1/2/3/4)
   React.useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       // 1. Ctrl + S / Cmd + S -> Save resume immediately
@@ -55,15 +57,18 @@ export const ResumeEditor: React.FC = () => {
         return;
       }
 
-      // 2. Alt + 1/2/3 -> Switch between constructor tabs
+      // 2. Alt + 1/2/3/4 -> Switch between constructor tabs
       if (e.altKey && !e.ctrlKey && !e.metaKey) {
         if (e.key === '1') {
           e.preventDefault();
           setActiveTab('content');
         } else if (e.key === '2') {
           e.preventDefault();
-          setActiveTab('theme');
+          setActiveTab('templates');
         } else if (e.key === '3') {
+          e.preventDefault();
+          setActiveTab('theme');
+        } else if (e.key === '4') {
           e.preventDefault();
           setActiveTab('reorder');
         }
@@ -234,40 +239,52 @@ export const ResumeEditor: React.FC = () => {
             mobileView === 'preview' ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          {/* Top Mode Tabs: Content vs Theme vs Reorder */}
-          <div className="flex border-b border-slate-200 bg-slate-50/80 p-2 gap-1.5 text-xs font-bold shrink-0">
+          {/* Top Mode Tabs: Content vs Templates vs Design vs Reorder */}
+          <div className="flex border-b border-slate-200 bg-slate-50/80 p-2 gap-1 text-xs font-bold shrink-0">
             <button
               onClick={() => setActiveTab('content')}
-              className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              className={`flex-1 py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === 'content'
                   ? 'bg-white text-blue-600 shadow-xs font-black ring-1 ring-slate-200'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
-              <PenTool className="w-4 h-4" />
-              <span>Resume Content</span>
+              <PenTool className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Content</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('templates')}
+              className={`flex-1 py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'templates'
+                  ? 'bg-white text-blue-600 shadow-xs font-black ring-1 ring-slate-200'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              }`}
+            >
+              <Layout className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Templates</span>
+              <span className="text-[10px] px-1 py-0.2 rounded-full font-mono bg-blue-100 text-blue-700">48</span>
             </button>
             <button
               onClick={() => setActiveTab('theme')}
-              className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              className={`flex-1 py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === 'theme'
                   ? 'bg-white text-blue-600 shadow-xs font-black ring-1 ring-slate-200'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
-              <SlidersHorizontal className="w-4 h-4" />
-              <span>{t.themeCustomization}</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Design</span>
             </button>
             <button
               onClick={() => setActiveTab('reorder')}
-              className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              className={`flex-1 py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === 'reorder'
                   ? 'bg-white text-blue-600 shadow-xs font-black ring-1 ring-slate-200'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
             >
-              <MoveVertical className="w-4 h-4" />
-              <span>{t.sectionOrder}</span>
+              <MoveVertical className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Order</span>
             </button>
           </div>
 
@@ -437,9 +454,11 @@ export const ResumeEditor: React.FC = () => {
               </div>
             )}
 
-            {activeTab === 'reorder' && <SectionReorder />}
+            {activeTab === 'templates' && <TemplateSelector />}
 
             {activeTab === 'theme' && <ThemeCustomizer />}
+
+            {activeTab === 'reorder' && <SectionReorder />}
           </div>
         </div>
 

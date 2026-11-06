@@ -291,15 +291,8 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
               <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90 resume-section-header">
                 {getSectionTitle('skills', language, customSectionTitles)}
               </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {skills.map((skill) => (
-                  <span
-                    key={skill.id}
-                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/15 text-white backdrop-blur-xs border border-white/20"
-                  >
-                    {skill.name}
-                  </span>
-                ))}
+              <div className="mt-2">
+                {renderSkillItems(skills, style?.skillDisplay, '#ffffff', 'text-white')}
               </div>
             </div>
           )}

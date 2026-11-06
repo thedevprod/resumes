@@ -306,8 +306,8 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
                 {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
               </h1>
               <p
-                className="text-sm sm:text-base font-bold tracking-wide mt-1 text-blue-300 uppercase"
-                style={{ color: '#93c5fd' }}
+                className="text-sm sm:text-base font-bold tracking-wide mt-1 uppercase"
+                style={{ color: primaryColor }}
               >
                 {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي والقيادي' : 'Executive Leadership')}
               </p>
@@ -318,25 +318,25 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
           <div className="text-xs space-y-1.5 text-slate-300 sm:text-end">
             {personalInfo.email && (
               <div className="flex items-center gap-2 sm:justify-end">
-                <Mail className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+                {showIcons && <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />}
                 <span>{personalInfo.email}</span>
               </div>
             )}
             {personalInfo.phone && (
               <div className="flex items-center gap-2 sm:justify-end">
-                <Phone className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+                {showIcons && <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />}
                 <span dir="ltr">{personalInfo.phone}</span>
               </div>
             )}
             {personalInfo.location && (
               <div className="flex items-center gap-2 sm:justify-end">
-                <MapPin className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+                {showIcons && <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />}
                 <span>{personalInfo.location}</span>
               </div>
             )}
             {personalInfo.website && (
               <div className="flex items-center gap-2 sm:justify-end">
-                <Globe className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+                {showIcons && <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />}
                 <span>{personalInfo.website.replace(/^https?:\/\//, '')}</span>
               </div>
             )}
