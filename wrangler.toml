@@ -24,8 +24,8 @@ bucket_name = "resume-builder-assets"
 binding = "MY_BROWSER"
 
 [vars]
-INTERNAL_SECRET = "dev-secret-cf-render-token-98765"
-JWT_SECRET = "dev-jwt-edge-secret-key-super-secure"
+INTERNAL_SECRET = "ed79f62d1950bb819ba5a3e84f7bfc0f168f5b308d40c810e99a70391b1577d0"
+JWT_SECRET = "7347376a7b898ee9313a867e38772a53b7f14c097e331c9230302d1e82959eac"
 GOOGLE_CLIENT_ID = "769547906896-o1s07jhnthe5o0q25ibpkivtrpm40h2m.apps.googleusercontent.com"
 NEXT_PUBLIC_APP_URL = "https://cvlyom.online"
 

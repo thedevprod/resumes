@@ -348,3 +348,4 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
     </div>
   );
 };
+

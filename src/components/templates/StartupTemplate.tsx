@@ -338,3 +338,4 @@ export const StartupTemplate: React.FC<TemplateProps> = ({ content, customizatio
     </div>
   );
 };
+

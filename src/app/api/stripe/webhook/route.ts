@@ -11,7 +11,10 @@ export async function POST(req: NextRequest) {
 
   let event: any;
 
-  if (webhookSecret && signature) {
+  if (webhookSecret) {
+    if (!signature) {
+      return NextResponse.json({ error: 'Missing Stripe signature header' }, { status: 400 });
+    }
     try {
       event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
     } catch (err: any) {
@@ -19,6 +22,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Webhook signature verification failed' }, { status: 400 });
     }
   } else {
+    // In production, unsigned webhooks are strictly forbidden to prevent fraudulent upgrades
+    if (process.env.NODE_ENV === 'production') {
+      console.error('CRITICAL: STRIPE_WEBHOOK_SECRET is not configured in production. Rejecting unverified webhook.');
+      return NextResponse.json({ error: 'Webhook secret is not configured' }, { status: 500 });
+    }
     try {
       event = JSON.parse(body);
     } catch (err) {

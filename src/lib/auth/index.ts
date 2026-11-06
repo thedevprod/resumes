@@ -17,13 +17,26 @@ export interface Session {
 }
 
 const COOKIE_NAME = 'cvlyom_session';
-const SECRET_KEY = process.env.JWT_SECRET || 'dev-jwt-edge-secret-key-super-secure';
-const encodedSecret = new TextEncoder().encode(SECRET_KEY);
+
+function getJwtSecret(): Uint8Array {
+  let secret = process.env.JWT_SECRET;
+  try {
+    const { getCloudflareContext } = require('@opennextjs/cloudflare');
+    const cf = getCloudflareContext();
+    if (cf?.env?.JWT_SECRET) secret = cf.env.JWT_SECRET;
+  } catch {}
+  if (!secret) {
+    const cfEnv = (globalThis as any).__env;
+    if (cfEnv?.JWT_SECRET) secret = cfEnv.JWT_SECRET;
+  }
+  return new TextEncoder().encode(secret || 'dev-jwt-edge-secret-key-super-secure');
+}
 
 /**
  * Sign an edge-compatible JWT session token
  */
 export async function signSessionToken(user: SessionUser): Promise<string> {
+  const secretKey = getJwtSecret();
   return new SignJWT({
     id: user.id,
     email: user.email,
@@ -34,7 +47,7 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('7d')
-    .sign(encodedSecret);
+    .sign(secretKey);
 }
 
 /**
@@ -42,7 +55,8 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
  */
 export async function verifySessionToken(token: string): Promise<SessionUser | null> {
   try {
-    const { payload } = await jwtVerify(token, encodedSecret);
+    const secretKey = getJwtSecret();
+    const { payload } = await jwtVerify(token, secretKey);
     return {
       id: payload.id as string,
       email: payload.email as string,

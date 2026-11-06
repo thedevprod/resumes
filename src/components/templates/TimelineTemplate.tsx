@@ -334,3 +334,4 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
     </div>
   );
 };
+

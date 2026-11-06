@@ -34,5 +34,16 @@ export async function GET(req: NextRequest) {
   };
 
   const qs = new URLSearchParams(options);
-  return NextResponse.redirect(`${rootUrl}?${qs.toString()}`);
+  const response = NextResponse.redirect(`${rootUrl}?${qs.toString()}`);
+
+  // Store anti-CSRF state token in a secure, HTTP-only cookie
+  response.cookies.set('cvlyom_oauth_state', state, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 10 * 60, // 10 minutes
+  });
+
+  return response;
 }

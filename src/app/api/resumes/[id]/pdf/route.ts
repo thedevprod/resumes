@@ -4,7 +4,19 @@ import { getDb } from '@/lib/db';
 import { resumes } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 
-const INTERNAL_SECRET = process.env.INTERNAL_SECRET || 'dev-secret-cf-render-token-98765';
+function getInternalSecret(req?: NextRequest): string {
+  let secret = process.env.INTERNAL_SECRET;
+  try {
+    const { getCloudflareContext } = require('@opennextjs/cloudflare');
+    const cf = getCloudflareContext();
+    if (cf?.env?.INTERNAL_SECRET) secret = cf.env.INTERNAL_SECRET;
+  } catch {}
+  if (!secret && req) {
+    const cfEnv = (req as any).env || (globalThis as any).__env;
+    if (cfEnv?.INTERNAL_SECRET) secret = cfEnv.INTERNAL_SECRET;
+  }
+  return secret || 'dev-secret-cf-render-token-98765';
+}
 
 export async function GET(
   req: NextRequest,
@@ -39,9 +51,19 @@ export async function GET(
   }
 
   const resume = existing[0];
-  const host = req.headers.get('host') || 'localhost:3000';
-  const protocol = req.headers.get('x-forwarded-proto') || 'http';
-  const renderUrl = `${protocol}://${host}/render/${id}?token=${INTERNAL_SECRET}`;
+  const internalSecret = getInternalSecret(req);
+
+  // SSRF prevention: strictly validate internal rendering host
+  const rawHost = req.headers.get('host') || 'cvlyom.online';
+  const allowedHosts = [
+    'cvlyom.online',
+    'multilingual-resume-builder.thedevmoses.workers.dev',
+    'localhost:3000',
+    '127.0.0.1:3000',
+  ];
+  const safeHost = allowedHosts.includes(rawHost.toLowerCase()) ? rawHost : 'cvlyom.online';
+  const protocol = safeHost.includes('localhost') || safeHost.includes('127.0.0.1') ? 'http' : 'https';
+  const renderUrl = `${protocol}://${safeHost}/render/${id}?token=${internalSecret}`;
 
   // Check if Cloudflare Browser Rendering binding is available
   let browserBinding: any = null;
@@ -88,21 +110,21 @@ export async function GET(
       });
     } catch (err: any) {
       console.error('Cloudflare Browser Rendering Puppeteer error:', err);
-      // Fallback instruction
+      // Fallback instruction (Never leak INTERNAL_SECRET to client)
       return NextResponse.json(
         {
           error: 'PDF rendering encountered a temporary issue',
-          fallbackUrl: `/render/${id}?token=${INTERNAL_SECRET}&action=print`,
+          fallbackUrl: `/render/${id}?action=print`,
         },
         { status: 502 }
       );
     }
   }
 
-  // Fallback to high-resolution vector print render
+  // Fallback to high-resolution vector print render (Never leak INTERNAL_SECRET to client)
   return NextResponse.json({
     status: 'client_fallback',
     message: 'Rendering PDF via High-Resolution Vector Export.',
-    renderUrl: `/render/${id}?token=${INTERNAL_SECRET}&action=print`,
+    renderUrl: `/render/${id}?action=print`,
   });
 }

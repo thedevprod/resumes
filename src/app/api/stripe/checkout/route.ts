@@ -31,7 +31,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid plan pricing.' }, { status: 400 });
     }
 
-    const origin = req.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'https://cvlyom.online';
+    // Strictly validate origin to prevent Open Redirects or session token leakage
+    const rawOrigin = req.headers.get('origin') || '';
+    const allowedOrigins = [
+      'https://cvlyom.online',
+      'https://www.cvlyom.online',
+      'https://multilingual-resume-builder.thedevmoses.workers.dev',
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+    ];
+    const origin = allowedOrigins.includes(rawOrigin)
+      ? rawOrigin
+      : (process.env.NEXT_PUBLIC_APP_URL || 'https://cvlyom.online');
 
     // Strict One-Time Purchase Checkout Session (No recurring subscription)
     const checkoutSession = await stripe.checkout.sessions.create({

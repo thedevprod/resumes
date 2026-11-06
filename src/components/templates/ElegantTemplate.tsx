@@ -338,3 +338,4 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
     </div>
   );
 };
+

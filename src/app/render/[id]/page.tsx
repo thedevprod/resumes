@@ -6,7 +6,19 @@ import { ResumeDocument } from '@/components/templates/ResumeDocument';
 import { ResumeContent, ResumeCustomization, ResumeLanguage } from '@/lib/types/resume';
 import { getServerSession } from '@/lib/auth';
 
-const INTERNAL_SECRET = process.env.INTERNAL_SECRET || 'dev-secret-cf-render-token-98765';
+function getInternalSecret(): string {
+  let secret = process.env.INTERNAL_SECRET;
+  try {
+    const { getCloudflareContext } = require('@opennextjs/cloudflare');
+    const cf = getCloudflareContext();
+    if (cf?.env?.INTERNAL_SECRET) secret = cf.env.INTERNAL_SECRET;
+  } catch {}
+  if (!secret) {
+    const cfEnv = (globalThis as any).__env;
+    if (cfEnv?.INTERNAL_SECRET) secret = cfEnv.INTERNAL_SECRET;
+  }
+  return secret || 'dev-secret-cf-render-token-98765';
+}
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -17,7 +29,8 @@ export default async function RenderPage({ params, searchParams }: Props) {
   const { id } = await params;
   const { token, action } = await searchParams;
 
-  const isInternal = token && token === INTERNAL_SECRET;
+  const internalSecret = getInternalSecret();
+  const isInternal = Boolean(token && token === internalSecret);
   const session = await getServerSession();
 
   if (!isInternal && !session) {

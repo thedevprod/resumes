@@ -5,7 +5,19 @@ import { resumes } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { sampleResumes, defaultCustomization } from '@/lib/data/sampleResumes';
 
-const INTERNAL_SECRET = process.env.INTERNAL_SECRET || 'dev-secret-cf-render-token-98765';
+function getInternalSecret(): string {
+  let secret = process.env.INTERNAL_SECRET;
+  try {
+    const { getCloudflareContext } = require('@opennextjs/cloudflare');
+    const cf = getCloudflareContext();
+    if (cf?.env?.INTERNAL_SECRET) secret = cf.env.INTERNAL_SECRET;
+  } catch {}
+  if (!secret) {
+    const cfEnv = (globalThis as any).__env;
+    if (cfEnv?.INTERNAL_SECRET) secret = cfEnv.INTERNAL_SECRET;
+  }
+  return secret || 'dev-secret-cf-render-token-98765';
+}
 
 export async function GET(
   req: NextRequest,
@@ -13,7 +25,8 @@ export async function GET(
 ) {
   const { id } = await params;
   const token = req.nextUrl.searchParams.get('token');
-  const isInternalService = token && token === INTERNAL_SECRET;
+  const internalSecret = getInternalSecret();
+  const isInternalService = Boolean(token && token === internalSecret);
 
   const session = await getRequestSession(req);
   if (!session && !isInternalService) {

@@ -8,9 +8,20 @@ export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const code = url.searchParams.get('code');
   const error = url.searchParams.get('error');
+  const state = url.searchParams.get('state');
+  const storedState = req.cookies.get('cvlyom_oauth_state')?.value;
 
   if (error || !code) {
     return NextResponse.redirect(new URL('/?error=oauth_cancelled', req.url));
+  }
+
+  // Anti-CSRF verification for OAuth flow
+  if (!state || !storedState || state !== storedState) {
+    console.warn('OAuth state verification failed or state expired', {
+      receivedState: state,
+      hasStoredState: Boolean(storedState),
+    });
+    return NextResponse.redirect(new URL('/?error=invalid_oauth_state', req.url));
   }
 
   let clientId = process.env.GOOGLE_CLIENT_ID;
@@ -110,6 +121,7 @@ export async function GET(req: NextRequest) {
       path: '/',
       maxAge: 7 * 24 * 60 * 60,
     });
+    redirectResponse.cookies.delete('cvlyom_oauth_state');
 
     return redirectResponse;
   } catch (err: any) {
