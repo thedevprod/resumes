@@ -9,6 +9,10 @@ import {
   SkillDisplay,
 } from '../types/resume';
 
+export function isDarkPaper(style?: ResumeStyle): boolean {
+  return style?.paperTone === 'obsidian';
+}
+
 export function getSectionTitle(
   sectionKey: string,
   language: ResumeLanguage,
@@ -98,10 +102,10 @@ export function getTextSizes(
     headingSize === 'sm'
       ? 'text-xs font-bold'
       : headingSize === 'lg'
-      ? 'text-base font-black'
-      : headingSize === 'xl'
       ? 'text-lg font-black'
-      : 'text-sm font-black';
+      : headingSize === 'xl'
+      ? 'text-xl font-black'
+      : 'text-sm font-extrabold';
 
   const calculatedLineHeight =
     style?.customLineHeight !== undefined
@@ -174,6 +178,7 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
   const headerStyle = style?.headerStyle || 'underlined';
   const thickness = style?.headerLineThickness || 'medium';
   const alignClass = getSectionTitleAlignment(style?.sectionTitleAlign);
+  const isDark = isDarkPaper(style);
 
   const borderThicknessClass =
     thickness === 'thin' ? 'border-b' : thickness === 'thick' ? 'border-b-4' : 'border-b-2';
@@ -181,40 +186,45 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
   const accentThicknessClass =
     thickness === 'thin' ? 'border-s-2' : thickness === 'thick' ? 'border-s-4' : 'border-s-[3px]';
 
+  // Ensure high contrast for header title
+  const effectiveColor = isDark && (primaryColor === '#000000' || primaryColor === '#0f172a' || primaryColor === '#1e293b')
+    ? '#38bdf8'
+    : primaryColor;
+
   switch (headerStyle) {
     case 'double-underline':
       return {
         className: `w-full border-b-4 border-double pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
-        inlineStyle: { color: primaryColor, borderColor: primaryColor },
+        inlineStyle: { color: effectiveColor, borderColor: effectiveColor },
       };
     case 'left-accent':
       return {
         className: `w-full ${accentThicknessClass} ps-2.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
-        inlineStyle: { color: primaryColor, borderColor: primaryColor },
+        inlineStyle: { color: effectiveColor, borderColor: effectiveColor },
       };
     case 'filled':
       return {
         className: `w-full px-3 py-1 rounded-md text-white mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
-        inlineStyle: { backgroundColor: primaryColor, color: '#ffffff' },
+        inlineStyle: { backgroundColor: effectiveColor, color: '#ffffff' },
       };
     case 'badge':
       return {
         className: `w-full mb-3 flex items-center ${alignClass}`,
         inlineStyle: {
-          color: primaryColor,
-          borderColor: `${primaryColor}40`,
+          color: effectiveColor,
+          borderColor: `${effectiveColor}40`,
         },
       };
     case 'minimal':
       return {
         className: `w-full mb-2.5 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
-        inlineStyle: { color: primaryColor },
+        inlineStyle: { color: effectiveColor },
       };
     case 'underlined':
     default:
       return {
         className: `w-full ${borderThicknessClass} pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
-        inlineStyle: { color: primaryColor, borderColor: `${primaryColor}40` },
+        inlineStyle: { color: effectiveColor, borderColor: `${effectiveColor}50` },
       };
   }
 }
@@ -238,42 +248,64 @@ export function getLanguageFillPercentage(lang: LanguageItem): number {
     prof.includes('fluent') ||
     prof.includes('c2') ||
     prof.includes('c1') ||
-    prof.includes('متقدم') ||
     prof.includes('طلاقة') ||
     prof.includes('courant')
   ) {
-    return 85;
+    return 90;
+  }
+  if (
+    prof.includes('advanced') ||
+    prof.includes('b2') ||
+    prof.includes('متقدم') ||
+    prof.includes('avancé')
+  ) {
+    return 75;
   }
   if (
     prof.includes('intermediate') ||
-    prof.includes('b2') ||
     prof.includes('b1') ||
     prof.includes('متوسط') ||
     prof.includes('intermédiaire')
   ) {
-    return 65;
+    return 60;
   }
   if (
-    prof.includes('basic') ||
     prof.includes('elementary') ||
     prof.includes('a2') ||
-    prof.includes('a1') ||
     prof.includes('مبتدئ') ||
-    prof.includes('débutant')
+    prof.includes('élémentaire')
   ) {
     return 40;
   }
   return 75;
 }
 
-export function getCardClasses(cardStyle?: string, defaultClass = 'p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs') {
+export function getCardClasses(
+  cardStyle?: string,
+  defaultClass = 'p-3.5 rounded-xl border border-slate-200/90 bg-white/70 shadow-2xs',
+  isDark = false
+) {
+  if (isDark) {
+    switch (cardStyle) {
+      case 'flat':
+        return 'pb-3.5 border-b border-slate-800 last:border-0';
+      case 'filled':
+        return 'p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/80 text-slate-100';
+      case 'elevated':
+        return 'p-4 rounded-xl bg-slate-900 shadow-md border border-slate-700 text-slate-100';
+      case 'bordered':
+      default:
+        return 'p-3.5 rounded-xl border border-slate-800 bg-slate-900/40 text-slate-100';
+    }
+  }
+
   switch (cardStyle) {
     case 'flat':
-      return 'pb-3.5 border-b border-slate-200/80 last:border-0';
+      return 'pb-3.5 border-b border-slate-200/90 last:border-0';
     case 'filled':
-      return 'p-3.5 rounded-xl bg-slate-100/80 border border-slate-200/60';
+      return 'p-3.5 rounded-xl bg-slate-100/70 border border-slate-200/60 text-slate-900';
     case 'elevated':
-      return 'p-4 rounded-xl bg-white shadow-md border border-slate-100';
+      return 'p-4 rounded-xl bg-white shadow-md border border-slate-200/80 text-slate-900';
     case 'bordered':
     default:
       return defaultClass;
@@ -284,22 +316,26 @@ export function renderSkillItems(
   skills?: { id: string; name: string; level?: number }[],
   skillDisplay: SkillDisplay = 'pills',
   primaryColor: string = '#1e40af',
-  mutedClass: string = 'text-slate-700'
+  mutedClass?: string,
+  isDark = false
 ) {
   if (!skills || skills.length === 0) return null;
+  const effectiveMuted = mutedClass || (isDark ? 'text-slate-300' : 'text-slate-700');
 
   if (skillDisplay === 'bars') {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0 break-words">
         {skills.map((skill) => {
           const levelPct = skill.level ? Math.round((skill.level / 5) * 100) : 80;
           return (
-            <div key={skill.id} data-break-id={`skill-${skill.id}`} className="space-y-1 text-xs resume-card resume-break-avoid">
-              <div className="flex justify-between font-bold">
-                <span>{skill.name}</span>
-                <span className="text-[10px] text-slate-500">{skill.level ? `${skill.level}/5` : ''}</span>
+            <div key={skill.id} data-break-id={`skill-${skill.id}`} className="space-y-1 text-xs resume-card resume-break-avoid min-w-0">
+              <div className="flex justify-between font-bold min-w-0">
+                <span className="truncate">{skill.name}</span>
+                <span className={`text-[10px] shrink-0 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {skill.level ? `${skill.level}/5` : ''}
+                </span>
               </div>
-              <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+              <div className={`h-1.5 w-full rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
                 <div
                   className="h-full rounded-full transition-all duration-300"
                   style={{ width: `${levelPct}%`, backgroundColor: primaryColor }}
@@ -314,17 +350,17 @@ export function renderSkillItems(
 
   if (skillDisplay === 'dots') {
     return (
-      <div className="grid grid-cols-2 gap-2 text-xs">
+      <div className="grid grid-cols-2 gap-2 text-xs min-w-0 break-words">
         {skills.map((skill) => {
           const lvl = skill.level || 4;
           return (
-            <div key={skill.id} data-break-id={`skill-${skill.id}`} className="flex justify-between items-center py-0.5 resume-card resume-break-avoid">
-              <span className="font-semibold">{skill.name}</span>
-              <div className="flex gap-1">
+            <div key={skill.id} data-break-id={`skill-${skill.id}`} className="flex justify-between items-center py-0.5 resume-card resume-break-avoid min-w-0 gap-2">
+              <span className="font-semibold truncate">{skill.name}</span>
+              <div className="flex gap-1 shrink-0">
                 {[1, 2, 3, 4, 5].map((d) => (
                   <span
                     key={d}
-                    className={`w-2 h-2 rounded-full ${d <= lvl ? '' : 'bg-slate-200'}`}
+                    className={`w-2 h-2 rounded-full ${d <= lvl ? '' : (isDark ? 'bg-slate-800' : 'bg-slate-200')}`}
                     style={d <= lvl ? { backgroundColor: primaryColor } : {}}
                   />
                 ))}
@@ -338,7 +374,7 @@ export function renderSkillItems(
 
   if (skillDisplay === 'tags') {
     return (
-      <div className={`text-xs font-medium ${mutedClass} leading-relaxed`}>
+      <div className={`text-xs font-medium ${effectiveMuted} leading-relaxed break-words`}>
         {skills.map((s) => s.name).join(' · ')}
       </div>
     );
@@ -346,13 +382,16 @@ export function renderSkillItems(
 
   // Default: 'pills'
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-1.5 min-w-0 break-words">
       {skills.map((skill) => (
         <span
           key={skill.id}
           data-break-id={`skill-${skill.id}`}
-          className={`resume-card resume-break-avoid rounded-lg border px-3 py-1 text-xs font-semibold shadow-2xs ${mutedClass}`}
-          style={{ borderColor: `${primaryColor}30`, backgroundColor: `${primaryColor}08` }}
+          className={`resume-card resume-break-avoid rounded-lg border px-2.5 py-0.5 text-xs font-semibold shadow-2xs break-words ${effectiveMuted}`}
+          style={{
+            borderColor: `${primaryColor}40`,
+            backgroundColor: `${primaryColor}12`,
+          }}
         >
           {skill.name}
         </span>

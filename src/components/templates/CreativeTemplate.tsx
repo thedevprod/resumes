@@ -24,6 +24,7 @@ import {
   getLanguageFillPercentage,
   getCardClasses,
   renderSkillItems,
+  isDarkPaper,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -37,6 +38,13 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
   const { style, sectionOrder, customSectionTitles, hiddenSections } = customization;
   const primaryColor = style?.primaryColor || '#7c3aed'; // Royal Purple default
   const dir = getDir(language);
+
+  const isDark = isDarkPaper(style);
+  const headingColorClass = isDark ? 'text-white' : 'text-slate-950';
+  const bodyColorClass = isDark ? 'text-slate-200' : 'text-slate-800';
+  const mutedColorClass = isDark ? 'text-slate-400' : 'text-slate-600';
+  const badgeColorClass = isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-200/80 text-slate-800';
+  const borderRuleColor = isDark ? 'border-slate-800' : 'border-slate-200';
 
   const itemGap = getDensityGap(style?.density);
   const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
@@ -55,7 +63,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
     { ...style, headerStyle: style?.headerStyle || 'badge' },
     primaryColor
   );
-  const cardClassName = getCardClasses(style?.cardStyle, 'p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs');
+  const cardClassName = getCardClasses(style?.cardStyle, undefined, isDark);
 
   const renderSection = (sectionKey: string) => {
     if (isSectionHidden(sectionKey, hiddenSections)) return null;
@@ -64,10 +72,10 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" data-section-key="experience" className="mb-5 resume-section">
+          <section key="experience" data-section-key="experience" className="mb-5 resume-section min-w-0 break-words">
             <h2
               data-break-id="header-experience"
-              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Briefcase className="w-4 h-4 shrink-0" />}
@@ -78,23 +86,23 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
                 <div
                   key={exp.id}
                   data-break-id={`exp-${exp.id}`}
-                  className={`${cardClassName} resume-card resume-break-avoid`}
+                  className={`${cardClassName} resume-card resume-break-avoid min-w-0 break-words`}
                 >
-                  <div className="flex justify-between items-baseline flex-wrap gap-1">
-                    <h3 className="font-black text-slate-950 text-sm">{exp.position}</h3>
+                  <div className="flex justify-between items-baseline flex-wrap gap-1 min-w-0">
+                    <h3 className={`font-black text-sm min-w-0 break-words ${headingColorClass}`}>{exp.position}</h3>
                     <span
-                      className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                      style={{ backgroundColor: `${primaryColor}20`, color: primaryColor }}
                     >
                       {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
                     </span>
                   </div>
-                  <div className="text-xs font-bold mt-0.5 mb-1" style={{ color: primaryColor }}>
-                    {exp.company} {exp.location && <span className="text-slate-600 font-semibold">• {exp.location}</span>}
+                  <div className="text-xs font-bold mt-0.5 mb-1 min-w-0 break-words" style={{ color: primaryColor }}>
+                    {exp.company} {exp.location && <span className={`font-semibold shrink-0 ${mutedColorClass}`}>• {exp.location}</span>}
                   </div>
                   {exp.description && (
                     <p
-                      className={`text-slate-800 whitespace-pre-line mt-1.5 ${baseTextSize}`}
+                      className={`whitespace-pre-line mt-1.5 break-words ${baseTextSize} ${bodyColorClass}`}
                       style={baseInlineStyle}
                     >
                       {exp.description}
@@ -109,10 +117,10 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" data-section-key="education" className="mb-5 resume-section">
+          <section key="education" data-section-key="education" className="mb-5 resume-section min-w-0 break-words">
             <h2
               data-break-id="header-education"
-              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
@@ -120,18 +128,32 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} data-break-id={`edu-${edu.id}`} className={`${cardClassName} resume-card resume-break-avoid`}>
-                  <div className="flex justify-between items-baseline flex-wrap">
-                    <h3 className="font-bold text-slate-950 text-sm">
+                <div
+                  key={edu.id}
+                  data-break-id={`edu-${edu.id}`}
+                  className={`${cardClassName} resume-card resume-break-avoid min-w-0 break-words`}
+                >
+                  <div className="flex justify-between items-baseline flex-wrap gap-1 min-w-0">
+                    <h3 className={`font-black text-sm min-w-0 break-words ${headingColorClass}`}>
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </h3>
-                    <span className="text-xs text-slate-700 font-semibold">{edu.startDate} — {edu.endDate}</span>
+                    <span
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                      style={{ backgroundColor: `${primaryColor}20`, color: primaryColor }}
+                    >
+                      {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                    </span>
                   </div>
-                  <div className="text-xs font-bold mt-0.5" style={{ color: primaryColor }}>
+                  <div className="text-xs font-bold mt-0.5 mb-1 min-w-0 break-words" style={{ color: primaryColor }}>
                     {edu.institution}
                   </div>
                   {edu.description && (
-                    <p className={`text-slate-800 mt-1 ${baseTextSize}`} style={baseInlineStyle}>{edu.description}</p>
+                    <p
+                      className={`whitespace-pre-line break-words ${baseTextSize} ${bodyColorClass}`}
+                      style={baseInlineStyle}
+                    >
+                      {edu.description}
+                    </p>
                   )}
                 </div>
               ))}
@@ -142,43 +164,49 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" data-section-key="projects" className="mb-5 resume-section">
+          <section key="projects" data-section-key="projects" className="mb-5 resume-section min-w-0 break-words">
             <h2
               data-break-id="header-projects"
-              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className={itemGap}>
               {projects.map((proj) => (
                 <div
                   key={proj.id}
                   data-break-id={`proj-${proj.id}`}
-                  className={`${cardClassName} flex flex-col justify-between resume-card resume-break-avoid`}
+                  className={`${cardClassName} resume-card resume-break-avoid min-w-0 break-words`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-950 text-sm">{proj.title}</span>
+                  <div className="flex justify-between items-center min-w-0">
+                    <h3 className={`font-black text-sm flex items-center gap-1.5 min-w-0 break-words ${headingColorClass}`}>
+                      <span className="min-w-0 break-words">{proj.title}</span>
                       {proj.url && (
-                        <a href={proj.url} target="_blank" rel="noreferrer" style={{ color: primaryColor }} className="font-bold">
+                        <a href={proj.url} target="_blank" rel="noreferrer" className="text-purple-400 hover:text-purple-300 font-semibold shrink-0">
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
-                    </div>
-                    {proj.description && (
-                      <p className={`text-slate-800 mt-1 text-xs line-clamp-3`} style={baseInlineStyle}>{proj.description}</p>
-                    )}
+                    </h3>
                   </div>
+                  {proj.description && (
+                    <p
+                      className={`mt-1.5 break-words ${baseTextSize} ${bodyColorClass}`}
+                      style={baseInlineStyle}
+                    >
+                      {proj.description}
+                    </p>
+                  )}
                   {proj.technologies && proj.technologies.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-2 pt-2 border-t border-slate-200/60">
-                      {proj.technologies.map((t, idx) => (
+                    <div className="flex flex-wrap gap-1 mt-2 min-w-0 break-words">
+                      {proj.technologies.map((tech, idx) => (
                         <span
                           key={idx}
-                          className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white text-slate-800 border border-slate-300"
+                          className="text-[10px] font-bold px-2 py-0.5 rounded-md break-words"
+                          style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
                         >
-                          {t}
+                          {tech}
                         </span>
                       ))}
                     </div>
@@ -192,27 +220,35 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'custom':
         if (!customSections || customSections.length === 0) return null;
         return (
-          <div key="custom" className="space-y-4">
-            {customSections.map((section) => (
-              <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-5 resume-section">
+          <div key="custom" className="space-y-5 min-w-0 break-words">
+            {customSections.map((sec) => (
+              <section key={sec.id} data-section-key={`custom-${sec.id}`} className="mb-5 resume-section min-w-0 break-words">
                 <h2
-                  data-break-id={`header-custom-${section.id}`}
-                  className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
-                  style={headerStyleResult.inlineStyle}
+                  data-break-id={`header-custom-${sec.id}`}
+                  className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
+                  style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
-                  <span>{section.title}</span>
+                  <span>{sec.title}</span>
                 </h2>
                 <div className={itemGap}>
-                  {section.items.map((item) => (
-                    <div key={item.id} data-break-id={`custom-${item.id}`} className={`${cardClassName} resume-card resume-break-avoid`}>
-                      <div className="flex justify-between items-baseline">
-                        <span className="font-bold text-slate-900 text-sm">{item.title}</span>
-                        {item.date && <span className="text-xs text-slate-500">{item.date}</span>}
+                  {sec.items.map((item) => (
+                    <div
+                      key={item.id}
+                      data-break-id={`custom-${item.id}`}
+                      className={`${cardClassName} resume-card resume-break-avoid min-w-0 break-words`}
+                    >
+                      <div className="flex justify-between items-baseline flex-wrap min-w-0">
+                        <span className={`font-black text-sm min-w-0 break-words ${headingColorClass}`}>{item.title}</span>
+                        {item.date && (
+                          <span className={`text-xs font-semibold shrink-0 ${mutedColorClass}`}>{item.date}</span>
+                        )}
                       </div>
-                      {item.subtitle && <div className="text-xs text-slate-600 mt-0.5">{item.subtitle}</div>}
+                      {item.subtitle && (
+                        <div className={`text-xs font-semibold mb-1 min-w-0 break-words ${mutedColorClass}`}>{item.subtitle}</div>
+                      )}
                       {item.description && (
-                        <p className={`text-slate-700 whitespace-pre-line mt-1 ${baseTextSize}`}>
+                        <p className={`whitespace-pre-line break-words ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
                           {item.description}
                         </p>
                       )}
@@ -230,54 +266,54 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
   };
 
   return (
-    <div dir={dir} className="resume-paper w-full min-h-[297mm] grid grid-cols-12 bg-white text-slate-800 shadow-md">
-      {/* Creative Sidebar */}
+    <div
+      dir={dir}
+      className={`resume-paper w-full min-h-[297mm] grid grid-cols-12 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
+    >
+      {/* Creative Gradient Left Sidebar */}
       <aside
-        className="col-span-4 p-6 text-white flex flex-col justify-between"
-        style={{
-          background: `linear-gradient(170deg, ${primaryColor} 0%, #1e1b4b 100%)`,
-        }}
+        className="col-span-4 min-w-0 break-words bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-6 flex flex-col justify-between"
       >
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0 break-words">
           {/* Avatar Photo */}
           {showPhoto && (
-            <div className="flex justify-center mb-2">
+            <div className="flex justify-center mb-4">
               <img
                 src={personalInfo.avatarUrl}
                 alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-                className={`w-28 h-28 object-cover border-4 border-white/90 shadow-lg ${photoBorderRadius}`}
+                className={`w-28 h-28 object-cover border-4 border-purple-400/80 shadow-lg shrink-0 ${photoBorderRadius}`}
               />
             </div>
           )}
 
           {/* Contact Details */}
-          <div>
-            <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90">
+          <div className="min-w-0 break-words">
+            <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90 resume-section-header min-w-0 break-words">
               {getSectionTitle('personal', language, customSectionTitles)}
             </h3>
-            <ul className="space-y-2 text-xs text-white/80">
+            <ul className="space-y-2 text-xs text-white/80 min-w-0 break-words">
               {personalInfo.email && (
-                <li className="flex items-center gap-2 break-all">
+                <li className="flex items-center gap-2 break-all min-w-0">
                   <Mail className="w-3.5 h-3.5 shrink-0 text-white/60" />
-                  <span>{personalInfo.email}</span>
+                  <span className="break-all">{personalInfo.email}</span>
                 </li>
               )}
               {personalInfo.phone && (
-                <li className="flex items-center gap-2">
+                <li className="flex items-center gap-2 min-w-0">
                   <Phone className="w-3.5 h-3.5 shrink-0 text-white/60" />
-                  <span dir="ltr">{personalInfo.phone}</span>
+                  <span dir="ltr" className="break-words">{personalInfo.phone}</span>
                 </li>
               )}
               {personalInfo.location && (
-                <li className="flex items-center gap-2">
+                <li className="flex items-center gap-2 min-w-0">
                   <MapPin className="w-3.5 h-3.5 shrink-0 text-white/60" />
-                  <span>{personalInfo.location}</span>
+                  <span className="break-words">{personalInfo.location}</span>
                 </li>
               )}
               {personalInfo.website && (
-                <li className="flex items-center gap-2 break-all">
+                <li className="flex items-center gap-2 break-all min-w-0">
                   <Globe className="w-3.5 h-3.5 shrink-0 text-white/60" />
-                  <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline">
+                  <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
                     {personalInfo.website.replace(/^https?:\/\//, '')}
                   </a>
                 </li>
@@ -287,33 +323,33 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
 
           {/* Skills Section */}
           {skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) && (
-            <div data-break-id="sidebar-skills" className="resume-card resume-break-avoid">
-              <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90 resume-section-header">
+            <div data-break-id="sidebar-skills" className="resume-card resume-break-avoid min-w-0 break-words">
+              <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90 resume-section-header min-w-0 break-words">
                 {getSectionTitle('skills', language, customSectionTitles)}
               </h3>
-              <div className="mt-2">
-                {renderSkillItems(skills, style?.skillDisplay, '#ffffff', 'text-white')}
+              <div className="mt-2 min-w-0 break-words">
+                {renderSkillItems(skills, style?.skillDisplay, '#a855f7', 'text-white/90', true)}
               </div>
             </div>
           )}
 
           {/* Languages Section */}
           {languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) && (
-            <div data-break-id="sidebar-languages" className="resume-card resume-break-avoid">
-              <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90 resume-section-header">
+            <div data-break-id="sidebar-languages" className="resume-card resume-break-avoid min-w-0 break-words">
+              <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90 resume-section-header min-w-0 break-words">
                 {getSectionTitle('languages', language, customSectionTitles)}
               </h3>
-              <div className="space-y-2 text-xs text-white/80">
+              <div className="space-y-2 text-xs text-white/80 min-w-0 break-words">
                 {languages.map((lang) => {
                   const percent = getLanguageFillPercentage(lang);
                   return (
-                    <div key={lang.id} className="space-y-0.5">
-                      <div className="flex justify-between items-center">
-                        <span className="font-bold text-white">{lang.name}</span>
-                        <span className="text-[10px] text-white/70">{lang.proficiency}</span>
+                    <div key={lang.id} data-break-id={`lang-${lang.id}`} className="space-y-0.5 resume-card resume-break-avoid min-w-0 break-words">
+                      <div className="flex justify-between items-center min-w-0">
+                        <span className="font-bold text-white min-w-0 break-words">{lang.name}</span>
+                        <span className="text-[10px] text-white/70 shrink-0">{lang.proficiency}</span>
                       </div>
                       <div className="h-1.5 w-full bg-white/20 rounded-full overflow-hidden">
-                        <div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} />
+                        <div className="h-full rounded-full bg-purple-400" style={{ width: `${percent}%` }} />
                       </div>
                     </div>
                   );
@@ -325,10 +361,10 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       </aside>
 
       {/* Main Column */}
-      <main className="col-span-8 flex flex-col justify-start" style={marginStyle}>
+      <main className="col-span-8 min-w-0 break-words flex flex-col justify-start" style={marginStyle}>
         <header
           data-break-id="header-main"
-          className={`mb-6 pb-4 border-b border-slate-200 ${
+          className={`mb-6 pb-4 border-b ${borderRuleColor} min-w-0 break-words ${
             style?.headerLayout === 'centered'
               ? 'text-center'
               : style?.headerLayout === 'banner'
@@ -337,20 +373,24 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
           }`}
           style={style?.headerLayout === 'banner' ? { backgroundColor: primaryColor } : undefined}
         >
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-950 leading-tight">
+          <h1 className={`text-3xl sm:text-4xl font-black tracking-tight leading-tight break-words ${
+            style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
+          }`}>
             {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
           </h1>
-          <p className="text-base font-bold mt-1" style={{ color: primaryColor }}>
+          <p className="text-base font-bold mt-1 break-words" style={{ color: primaryColor }}>
             {personalInfo.jobTitle || (language === 'ar' ? 'المصمم / المطور' : 'Creative Director / Specialist')}
           </p>
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-800 ${baseTextSize}`} style={baseInlineStyle}>
+            <p className={`mt-3 whitespace-pre-line break-words ${
+              style?.headerLayout === 'banner' ? 'text-white/90' : bodyColorClass
+            } ${baseTextSize}`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}
         </header>
 
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0 break-words">
           {sectionOrder
             .filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages')
             .map((key) => renderSection(key))}
@@ -359,4 +399,3 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
     </div>
   );
 };
-

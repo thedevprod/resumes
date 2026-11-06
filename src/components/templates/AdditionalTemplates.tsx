@@ -638,12 +638,19 @@ export function AdditionalTemplate({
   const primaryColor = style?.primaryColor || config.defaultColor;
   const dir = getDir(language);
 
+  // Dynamic light/dark detection based on active paper tone
+  const isDark = style?.paperTone ? style.paperTone === 'obsidian' : Boolean(config.isDark);
+  const headingColorClass = isDark ? 'text-white' : 'text-slate-950';
+  const mutedColorClass = isDark ? 'text-slate-400' : (config.muted || 'text-slate-600');
+  const bodyColorClass = isDark ? 'text-slate-300' : 'text-slate-700';
+  const borderRuleColor = isDark ? 'border-slate-800' : 'border-slate-200';
+
   const itemGap = getDensityGap(style?.density);
   const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
   const headerStyleResult = getHeaderStyles(style, primaryColor);
   const alignClass = getSectionTitleAlignment(style?.sectionTitleAlign);
-  const cardClassName = getCardClasses(style?.cardStyle, config.card);
+  const cardClassName = getCardClasses(style?.cardStyle, config.card, isDark);
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const photoBorderRadius =
@@ -652,6 +659,15 @@ export function AdditionalTemplate({
       : style?.photoShape === 'rounded'
       ? 'rounded-2xl'
       : 'rounded-full';
+
+  const photoSizeClass =
+    style?.avatarSize === 'sm'
+      ? 'w-16 h-16'
+      : style?.avatarSize === 'lg'
+      ? 'w-28 h-28'
+      : style?.avatarSize === 'xl'
+      ? 'w-36 h-36'
+      : 'w-24 h-24';
 
   const showIcons = style?.showIcons !== false;
   const skillDisplay = style?.skillDisplay || 'pills';
@@ -668,35 +684,35 @@ export function AdditionalTemplate({
   const name = personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name');
   const title = personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title');
 
-  // Contact Element with showIcons toggle
+  // Contact Element with showIcons toggle and word wrapping
   const contact = (
-    <div className={`flex flex-wrap gap-x-4 gap-y-2 text-xs ${config.muted}`}>
+    <div className={`flex flex-wrap gap-x-4 gap-y-2 text-xs min-w-0 break-words ${mutedColorClass}`}>
       {personalInfo.email && (
-        <div className="flex items-center gap-1.5 break-all">
+        <div className="flex items-center gap-1.5 break-all min-w-0">
           {showIcons && <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
-          <span>{personalInfo.email}</span>
+          <span className="break-all">{personalInfo.email}</span>
         </div>
       )}
       {personalInfo.phone && (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
           {showIcons && <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
           <span dir="ltr">{personalInfo.phone}</span>
         </div>
       )}
       {personalInfo.location && (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
           {showIcons && <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
-          <span>{personalInfo.location}</span>
+          <span className="break-words">{personalInfo.location}</span>
         </div>
       )}
       {personalInfo.website && (
-        <div className="flex items-center gap-1.5 break-all">
+        <div className="flex items-center gap-1.5 break-all min-w-0">
           {showIcons && <Globe className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
           <a
             href={personalInfo.website}
             target="_blank"
             rel="noreferrer"
-            className="hover:underline font-semibold"
+            className="hover:underline font-semibold break-all"
             style={{ color: primaryColor }}
           >
             {personalInfo.website.replace(/^https?:\/\//, '')}
@@ -736,23 +752,23 @@ export function AdditionalTemplate({
           {showIcons && <Languages className="h-4 w-4 shrink-0" />}
           <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
           {languages.map((lang) => {
             const percent = getLanguageFillPercentage(lang);
             return (
               <div
                 key={lang.id}
                 data-break-id={`lang-${lang.id}`}
-                className={`resume-card resume-break-avoid space-y-1.5 ${cardClassName}`}
+                className={`resume-card resume-break-avoid space-y-1.5 min-w-0 break-words ${cardClassName}`}
               >
-                <div className="flex justify-between items-center text-xs font-bold">
-                  <span className={config.isDark ? 'text-white' : 'text-slate-900'}>{lang.name}</span>
-                  <span className="text-[11px] font-semibold text-slate-500">
+                <div className="flex justify-between items-center text-xs font-bold min-w-0">
+                  <span className={`truncate ${headingColorClass}`}>{lang.name}</span>
+                  <span className={`text-[11px] font-semibold shrink-0 ${mutedColorClass}`}>
                     {lang.proficiency} ({percent}%)
                   </span>
                 </div>
                 {/* Visual Fill Bar */}
-                <div className="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
+                <div className={`h-1.5 w-full rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200/80'}`}>
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{ width: `${percent}%`, backgroundColor: primaryColor }}
@@ -782,7 +798,7 @@ export function AdditionalTemplate({
 
     if (sectionKey === 'custom') {
       return customSections.map((section) => (
-        <section key={section.id} className="mb-6 resume-section" data-section-key={`custom-${section.id}`}>
+        <section key={section.id} className="mb-6 resume-section min-w-0" data-section-key={`custom-${section.id}`}>
           <h2
             data-break-id={`header-custom-${section.id}`}
             className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
@@ -796,17 +812,25 @@ export function AdditionalTemplate({
               <article
                 key={item.id}
                 data-break-id={`additional-custom-${item.id}`}
-                className={`resume-card resume-break-avoid ${cardClassName}`}
+                className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}
               >
-                <div className="flex flex-wrap justify-between items-baseline gap-1">
-                  <strong className={`text-sm font-bold ${config.isDark ? 'text-white' : 'text-slate-950'}`}>
+                <div className="flex flex-wrap justify-between items-baseline gap-1 min-w-0">
+                  <strong className={`text-sm font-bold break-words ${headingColorClass}`}>
                     {item.title}
                   </strong>
-                  {item.date && <span className={`text-xs font-bold ${config.muted}`}>{item.date}</span>}
+                  {item.date && (
+                    style?.showDateBadges !== false ? (
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
+                        {item.date}
+                      </span>
+                    ) : (
+                      <span className={`text-xs font-medium ${mutedColorClass}`}>{item.date}</span>
+                    )
+                  )}
                 </div>
-                {item.subtitle && <div className={`text-xs font-semibold ${config.muted} mb-1`}>{item.subtitle}</div>}
+                {item.subtitle && <div className={`text-xs font-semibold ${mutedColorClass} mb-1 break-words`}>{item.subtitle}</div>}
                 {item.description && (
-                  <p className={`mt-1 whitespace-pre-line ${baseTextSize} ${config.muted}`} style={baseInlineStyle}>
+                  <p className={`mt-1 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                     {item.description}
                   </p>
                 )}
@@ -837,7 +861,7 @@ export function AdditionalTemplate({
           : sectionKey === 'education'
           ? 'II. '
           : sectionKey === 'projects'
-          ? 'III. '
+          ? '§ III. '
           : '';
     } else if (config.archetype === 'legal') {
       titlePrefix =
@@ -853,7 +877,7 @@ export function AdditionalTemplate({
     }
 
     return (
-      <section key={sectionKey} className="mb-6 resume-section" data-section-key={sectionKey}>
+      <section key={sectionKey} className="mb-6 resume-section min-w-0" data-section-key={sectionKey}>
         <h2
           data-break-id={`header-${sectionKey}`}
           className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
@@ -870,22 +894,22 @@ export function AdditionalTemplate({
                 <article
                   key={item.id}
                   data-break-id={`additional-${sectionKey}-${item.id}`}
-                  className="resume-card resume-break-avoid grid grid-cols-12 gap-4 border-t border-slate-200 py-3.5"
+                  className={`resume-card resume-break-avoid grid grid-cols-12 gap-4 border-t ${borderRuleColor} py-3.5 min-w-0 break-words`}
                 >
-                  <div className="col-span-3 text-xs font-mono font-bold text-slate-500">
+                  <div className={`col-span-3 min-w-0 text-xs font-mono font-bold ${mutedColorClass} break-words`}>
                     {item.startDate ? `${item.startDate} — ${item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}` : item.date || ''}
-                    {item.location && <div className="text-[10px] text-slate-400 font-sans mt-0.5">{item.location}</div>}
+                    {item.location && <div className="text-[10px] font-sans mt-0.5 opacity-80 break-words">{item.location}</div>}
                   </div>
-                  <div className="col-span-9">
-                    <h3 className="font-black text-slate-950 text-sm flex items-center gap-2">
+                  <div className="col-span-9 min-w-0 break-words">
+                    <h3 className={`font-black ${headingColorClass} text-sm flex items-center gap-2 break-words`}>
                       <span className="w-2 h-2 rounded-xs inline-block shrink-0" style={{ backgroundColor: primaryColor }} />
-                      <span>{item.position || item.degree || item.title}</span>
+                      <span className="break-words">{item.position || item.degree || item.title}</span>
                     </h3>
-                    <div className="text-xs font-bold mt-0.5" style={{ color: primaryColor }}>
+                    <div className="text-xs font-bold mt-0.5 break-words" style={{ color: primaryColor }}>
                       {item.company || item.institution || (item.url && item.url.replace(/^https?:\/\//, ''))}
                     </div>
                     {item.description && (
-                      <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} text-slate-700`} style={baseInlineStyle}>
+                      <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                         {item.description}
                       </p>
                     )}
@@ -899,22 +923,28 @@ export function AdditionalTemplate({
                 <article
                   key={item.id}
                   data-break-id={`additional-exp-${item.id}`}
-                  className={`resume-card resume-break-avoid ${cardClassName}`}
+                  className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}
                 >
-                  <div className="flex flex-wrap justify-between items-baseline gap-1">
-                    <h3 className={`font-extrabold text-sm ${config.isDark ? 'text-white' : 'text-slate-950'}`}>
+                  <div className="flex flex-wrap justify-between items-baseline gap-1 min-w-0">
+                    <h3 className={`font-extrabold text-sm break-words ${headingColorClass}`}>
                       {item.position}
                     </h3>
-                    <span className={`text-xs font-bold ${config.muted}`}>
-                      {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
-                    </span>
+                    {style?.showDateBadges !== false ? (
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0 ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
+                        {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
+                      </span>
+                    ) : (
+                      <span className={`text-xs font-bold ${mutedColorClass}`}>
+                        {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
+                      </span>
+                    )}
                   </div>
-                  <div className="flex justify-between text-xs font-semibold mb-1" style={{ color: primaryColor }}>
-                    <span>{item.company}</span>
-                    {item.location && <span className={`font-normal ${config.muted}`}>{item.location}</span>}
+                  <div className="flex justify-between text-xs font-semibold mb-1 min-w-0 flex-wrap gap-1" style={{ color: primaryColor }}>
+                    <span className="break-words">{item.company}</span>
+                    {item.location && <span className={`font-normal ${mutedColorClass} break-words`}>{item.location}</span>}
                   </div>
                   {item.description && (
-                    <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${config.muted}`} style={baseInlineStyle}>
+                    <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                       {item.description}
                     </p>
                   )}
@@ -927,21 +957,27 @@ export function AdditionalTemplate({
                 <article
                   key={item.id}
                   data-break-id={`additional-edu-${item.id}`}
-                  className={`resume-card resume-break-avoid ${cardClassName}`}
+                  className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}
                 >
-                  <div className="flex flex-wrap justify-between items-baseline gap-1">
-                    <h3 className={`font-extrabold text-sm ${config.isDark ? 'text-white' : 'text-slate-950'}`}>
+                  <div className="flex flex-wrap justify-between items-baseline gap-1 min-w-0">
+                    <h3 className={`font-extrabold text-sm break-words ${headingColorClass}`}>
                       {item.degree} {item.field && `· ${item.field}`}
                     </h3>
-                    <span className={`text-xs font-bold ${config.muted}`}>
-                      {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
-                    </span>
+                    {style?.showDateBadges !== false ? (
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0 ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
+                        {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
+                      </span>
+                    ) : (
+                      <span className={`text-xs font-bold ${mutedColorClass}`}>
+                        {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
+                      </span>
+                    )}
                   </div>
-                  <div className="text-xs font-semibold mb-1" style={{ color: primaryColor }}>
+                  <div className="text-xs font-semibold mb-1 break-words" style={{ color: primaryColor }}>
                     {item.institution}
                   </div>
                   {item.description && (
-                    <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${config.muted}`} style={baseInlineStyle}>
+                    <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                       {item.description}
                     </p>
                   )}
@@ -954,10 +990,10 @@ export function AdditionalTemplate({
               <article
                 key={item.id}
                 data-break-id={`additional-project-${item.id}`}
-                className={`resume-card resume-break-avoid ${cardClassName}`}
+                className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}
               >
-                <div className="flex flex-wrap justify-between items-center gap-1">
-                  <h3 className={`font-extrabold text-sm ${config.isDark ? 'text-white' : 'text-slate-950'}`}>
+                <div className="flex flex-wrap justify-between items-center gap-1 min-w-0">
+                  <h3 className={`font-extrabold text-sm break-words ${headingColorClass}`}>
                     {item.title}
                   </h3>
                   {item.url && (
@@ -965,29 +1001,29 @@ export function AdditionalTemplate({
                       href={item.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-bold flex items-center gap-1 hover:underline"
+                      className="text-xs font-bold flex items-center gap-1 hover:underline break-all"
                       style={{ color: primaryColor }}
                     >
-                      <ExternalLink className="inline h-3.5 w-3.5" />
-                      <span>{item.url.replace(/^https?:\/\//, '')}</span>
+                      <ExternalLink className="inline h-3.5 w-3.5 shrink-0" />
+                      <span className="break-all">{item.url.replace(/^https?:\/\//, '')}</span>
                     </a>
                   )}
                 </div>
                 {item.description && (
-                  <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${config.muted}`} style={baseInlineStyle}>
+                  <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                     {item.description}
                   </p>
                 )}
                 {item.technologies && item.technologies.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-1.5 min-w-0">
                     {item.technologies.map((tech: string, idx: number) => (
                       <span
                         key={idx}
-                        className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                        className="rounded-full border px-2 py-0.5 text-[10px] font-semibold break-words"
                         style={{
                           borderColor: `${primaryColor}40`,
                           color: primaryColor,
-                          backgroundColor: `${primaryColor}10`,
+                          backgroundColor: `${primaryColor}15`,
                         }}
                       >
                         {tech}
@@ -1010,13 +1046,15 @@ export function AdditionalTemplate({
     ? orderedSections.filter((key) => key === 'skills' || key === 'languages')
     : [];
 
+  const hasSideContent = config.twoColumn && sideSections.length > 0;
+
   // Header Layout Override from customization controls
   const headerLayoutSetting = style?.headerLayout;
 
   return (
     <div
       dir={dir}
-      className={`resume-paper w-full min-h-[297mm] box-border ${config.shell}`}
+      className={`resume-paper w-full min-h-[297mm] box-border min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-900'} ${config.shell.replace(/bg-\[[^\]]+\]|bg-[a-z0-9\/-]+|text-[a-z0-9\/-]+/g, '')}`}
       style={{ ...marginStyle, ...baseInlineStyle }}
     >
       {/* 1. Terminal Window Bar (Matrix Archetype) */}
@@ -1034,16 +1072,16 @@ export function AdditionalTemplate({
 
       {/* 2. Newspaper Broadsheet Masthead */}
       {config.archetype === 'newspaper' && !headerLayoutSetting && (
-        <div className="text-center border-b-4 border-double border-stone-900 pb-4 mb-6">
-          <div className="flex justify-between text-[10px] uppercase tracking-widest font-serif border-b border-stone-800 pb-1 mb-3 text-stone-600">
+        <div className={`text-center border-b-4 border-double ${isDark ? 'border-slate-700' : 'border-stone-900'} pb-4 mb-6 min-w-0 break-words`}>
+          <div className={`flex justify-between text-[10px] uppercase tracking-widest font-serif border-b ${isDark ? 'border-slate-800 text-slate-400' : 'border-stone-800 text-stone-600'} pb-1 mb-3`}>
             <span>VOL. XXVI · ISSUE NO. 14</span>
-            <span className="font-bold text-stone-900">THE CURRICULUM VITAE</span>
+            <span className={`font-bold ${headingColorClass}`}>THE CURRICULUM VITAE</span>
             <span>WORLD PROFESSIONAL EDITION</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-black font-serif uppercase tracking-tight text-stone-950">
+          <h1 className={`text-4xl sm:text-5xl font-black font-serif uppercase tracking-tight break-words ${headingColorClass}`}>
             {name}
           </h1>
-          <p className="text-base font-serif italic text-stone-700 mt-1" style={{ color: primaryColor }}>
+          <p className="text-base font-serif italic mt-1 break-words" style={{ color: primaryColor }}>
             {title}
           </p>
         </div>
@@ -1051,12 +1089,12 @@ export function AdditionalTemplate({
 
       {/* 3. Legal Memorandum Header */}
       {config.archetype === 'legal' && !headerLayoutSetting && (
-        <div className="border-2 border-slate-900 p-5 mb-6 text-center">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-slate-600 mb-1">
+        <div className={`border-2 ${isDark ? 'border-slate-700' : 'border-slate-900'} p-5 mb-6 text-center min-w-0 break-words`}>
+          <div className={`text-[10px] font-bold uppercase tracking-widest ${mutedColorClass} mb-1`}>
             CURRICULUM VITAE ET STUDIORUM
           </div>
-          <h1 className="text-3xl font-black uppercase tracking-wider text-slate-950">{name}</h1>
-          <p className="text-sm font-semibold italic text-slate-700 mt-1" style={{ color: primaryColor }}>
+          <h1 className={`text-3xl font-black uppercase tracking-wider break-words ${headingColorClass}`}>{name}</h1>
+          <p className="text-sm font-semibold italic mt-1 break-words" style={{ color: primaryColor }}>
             {title}
           </p>
         </div>
@@ -1065,25 +1103,25 @@ export function AdditionalTemplate({
       {/* 4. Hero Banner Layout Override (when user selects Banner Layout in Design Controls) */}
       {headerLayoutSetting === 'banner' && (
         <header
-          className="mb-6 p-6 rounded-2xl text-white shadow-md"
+          className="mb-6 p-6 rounded-2xl text-white shadow-md min-w-0 break-words"
           style={{ backgroundColor: primaryColor }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex-1">
-              <h1 className="text-3xl font-black tracking-tight text-white">{name}</h1>
-              <p className="mt-1 text-base font-bold text-white/90">{title}</p>
+          <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
+            <div className="flex-1 min-w-0 break-words">
+              <h1 className="text-3xl font-black tracking-tight text-white break-words">{name}</h1>
+              <p className="mt-1 text-base font-bold text-white/90 break-words">{title}</p>
             </div>
             {showPhoto && (
               <img
                 src={personalInfo.avatarUrl}
                 alt={name}
-                className={`h-24 w-24 object-cover border-2 border-white/40 shadow-sm ${photoBorderRadius}`}
+                className={`object-cover border-2 border-white/40 shadow-sm shrink-0 ${photoSizeClass} ${photoBorderRadius}`}
               />
             )}
           </div>
           <div className="mt-3.5 text-white/90">{contact}</div>
           {personalInfo.summary && (
-            <p className={`mt-3.5 max-w-3xl whitespace-pre-line ${baseTextSize} text-white/95`} style={baseInlineStyle}>
+            <p className={`mt-3.5 max-w-3xl whitespace-pre-line ${baseTextSize} text-white/95 break-words`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}
@@ -1092,24 +1130,24 @@ export function AdditionalTemplate({
 
       {/* 5. Centered Header Layout Override */}
       {headerLayoutSetting === 'centered' && (
-        <header className="mb-6 text-center border-b border-slate-200 pb-5">
+        <header className={`mb-6 text-center border-b ${borderRuleColor} pb-5 min-w-0 break-words`}>
           {showPhoto && (
             <div className="flex justify-center mb-3">
               <img
                 src={personalInfo.avatarUrl}
                 alt={name}
-                className={`h-24 w-24 object-cover border-2 shadow-sm ${photoBorderRadius}`}
+                className={`object-cover border-2 shadow-sm shrink-0 ${photoSizeClass} ${photoBorderRadius}`}
                 style={{ borderColor: primaryColor }}
               />
             </div>
           )}
-          <h1 className="text-3xl font-black tracking-tight">{name}</h1>
-          <p className="mt-1 text-base font-bold" style={{ color: primaryColor }}>
+          <h1 className={`text-3xl font-black tracking-tight break-words ${headingColorClass}`}>{name}</h1>
+          <p className="mt-1 text-base font-bold break-words" style={{ color: primaryColor }}>
             {title}
           </p>
           <div className="mt-3 flex justify-center">{contact}</div>
           {personalInfo.summary && (
-            <p className={`mt-3 max-w-2xl mx-auto whitespace-pre-line ${baseTextSize} ${config.muted}`} style={baseInlineStyle}>
+            <p className={`mt-3 max-w-2xl mx-auto whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}
@@ -1118,25 +1156,25 @@ export function AdditionalTemplate({
 
       {/* 6. Split Header Layout Override */}
       {headerLayoutSetting === 'split' && (
-        <header className="mb-6 pb-5 border-b border-slate-200">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex-1 min-w-[240px]">
-              <h1 className="text-3xl font-black tracking-tight">{name}</h1>
-              <p className="mt-1 text-base font-bold" style={{ color: primaryColor }}>
+        <header className={`mb-6 pb-5 border-b ${borderRuleColor} min-w-0 break-words`}>
+          <div className="flex flex-wrap items-start justify-between gap-4 min-w-0">
+            <div className="flex-1 min-w-0 break-words">
+              <h1 className={`text-3xl font-black tracking-tight break-words ${headingColorClass}`}>{name}</h1>
+              <p className="mt-1 text-base font-bold break-words" style={{ color: primaryColor }}>
                 {title}
               </p>
               {personalInfo.summary && (
-                <p className={`mt-3 max-w-xl whitespace-pre-line ${baseTextSize} ${config.muted}`} style={baseInlineStyle}>
+                <p className={`mt-3 max-w-xl whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                   {personalInfo.summary}
                 </p>
               )}
             </div>
-            <div className="flex flex-col items-end gap-3">
+            <div className="flex flex-col items-end gap-3 shrink-0">
               {showPhoto && (
                 <img
                   src={personalInfo.avatarUrl}
                   alt={name}
-                  className={`h-20 w-20 object-cover border-2 shadow-sm ${photoBorderRadius}`}
+                  className={`object-cover border-2 shadow-sm shrink-0 ${photoSizeClass} ${photoBorderRadius}`}
                   style={{ borderColor: primaryColor }}
                 />
               )}
@@ -1150,11 +1188,11 @@ export function AdditionalTemplate({
       {!headerLayoutSetting &&
         config.archetype !== 'newspaper' &&
         config.archetype !== 'legal' && (
-          <header className={config.header}>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex-1">
-                <h1 className={config.headerName}>{name}</h1>
-                <p className={config.headerTitle} style={{ color: primaryColor }}>
+          <header className={`${config.header} min-w-0 break-words`}>
+            <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
+              <div className="flex-1 min-w-0 break-words">
+                <h1 className={`break-words ${headingColorClass} ${config.headerName}`}>{name}</h1>
+                <p className={`break-words ${config.headerTitle}`} style={{ color: primaryColor }}>
                   {title}
                 </p>
               </div>
@@ -1162,7 +1200,7 @@ export function AdditionalTemplate({
                 <img
                   src={personalInfo.avatarUrl}
                   alt={name}
-                  className={`h-24 w-24 object-cover border-2 shadow-sm ${photoBorderRadius}`}
+                  className={`object-cover border-2 shadow-sm shrink-0 ${photoSizeClass} ${photoBorderRadius}`}
                   style={{ borderColor: primaryColor }}
                 />
               )}
@@ -1170,7 +1208,7 @@ export function AdditionalTemplate({
             <div className="mt-3.5">{contact}</div>
             {personalInfo.summary && (
               <p
-                className={`mt-3.5 max-w-3xl whitespace-pre-line ${baseTextSize} ${config.muted}`}
+                className={`mt-3.5 max-w-3xl whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`}
                 style={baseInlineStyle}
               >
                 {personalInfo.summary}
@@ -1182,10 +1220,10 @@ export function AdditionalTemplate({
       {/* Contact & Summary for Newspaper & Legal when no layout override */}
       {!headerLayoutSetting &&
         (config.archetype === 'newspaper' || config.archetype === 'legal') && (
-          <div className="mb-6">
-            <div className="border-b border-stone-300 pb-3 mb-3">{contact}</div>
+          <div className="mb-6 min-w-0 break-words">
+            <div className={`border-b ${borderRuleColor} pb-3 mb-3`}>{contact}</div>
             {personalInfo.summary && (
-              <p className={`whitespace-pre-line italic ${baseTextSize} ${config.muted}`} style={baseInlineStyle}>
+              <p className={`whitespace-pre-line italic ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                 {personalInfo.summary}
               </p>
             )}
@@ -1193,30 +1231,28 @@ export function AdditionalTemplate({
         )}
 
       {/* Layout Columns */}
-      {config.twoColumn ? (
+      {hasSideContent ? (
         config.invertSidebar ? (
           // Inverted Layout (e.g. Orbit, Nexus, Quantum): Main 8 cols on Left, Sidebar 4 cols on Right
-          <div className="grid grid-cols-12 gap-6">
-            <main className="col-span-8">{mainSections.map(renderSection)}</main>
-            <aside className={`col-span-4 ${config.sidebar}`}>
+          <div className="grid grid-cols-12 gap-6 min-w-0">
+            <main className="col-span-8 min-w-0 space-y-4">{mainSections.map(renderSection)}</main>
+            <aside className={`col-span-4 min-w-0 ${config.sidebar} ${borderRuleColor}`}>
               {sideSections.map(renderSection)}
             </aside>
           </div>
         ) : (
           // Standard Two-Column Layout: Sidebar 4 cols on Left, Main 8 cols on Right
-          <div className="grid grid-cols-12 gap-6">
-            <aside className={`col-span-4 ${config.sidebar}`}>
+          <div className="grid grid-cols-12 gap-6 min-w-0">
+            <aside className={`col-span-4 min-w-0 ${config.sidebar} ${borderRuleColor}`}>
               {sideSections.map(renderSection)}
             </aside>
-            <main className="col-span-8">{mainSections.map(renderSection)}</main>
+            <main className="col-span-8 min-w-0 space-y-4">{mainSections.map(renderSection)}</main>
           </div>
         )
       ) : (
-        // Single Column Layout
-        <main>
-          {mainSections.map(renderSection)}
-          {!mainSections.includes('skills') && skillsBlock}
-          {!mainSections.includes('languages') && languagesBlock}
+        // Single Column Layout (or fallback when sideSections is empty)
+        <main className="w-full min-w-0 space-y-4">
+          {orderedSections.map(renderSection)}
         </main>
       )}
     </div>

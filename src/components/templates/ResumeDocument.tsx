@@ -158,31 +158,25 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         return;
       }
 
-      // Collect all candidate breakable elements
+      // Collect all candidate breakable elements with explicit data-break-id
       const allCandidateNodes = Array.from(
-        probe.querySelectorAll<HTMLElement>(
-          '[data-break-id], .resume-card, .resume-break-avoid, .resume-section-header, h2, h3'
-        )
+        probe.querySelectorAll<HTMLElement>('[data-break-id]')
       );
 
-      const explicitBreakNodes = allCandidateNodes.filter((el) => el.hasAttribute('data-break-id'));
+      // Filter out any breakable element that is contained inside another breakable element
       const leafCandidates = allCandidateNodes.filter((el) => {
-        if (el.hasAttribute('data-break-id')) {
-          return !explicitBreakNodes.some((other) => other !== el && other.contains(el));
-        }
-
-        return !explicitBreakNodes.some((parent) => parent.contains(el));
+        return !allCandidateNodes.some((parent) => parent !== el && parent.contains(el));
       });
 
-      const candidateItems = leafCandidates.map((el, idx) => {
+      const candidateItems = leafCandidates.map((el) => {
         const rect = el.getBoundingClientRect();
+        const breakId = el.getAttribute('data-break-id')!;
         const isHeader =
+          breakId.startsWith('header-') ||
+          breakId.startsWith('hdr-') ||
           el.tagName.toLowerCase() === 'h2' ||
           el.tagName.toLowerCase() === 'h3' ||
           el.classList.contains('resume-section-header');
-        const breakId =
-          el.getAttribute('data-break-id') ||
-          (isHeader ? `hdr-${idx}` : `item-${idx}`);
         return {
           id: breakId,
           el,
@@ -510,45 +504,6 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             padding-top: 0 !important;
             padding-bottom: 0 !important;
           }
-          /* Multi-column float fallback in print so Chromium respects break-inside: avoid */
-          .resume-paper .grid.grid-cols-12,
-          .resume-paper-wrapper .grid.grid-cols-12,
-          #resume-document-root .grid.grid-cols-12 {
-            display: block !important;
-          }
-          .resume-paper .col-span-8,
-          .resume-paper-wrapper .col-span-8,
-          #resume-document-root .col-span-8 {
-            display: block !important;
-            float: left !important;
-            width: 65% !important;
-            box-sizing: border-box !important;
-          }
-          .resume-paper .col-span-4,
-          .resume-paper-wrapper .col-span-4,
-          #resume-document-root .col-span-4 {
-            display: block !important;
-            float: right !important;
-            width: 32% !important;
-            box-sizing: border-box !important;
-          }
-          [dir="rtl"] .resume-paper .col-span-8,
-          [dir="rtl"] .resume-paper-wrapper .col-span-8,
-          [dir="rtl"] #resume-document-root .col-span-8 {
-            float: right !important;
-          }
-          [dir="rtl"] .resume-paper .col-span-4,
-          [dir="rtl"] .resume-paper-wrapper .col-span-4,
-          [dir="rtl"] #resume-document-root .col-span-4 {
-            float: left !important;
-          }
-          .resume-paper .grid::after,
-          .resume-paper-wrapper .grid::after,
-          #resume-document-root .grid::after {
-            content: "" !important;
-            display: table !important;
-            clear: both !important;
-          }
           .resume-section,
           section {
             break-inside: auto !important;
@@ -563,7 +518,12 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           tr {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
-            display: block !important;
+          }
+          .resume-section-header,
+          h1, h2, h3, h4 {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+          }
           }
           .resume-section-header,
           h1, h2, h3, h4 {
@@ -609,7 +569,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           ${Object.entries(elementSpacers)
             .map(
               ([id, spacer]) => `
-            .resume-preview-sheets [data-break-id="${id}"] {
+            #resume-document-root [data-break-id="${id}"] {
               margin-top: ${spacer}px !important;
             }
           `
@@ -632,7 +592,9 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         >
           {renderTemplate()}
           {customization.style?.showPageNumbers && (
-            <div className="absolute bottom-2.5 right-4 text-[10px] text-slate-500 font-mono select-none pointer-events-none">
+            <div className={`absolute bottom-2.5 right-4 text-[10px] font-mono select-none pointer-events-none ${
+              customization.style?.paperTone === 'obsidian' ? 'text-slate-400' : 'text-slate-500'
+            }`}>
               Page 1 of 1
             </div>
           )}
@@ -653,17 +615,25 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             <React.Fragment key={`page-marker-${pageIndex}`}>
               {pageIndex > 0 && (
                 <div
-                  className="pointer-events-none absolute left-0 right-0 z-20 flex items-center justify-center border-b border-dashed border-slate-300"
+                  className={`pointer-events-none absolute left-0 right-0 z-20 flex items-center justify-center border-b border-dashed ${
+                    customization.style?.paperTone === 'obsidian' ? 'border-slate-700' : 'border-slate-300'
+                  }`}
                   style={{ top: `${pageIndex * pageHeightPx}px` }}
                 >
-                  <span className="bg-slate-100 text-slate-500 text-[10px] font-mono px-3 py-0.5 rounded-full border border-slate-200 shadow-2xs -translate-y-1/2">
+                  <span className={`text-[10px] font-mono px-3 py-0.5 rounded-full border shadow-2xs -translate-y-1/2 ${
+                    customization.style?.paperTone === 'obsidian'
+                      ? 'bg-slate-800 text-slate-300 border-slate-700'
+                      : 'bg-slate-100 text-slate-500 border-slate-200'
+                  }`}>
                     Page {pageIndex + 1}
                   </span>
                 </div>
               )}
               {customization.style?.showPageNumbers && (
                 <div
-                  className="pointer-events-none absolute right-4 z-20 text-[10px] font-mono text-slate-400"
+                  className={`pointer-events-none absolute right-4 z-20 text-[10px] font-mono ${
+                    customization.style?.paperTone === 'obsidian' ? 'text-slate-500' : 'text-slate-400'
+                  }`}
                   style={{ top: `${(pageIndex + 1) * pageHeightPx - 24}px` }}
                 >
                   {pageIndex + 1} / {pageCount}
