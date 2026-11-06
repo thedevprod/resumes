@@ -207,97 +207,85 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     ...(customLetterSpacingEm !== undefined ? { letterSpacing: `${customLetterSpacingEm}em` } : {}),
   } as React.CSSProperties;
 
-  // Print mode (e.g. for Puppeteer PDF export and browser print):
-  // Renders discrete page sheets with clean @media print page breaks and top/bottom padding
+  // Print mode (for Puppeteer PDF export and browser window.print):
+  // Renders clean continuous vector document with native @page margins, section break avoidance, and no overflow clipping
   if (isPrint) {
+    const customMargin = customization?.style?.customMarginMm;
+    const pageMarginSetting = customization?.style?.pageMargin;
+    const marginMm =
+      customMargin !== undefined && customMargin !== null
+        ? customMargin
+        : pageMarginSetting === 'compact'
+        ? 10
+        : pageMarginSetting === 'spacious'
+        ? 18
+        : 14;
+    const marginSideMm =
+      customMargin !== undefined && customMargin !== null
+        ? customMargin
+        : pageMarginSetting === 'compact'
+        ? 10
+        : pageMarginSetting === 'spacious'
+        ? 16
+        : 12;
+
     return (
       <div
         id="resume-document-root"
         dir={dir}
-        className={`resume-paper-wrapper ${fontClass} ${lineHeightClass} ${letterSpacingClass} bg-white`}
+        className={`resume-paper-wrapper ${fontClass} ${lineHeightClass} ${letterSpacingClass} bg-white text-slate-900`}
         style={sharedRootStyle}
       >
         <style>{`
           @page {
             size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-            margin: 0 !important;
+            margin: ${marginMm}mm ${marginSideMm}mm !important;
           }
           html, body {
+            width: 100% !important;
+            height: auto !important;
+            min-height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          .resume-print-sheet {
-            width: ${paperWidth} !important;
-            height: ${pageHeightPx}px !important;
-            min-height: ${pageHeightPx}px !important;
-            max-height: ${pageHeightPx}px !important;
-            overflow: hidden !important;
-            position: relative !important;
-            page-break-after: always !important;
-            break-after: page !important;
-            box-sizing: border-box !important;
-            background-color: #ffffff !important;
+          #resume-document-root,
+          .resume-paper-wrapper,
+          .resume-paper {
+            width: 100% !important;
+            height: auto !important;
+            min-height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            box-shadow: none !important;
+            border: none !important;
+            background: #ffffff !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
           }
-          .resume-print-sheet:last-child {
-            page-break-after: auto !important;
-            break-after: auto !important;
+          .resume-paper aside,
+          .resume-paper main {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+          }
+          .resume-break-avoid,
+          section,
+          article,
+          header,
+          .resume-card,
+          li,
+          tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          h1, h2, h3, h4 {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
           }
         `}</style>
-
-        {pageCount === 1 ? (
-          <div
-            className="resume-print-sheet bg-white"
-            style={{
-              width: paperWidth,
-              height: `${pageHeightPx}px`,
-              minHeight: `${pageHeightPx}px`,
-              maxHeight: `${pageHeightPx}px`,
-              overflow: 'hidden',
-              position: 'relative',
-            }}
-          >
-            {renderTemplate()}
-          </div>
-        ) : (
-          <div>
-            {pageBreakOffsets.map((breakOffset, pageIndex) => {
-              const sheetOffset =
-                pageIndex === 0 ? 0 : breakOffset - PAGE_TOP_PADDING_PX;
-
-              return (
-                <div
-                  key={`print-sheet-${pageIndex}`}
-                  className="resume-print-sheet bg-white"
-                  style={{
-                    width: paperWidth,
-                    height: `${pageHeightPx}px`,
-                    minHeight: `${pageHeightPx}px`,
-                    maxHeight: `${pageHeightPx}px`,
-                    overflow: 'hidden',
-                    position: 'relative',
-                  }}
-                >
-                  <div
-                    style={{
-                      transform: `translateY(-${sheetOffset}px)`,
-                      transformOrigin: 'top center',
-                    }}
-                  >
-                    {renderTemplate()}
-                  </div>
-                  {customization.style?.showPageNumbers && (
-                    <div className="absolute bottom-3 right-5 text-[10px] text-slate-500 font-mono">
-                      {pageIndex + 1} / {pageCount}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {renderTemplate()}
       </div>
     );
   }

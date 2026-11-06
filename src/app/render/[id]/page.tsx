@@ -63,6 +63,28 @@ export default async function RenderPage({ params, searchParams }: Props) {
   const customization: ResumeCustomization = JSON.parse(resume.customizationJson);
   const language = resume.language as ResumeLanguage;
 
+  const isLetter = customization.style?.paperFormat === 'letter';
+  const customMargin = customization.style?.customMarginMm;
+  const pageMarginSetting = customization.style?.pageMargin;
+
+  const marginMm =
+    customMargin !== undefined && customMargin !== null
+      ? customMargin
+      : pageMarginSetting === 'compact'
+      ? 10
+      : pageMarginSetting === 'spacious'
+      ? 18
+      : 14;
+
+  const marginSideMm =
+    customMargin !== undefined && customMargin !== null
+      ? customMargin
+      : pageMarginSetting === 'compact'
+      ? 10
+      : pageMarginSetting === 'spacious'
+      ? 16
+      : 12;
+
   return (
     <html lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <head>
@@ -76,20 +98,51 @@ export default async function RenderPage({ params, searchParams }: Props) {
         />
         <style>{`
           @page {
-            size: ${customization.style?.paperFormat === 'letter' ? 'letter portrait' : 'A4 portrait'};
-            margin: 0;
+            size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
+            margin: ${marginMm}mm ${marginSideMm}mm !important;
           }
-          body {
+          html, body {
+            width: 100% !important;
+            height: auto !important;
+            min-height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
+          #resume-document-root,
+          .resume-paper-wrapper,
           .resume-paper {
             width: 100% !important;
+            height: auto !important;
+            min-height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
             box-shadow: none !important;
             border: none !important;
+            background: #ffffff !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+          }
+          .resume-paper aside,
+          .resume-paper main {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+          }
+          .resume-break-avoid,
+          section,
+          article,
+          header,
+          .resume-card,
+          li,
+          tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          h1, h2, h3, h4 {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
           }
         `}</style>
       </head>

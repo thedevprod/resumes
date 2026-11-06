@@ -91,11 +91,44 @@ export async function GET(
       // Wait condition: networkidle0 to ensure Arabic web fonts and styles fully hydrate
       await page.goto(renderUrl, { waitUntil: 'networkidle0', timeout: 30000 });
 
-      // Generate PDF with options: { format: 'A4', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } }
+      let customization: any = {};
+      try {
+        customization = JSON.parse(resume.customizationJson || '{}');
+      } catch {}
+
+      const isLetter = customization?.style?.paperFormat === 'letter';
+      const customMargin = customization?.style?.customMarginMm;
+      const pageMarginSetting = customization?.style?.pageMargin;
+
+      const marginMm =
+        customMargin !== undefined && customMargin !== null
+          ? customMargin
+          : pageMarginSetting === 'compact'
+          ? 10
+          : pageMarginSetting === 'spacious'
+          ? 18
+          : 14;
+
+      const marginSideMm =
+        customMargin !== undefined && customMargin !== null
+          ? customMargin
+          : pageMarginSetting === 'compact'
+          ? 10
+          : pageMarginSetting === 'spacious'
+          ? 16
+          : 12;
+
+      // Generate PDF with explicit page margins matching @page CSS
       const pdf = await page.pdf({
-        format: 'A4',
+        format: isLetter ? 'Letter' : 'A4',
         printBackground: true,
-        margin: { top: '0', bottom: '0', left: '0', right: '0' },
+        preferCSSPageSize: true,
+        margin: {
+          top: `${marginMm}mm`,
+          bottom: `${marginMm}mm`,
+          left: `${marginSideMm}mm`,
+          right: `${marginSideMm}mm`,
+        },
       });
 
       await browser.close();
