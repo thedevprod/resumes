@@ -1,5 +1,5 @@
 import { getDb } from '@/lib/db';
-import { resumes } from '@/lib/db/schema';
+import { resumeDownloads, resumes } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import { ResumeDocument } from '@/components/templates/ResumeDocument';
@@ -62,6 +62,15 @@ export default async function RenderPage({ params, searchParams }: Props) {
   const content: ResumeContent = JSON.parse(resume.contentJson);
   const customization: ResumeCustomization = JSON.parse(resume.customizationJson);
   const language = resume.language as ResumeLanguage;
+
+  if (action === 'print' && session && !session.user.isGuest) {
+    await getDb().insert(resumeDownloads).values({
+      id: crypto.randomUUID(),
+      userId: session.user.id,
+      resumeId: resume.id,
+      downloadedAt: new Date(),
+    });
+  }
 
   const isLetter = customization.style?.paperFormat === 'letter';
   const customMargin = customization.style?.customMarginMm;

@@ -173,6 +173,7 @@ export async function createPayPalOrder(params: {
  */
 export async function capturePayPalOrder(orderId: string): Promise<{
   id: string;
+  captureId?: string;
   status: string;
   plan: 'plus' | 'full';
   userId?: string;
@@ -204,6 +205,7 @@ export async function capturePayPalOrder(orderId: string): Promise<{
 
   // Parse custom_id from purchase unit
   const purchaseUnit = captureData.purchase_units?.[0];
+  const capture = purchaseUnit?.payments?.captures?.[0];
   let plan: 'plus' | 'full' = 'plus';
   let userId: string | undefined;
 
@@ -225,6 +227,7 @@ export async function capturePayPalOrder(orderId: string): Promise<{
 
   return {
     id: captureData.id,
+    captureId: capture?.id,
     status: captureData.status,
     plan,
     userId,
@@ -238,6 +241,7 @@ export async function capturePayPalOrder(orderId: string): Promise<{
  */
 export async function getPayPalOrderDetails(orderId: string): Promise<{
   id: string;
+  captureId?: string;
   status: string;
   plan: 'plus' | 'full';
   userId?: string;
@@ -261,6 +265,7 @@ export async function getPayPalOrderDetails(orderId: string): Promise<{
 
   const orderData = await res.json();
   const purchaseUnit = orderData.purchase_units?.[0];
+  const capture = purchaseUnit?.payments?.captures?.[0];
   let plan: 'plus' | 'full' = 'plus';
   let userId: string | undefined;
 
@@ -280,11 +285,43 @@ export async function getPayPalOrderDetails(orderId: string): Promise<{
 
   return {
     id: orderData.id,
+    captureId: capture?.id,
     status: orderData.status,
     plan,
     userId,
     payerEmail: orderData.payer?.email_address,
     payerId: orderData.payer?.payer_id,
   };
+}
+
+export async function refundPayPalCapture(params: {
+  captureId: string;
+  amountCents?: number;
+}): Promise<{ id: string; status: string }> {
+  const accessToken = await getPayPalAccessToken();
+  const body = params.amountCents
+    ? JSON.stringify({
+        amount: {
+          currency_code: 'USD',
+          value: (params.amountCents / 100).toFixed(2),
+        },
+      })
+    : undefined;
+  const res = await fetch(`${getPayPalApiUrl()}/v2/payments/captures/${params.captureId}/refund`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+      Prefer: 'return=representation',
+    },
+    body,
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || 'PayPal refund failed.');
+  }
+
+  return { id: data.id, status: data.status };
 }
 

@@ -57,6 +57,31 @@ function getLocalSqliteDb() {
         updated_at INTEGER NOT NULL,
         created_at INTEGER NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS plan_purchases (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        plan TEXT NOT NULL,
+        provider_order_id TEXT NOT NULL,
+        provider_capture_id TEXT NOT NULL,
+        amount_cents INTEGER NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'USD',
+        captured_at INTEGER NOT NULL,
+        baseline_resume_ids_json TEXT NOT NULL DEFAULT '[]',
+        status TEXT NOT NULL DEFAULT 'active',
+        refund_amount_cents INTEGER,
+        refund_reason TEXT,
+        refund_requested_at INTEGER,
+        refunded_at INTEGER,
+        created_at INTEGER NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS resume_downloads (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        resume_id TEXT NOT NULL REFERENCES resumes(id) ON DELETE CASCADE,
+        downloaded_at INTEGER NOT NULL
+      );
     `);
 
     const { drizzle: drizzleSqlite } = require('drizzle-orm/better-sqlite3');

@@ -24,8 +24,35 @@ export const resumes = sqliteTable('resumes', {
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 });
 
+export const planPurchases = sqliteTable('plan_purchases', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  plan: text('plan').notNull(),
+  providerOrderId: text('provider_order_id').notNull(),
+  providerCaptureId: text('provider_capture_id').notNull(),
+  amountCents: integer('amount_cents').notNull(),
+  currency: text('currency').notNull().default('USD'),
+  capturedAt: integer('captured_at', { mode: 'timestamp' }).notNull(),
+  baselineResumeIdsJson: text('baseline_resume_ids_json').notNull().default('[]'),
+  status: text('status').notNull().default('active'),
+  refundAmountCents: integer('refund_amount_cents'),
+  refundReason: text('refund_reason'),
+  refundRequestedAt: integer('refund_requested_at', { mode: 'timestamp' }),
+  refundedAt: integer('refunded_at', { mode: 'timestamp' }),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+});
+
+export const resumeDownloads = sqliteTable('resume_downloads', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  resumeId: text('resume_id').notNull().references(() => resumes.id, { onDelete: 'cascade' }),
+  downloadedAt: integer('downloaded_at', { mode: 'timestamp' }).notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Resume = typeof resumes.$inferSelect;
 export type NewResume = typeof resumes.$inferInsert;
+export type PlanPurchase = typeof planPurchases.$inferSelect;
+export type ResumeDownload = typeof resumeDownloads.$inferSelect;
 

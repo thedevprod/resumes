@@ -4,7 +4,7 @@ import { ArrowLeft, RefreshCw, CheckCircle2, HelpCircle, Clock, CreditCard, Shie
 
 export const metadata = {
   title: 'Refund Policy | cvlyom',
-  description: '14-Day Money-Back Guarantee and transparent Refund Policy for cvlyom (cvlyom.online).',
+  description: '7-Day activity-based refund policy for cvlyom (cvlyom.online).',
 };
 
 export default function RefundPage() {
@@ -34,7 +34,7 @@ export default function RefundPage() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold mb-4">
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>14-Day Money-Back Guarantee</span>
+            <span>7-Day Activity-Based Refund Policy</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">Refund Policy</h1>
           <p className="text-sm text-slate-400 mt-2">
@@ -53,7 +53,7 @@ export default function RefundPage() {
               At cvlyom, we stand behind the quality of our multilingual resume studio. Because our Plus ($9) and Full ($19) plans are one-time payments with no recurring subscription fees, we want you to feel completely confident when upgrading.
             </p>
             <p className="mt-2">
-              We offer a straightforward <strong>14-Day Money-Back Guarantee</strong> for all one-time paid plans.
+              We offer a <strong>7-day refund window</strong> for one-time paid plans. Eligibility is checked against server-recorded resume activity, not only the date of the request.
             </p>
           </div>
 
@@ -64,17 +64,17 @@ export default function RefundPage() {
               2. Refund Eligibility
             </h2>
             <p>
-              You are eligible for a full refund within 14 days of your purchase under the following circumstances:
+              Eligibility is calculated from the purchase capture time and the resumes that existed before payment. The original first resume is excluded from new-resume counts.
             </p>
             <ul className="list-disc list-inside mt-2 space-y-1.5 text-slate-300 ps-2">
               <li>
-                <strong className="text-white">Technical Issues:</strong> You encountered a PDF rendering failure, export error, or template bug that our support team could not resolve for you.
+                <strong className="text-white">Full refund:</strong> Within 7 days, you created no new resumes, made no resume changes, and did not download a newly-created resume.
               </li>
               <li>
-                <strong className="text-white">Accidental Duplicate Charges:</strong> You were charged more than once for the same upgrade due to a network glitch.
+                <strong className="text-white">50% Plus refund:</strong> Plus customers who created exactly one additional resume, without changing or downloading it, may receive 50% back within 7 days.
               </li>
               <li>
-                <strong className="text-white">General Dissatisfaction:</strong> The platform features did not meet your expectations, provided the request is made within 14 days of the initial transaction.
+                <strong className="text-white">Refund refused:</strong> Any edit after payment, more than one additional resume, a newly-created resume download, or a request after 7 days makes the purchase ineligible.
               </li>
             </ul>
           </div>
@@ -113,9 +113,9 @@ export default function RefundPage() {
               Once your refund request is approved:
             </p>
             <ul className="list-disc list-inside mt-2 space-y-1 text-slate-300 ps-2">
-              <li>Refunds are initiated immediately via our payment processor, PayPal.</li>
+              <li>Approved refunds are initiated immediately via our payment processor, PayPal.</li>
               <li>Funds typically appear on your original payment source within <strong>3 to 5 business days</strong>, depending on PayPal and your card issuer&apos;s processing schedule.</li>
-              <li>Upon refund completion, your account plan returns to the Free tier. Any existing resumes exceeding the Free quota (1 resume) will remain in read-only status.</li>
+              <li>Upon refund completion, your account plan returns to the Free tier. Any existing resumes exceeding the Free quota (1 resume) remain in read-only status.</li>
             </ul>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
-import { resumes } from '@/lib/db/schema';
+import { resumeDownloads, resumes } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 
 function getInternalSecret(req?: NextRequest): string {
@@ -49,6 +49,13 @@ export async function GET(
   if (existing.length === 0) {
     return NextResponse.json({ error: 'Resume not found' }, { status: 404 });
   }
+
+  await db.insert(resumeDownloads).values({
+    id: crypto.randomUUID(),
+    userId: session.user.id,
+    resumeId: id,
+    downloadedAt: new Date(),
+  });
 
   const resume = existing[0];
   const internalSecret = getInternalSecret(req);

@@ -61,6 +61,8 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState<string | null>(null);
   const [upgradeSuccessMessage, setUpgradeSuccessMessage] = useState<string | null>(null);
+  const [refundMessage, setRefundMessage] = useState<string | null>(null);
+  const [isRequestingRefund, setIsRequestingRefund] = useState(false);
 
   const [newResumeLang, setNewResumeLang] = useState<ResumeLanguage>('en');
   const [newResumeTemplate, setNewResumeTemplate] = useState<TemplateId>('modern');
@@ -344,6 +346,25 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
     router.refresh();
+  };
+
+  const handleRefundRequest = async () => {
+    setIsRequestingRefund(true);
+    setRefundMessage(null);
+    try {
+      const response = await fetch('/api/refunds', { method: 'POST' });
+      const data = await response.json();
+      setRefundMessage(
+        response.ok && data.refunded
+          ? `Refund approved: $${(data.refundAmountCents / 100).toFixed(2)}. ${data.reason}`
+          : data.reason || data.error || 'Refund eligibility could not be determined.'
+      );
+      if (response.ok && data.refunded) router.refresh();
+    } catch {
+      setRefundMessage('Refund request failed. Please contact support.');
+    } finally {
+      setIsRequestingRefund(false);
+    }
   };
 
   return (
@@ -651,17 +672,32 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
               <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
                 You maintain complete ownership of your career data. cvlyom stores only necessary account information and zero third-party tracking pixels. You can permanently erase your account and all resumes at any time.
               </p>
+              {refundMessage && (
+                <p className="text-xs font-semibold text-slate-700 max-w-2xl" role="status">
+                  {refundMessage}
+                </p>
+              )}
             </div>
 
             {!user.isGuest && (
-              <button
-                type="button"
-                onClick={() => setShowDeleteAccountModal(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto focus-visible:ring-2 focus-visible:ring-red-500"
-              >
-                <UserX className="w-3.5 h-3.5" />
-                <span>Delete Account & Resumes</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={handleRefundRequest}
+                  disabled={isRequestingRefund}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {isRequestingRefund ? 'Checking...' : 'Request refund'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteAccountModal(true)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors flex items-center gap-1.5 cursor-pointer self-start sm:self-auto focus-visible:ring-2 focus-visible:ring-red-500"
+                >
+                  <UserX className="w-3.5 h-3.5" />
+                  <span>Delete Account & Resumes</span>
+                </button>
+              </div>
             )}
           </div>
         </div>
