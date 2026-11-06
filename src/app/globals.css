@@ -122,51 +122,6 @@
     padding-bottom: 0 !important;
   }
 
-  /* Multi-column float fallback in print so Chromium respects break-inside: avoid */
-  .resume-paper .grid.grid-cols-12,
-  .resume-paper-wrapper .grid.grid-cols-12,
-  #resume-document-root .grid.grid-cols-12 {
-    display: block !important;
-  }
-
-  .resume-paper .col-span-8,
-  .resume-paper-wrapper .col-span-8,
-  #resume-document-root .col-span-8 {
-    display: block !important;
-    float: left !important;
-    width: 65% !important;
-    box-sizing: border-box !important;
-  }
-
-  .resume-paper .col-span-4,
-  .resume-paper-wrapper .col-span-4,
-  #resume-document-root .col-span-4 {
-    display: block !important;
-    float: right !important;
-    width: 32% !important;
-    box-sizing: border-box !important;
-  }
-
-  [dir="rtl"] .resume-paper .col-span-8,
-  [dir="rtl"] .resume-paper-wrapper .col-span-8,
-  [dir="rtl"] #resume-document-root .col-span-8 {
-    float: right !important;
-  }
-
-  [dir="rtl"] .resume-paper .col-span-4,
-  [dir="rtl"] .resume-paper-wrapper .col-span-4,
-  [dir="rtl"] #resume-document-root .col-span-4 {
-    float: left !important;
-  }
-
-  .resume-paper .grid::after,
-  .resume-paper-wrapper .grid::after,
-  #resume-document-root .grid::after {
-    content: "" !important;
-    display: table !important;
-    clear: both !important;
-  }
-
   .resume-section,
   section {
     break-inside: auto !important;
@@ -182,7 +137,6 @@
   tr {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-    display: block !important;
   }
 
   .resume-section-header,

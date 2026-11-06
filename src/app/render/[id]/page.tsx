@@ -94,10 +94,30 @@ export default async function RenderPage({ params, searchParams }: Props) {
       ? 16
       : 12;
 
+  const getPaperToneHex = (tone?: string) => {
+    switch (tone) {
+      case 'cream':
+        return '#fdfbf7';
+      case 'linen':
+        return '#f7f5f0';
+      case 'nordic':
+        return '#f0fdf4';
+      case 'slate':
+        return '#f8fafc';
+      case 'obsidian':
+        return '#0f172a';
+      case 'white':
+      default:
+        return '#ffffff';
+    }
+  };
+  const paperToneHex = getPaperToneHex(customization.style?.paperTone);
+
   return (
     <main
       id="render-page-main"
-      className="w-full bg-white min-h-screen text-slate-900"
+      className="w-full min-h-screen text-slate-900"
+      style={{ backgroundColor: paperToneHex }}
       dir={language === 'ar' ? 'rtl' : 'ltr'}
       lang={language}
     >
@@ -113,7 +133,7 @@ export default async function RenderPage({ params, searchParams }: Props) {
           min-height: auto !important;
           max-height: none !important;
           overflow: visible !important;
-          background: #ffffff !important;
+          background: ${paperToneHex} !important;
           margin: 0 !important;
           padding: 0 !important;
           -webkit-print-color-adjust: exact !important;
@@ -130,7 +150,7 @@ export default async function RenderPage({ params, searchParams }: Props) {
           overflow: visible !important;
           box-shadow: none !important;
           border: none !important;
-          background: #ffffff !important;
+          background: ${paperToneHex} !important;
           padding-top: 0 !important;
           padding-bottom: 0 !important;
         }
@@ -138,44 +158,6 @@ export default async function RenderPage({ params, searchParams }: Props) {
         .resume-paper main {
           padding-top: 0 !important;
           padding-bottom: 0 !important;
-        }
-        .resume-paper .grid.grid-cols-12,
-        .resume-paper-wrapper .grid.grid-cols-12,
-        #resume-document-root .grid.grid-cols-12 {
-          display: block !important;
-        }
-        .resume-paper .col-span-8,
-        .resume-paper-wrapper .col-span-8,
-        #resume-document-root .col-span-8 {
-          display: block !important;
-          float: left !important;
-          width: 65% !important;
-          box-sizing: border-box !important;
-        }
-        .resume-paper .col-span-4,
-        .resume-paper-wrapper .col-span-4,
-        #resume-document-root .col-span-4 {
-          display: block !important;
-          float: right !important;
-          width: 32% !important;
-          box-sizing: border-box !important;
-        }
-        [dir="rtl"] .resume-paper .col-span-8,
-        [dir="rtl"] .resume-paper-wrapper .col-span-8,
-        [dir="rtl"] #resume-document-root .col-span-8 {
-          float: right !important;
-        }
-        [dir="rtl"] .resume-paper .col-span-4,
-        [dir="rtl"] .resume-paper-wrapper .col-span-4,
-        [dir="rtl"] #resume-document-root .col-span-4 {
-          float: left !important;
-        }
-        .resume-paper .grid::after,
-        .resume-paper-wrapper .grid::after,
-        #resume-document-root .grid::after {
-          content: "" !important;
-          display: table !important;
-          clear: both !important;
         }
         .resume-section,
         section {
@@ -190,7 +172,6 @@ export default async function RenderPage({ params, searchParams }: Props) {
         tr {
           break-inside: avoid !important;
           page-break-inside: avoid !important;
-          display: block !important;
         }
         .resume-section-header,
         h1, h2, h3, h4 {
@@ -198,7 +179,7 @@ export default async function RenderPage({ params, searchParams }: Props) {
           page-break-after: avoid !important;
         }
       `}</style>
-      <div className="bg-white">
+      <div>
         <ResumeDocument
           content={content}
           customization={customization}

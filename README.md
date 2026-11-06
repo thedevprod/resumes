@@ -1,169 +1,143 @@
-# EdgeCV - Multilingual Resume Builder on Cloudflare
+# cvlyom Resume Studio
 
-An interactive, multilingual resume builder web app (Arabic, English, French) with live preview, customizable templates, Google OAuth, persistent D1 storage, and PDF export, fully configured for Cloudflare deployment.
+cvlyom is a multilingual resume and CV studio for creating recruiter-ready documents in Arabic, English, and French. It combines an interactive editor, a large template catalog, native RTL support, live pagination-aware preview, and PDF export on Cloudflare.
 
----
+Production site: [cvlyom.online](https://cvlyom.online)
 
-## 🚀 Key Features
+## What The Website Does
 
-### 1. Localization & Bidirectionality
-- **Languages Supported:**
-  - `ar` (Arabic, Native RTL)
-  - `en` (English, LTR)
-  - `fr` (French, LTR)
-- **Decoupled Languages:** The editor interface language can be set independently from the resume document language (e.g., editing an Arabic resume with a French UI).
-- **Variable Typography:**
-  - Arabic: **Cairo** & **Tajawal** (full Arabic glyph and ligature coverage, zero disjointed glyphs)
-  - Latin: **Inter**, **Roboto**, **Merriweather**
-- **Native RTL Layouts:** Dynamic bi-directional layouts with automatic alignment mirroring in `dir="rtl"`.
+### Resume creation
 
-### 2. Form Editor & State Management
-- **Modular Sections:**
-  - Personal Information (with Cloudflare R2 zero-egress avatar upload)
-  - Work Experience (roles, company, date ranges, current job toggle, rich descriptions)
-  - Education (degrees, institutions, field of study, honors)
-  - Skills (proficiency levels 1–5, categories)
-  - Languages (native, fluent, professional working proficiency)
-  - Key Projects (tech stacks, URLs, highlights)
-  - Custom Sections (certifications, publications, honors)
-- **Section Reordering:** Dynamic section reordering stored as key array `sectionOrder: string[]`.
-- **Debounced Auto-Save (800ms):** Automatically syncs client modifications to Cloudflare D1 via `/api/resumes/[id]`.
+- Start as a guest or sign in with Google.
+- Create, edit, duplicate, delete, and manage multiple resumes according to the active plan.
+- Use starter content in Arabic, English, or French.
+- Edit personal information, summary, work experience, education, skills, languages, projects, and custom sections.
+- Rename custom sections and reorder sections visually.
+- Automatically save edits to the database with an 800 ms debounce.
 
-### 3. Template System & Customization
-- **3 Swappable Templates:**
-  1. `Modern`: Two-column sidebar layout (correctly mirrored in RTL).
-  2. `Classic`: Single-column editorial layout with horizontal dividers.
-  3. `Minimalist`: Executive monochrome/high-contrast layout.
-- **Theme Controls:**
-  - Primary Accent Color (`--primary-color`) with curated palettes & custom color picker
-  - Variable Typography selector
-  - Margin & Spacing Density (`compact`, `normal`, `spacious`)
-  - Font Size Scaling (`sm`, `base`, `lg`)
+### Multilingual documents
 
-### 4. Database & User Row Isolation (Cloudflare D1 + Drizzle ORM)
-- Database: **Cloudflare D1 (Serverless SQLite)** queried via **Drizzle ORM**.
-- **Strict User Isolation:**
-  - Users can only read, create, update, or delete resumes where `user_id == session.user.id`.
-  - Verified with automated test suites.
+- Resume document languages: Arabic, English, and French.
+- Independent interface language switching for English, French, and Arabic.
+- Native Arabic right-to-left layout mirroring with bidirectional text handling.
+- Arabic font options including Cairo, Tajawal, Amiri, Almarai, and Changa.
+- Latin font options including Inter, Roboto, Merriweather, Playfair Display, Outfit, Lora, and JetBrains Mono.
 
-### 5. Authentication (Edge-Compatible JWT & Google OAuth)
-- **Google OAuth:** Redirects to Google OAuth consent screen and exchanges tokens on callback.
-- **Edge Sessions:** High-performance signed JWT cookies via `jose` Web Crypto API.
-- **Quick Demo Login:** One-click demo mode with seed resumes in Arabic, English, and French for instant testing.
+### Template and visual customization
 
-### 6. PDF Export Pipeline
-- **Dedicated Minimal Render Route:** `/render/[id]?token=INTERNAL_SECRET`
-  - Zero navbar, zero toolbars, clean standalone document.
-  - Formatted strictly for A4 (`210mm x 297mm` / `1240 x 1754` at 150 DPI).
-- **Cloudflare Browser Rendering API (`@cloudflare/puppeteer`):**
-  - Viewport set to `1240 x 1754`.
-  - Wait condition `networkidle0` to ensure web fonts hydrate fully.
-  - Generates PDF with `{ format: 'A4', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } }`.
-- **Client Fallback:** In-browser print/PDF export trigger.
+- 35 master template designs plus legacy-compatible template IDs.
+- Corporate, ATS, executive, technical, academic, editorial, creative, product, research, timeline, and portfolio directions.
+- Template switching from the editor and dashboard creation flow.
+- Primary and accent colors, font family, font size, heading size, line height, letter spacing, density, page margins, paper format, paper tone, header style, header layout, card style, avatar size, icon visibility, date badges, skill display, and page numbers.
+- Custom paper formats for A4 and US Letter.
 
----
+### Preview and export
 
-## 🛠 Project Structure
+- Live resume preview with zoom controls and keyboard shortcuts.
+- Single flowing multi-page preview that avoids duplicating content into clipped fixed-height sheets.
+- Section-aware pagination with `break-inside: avoid` and `page-break-inside: avoid` rules for cards and list units.
+- Dedicated print/render route without application chrome.
+- High-resolution PDF export through Cloudflare Browser Rendering and Puppeteer.
+- Browser print fallback when the remote browser binding is unavailable.
+- Authenticated PDF and print-render downloads are recorded for refund-policy enforcement.
 
+### Account, payments, and refunds
+
+- Google OAuth accounts with signed, HTTP-only JWT session cookies.
+- Guest preview mode with a temporary 24-hour guest session.
+- One-time PayPal plans:
+  - Free: one resume.
+  - Plus: up to three resumes.
+  - Full: unlimited resumes.
+- Server-side plan limits for creation and duplication.
+- Seven-day activity-based refund policy:
+  - Full refund when no additional resume was created, no resume was changed, and no new resume was downloaded.
+  - 50% Plus refund when exactly one additional resume was created but not changed or downloaded.
+  - Refund refused after a newly-created resume download, post-payment edit, excess resume creation, or the seven-day window.
+- Refund eligibility and PayPal refund execution are handled by `/api/refunds`.
+
+### Asset handling and privacy
+
+- Profile image uploads accept JPEG, PNG, and WebP only.
+- Uploads are limited to 2 MB and validated using MIME type, extension, and file signature bytes.
+- Cloudflare R2 is used when available, with an edge-safe base64 fallback.
+- Users can delete their account and associated resumes.
+- Resume and account API queries enforce user ownership checks.
+
+## Main Routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Landing page and guest/sign-in entry point |
+| `/dashboard` | Authenticated resume library, plan controls, and refund action |
+| `/editor/[id]` | Interactive resume editor |
+| `/render/[id]` | Minimal document render and browser-print route |
+| `/refund` | Public seven-day refund policy |
+| `/privacy` | Privacy policy |
+| `/terms` | Terms of service |
+| `/cookies` | Cookie policy and consent controls |
+
+## Technology
+
+- Next.js App Router 16.4.5
+- React 19.3
+- TypeScript
+- Tailwind CSS 4 and custom CSS tokens
+- Zustand for editor state
+- React Hook Form and Zod for form validation
+- Drizzle ORM
+- Cloudflare Workers via OpenNext
+- Cloudflare D1 for relational persistence
+- Cloudflare R2 for profile assets
+- Cloudflare Browser Rendering with `@cloudflare/puppeteer`
+- Google OAuth
+- PayPal one-time order capture and refunds
+
+## Project Layout
+
+```text
+src/app/                         App Router pages and API routes
+src/components/                 Landing, dashboard, editor, legal, and templates
+src/lib/auth/                   JWT sessions and OAuth helpers
+src/lib/db/                     Drizzle schema and D1/local adapters
+src/lib/data/                   Arabic, English, and French starter resumes
+src/lib/hooks/                  Auto-save and editor hooks
+src/lib/i18n/                   Interface translations
+src/lib/store/                  Zustand resume store
+src/lib/types/                  Resume, style, plan, and validation types
+src/lib/utils/                  Fonts, directions, pagination helpers
+drizzle/migrations/             D1 SQL migrations
+wrangler.toml                   Cloudflare Worker, D1, R2, and Browser bindings
+TECHNICAL_DOCUMENTATION.md      Engineering architecture and operations reference
 ```
-├── drizzle/
-│   └── migrations/                  # Generated SQL migrations for Cloudflare D1
-│       └── 0000_vengeful_living_lightning.sql
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── auth/                # Google OAuth, demo login, session, logout
-│   │   │   ├── resumes/             # D1 Resumes CRUD, duplication, PDF export
-│   │   │   └── upload/              # Cloudflare R2 / avatar image upload
-│   │   ├── dashboard/               # Resumes management dashboard
-│   │   ├── editor/[id]/             # Interactive live resume editor
-│   │   ├── render/[id]/             # Dedicated minimal render route for Puppeteer
-│   │   ├── globals.css              # A4 print styles, fonts, RTL definitions
-│   │   ├── layout.tsx               # Root HTML layout with Google Font links
-│   │   └── page.tsx                 # Multilingual landing page
-│   ├── components/
-│   │   ├── dashboard/               # Dashboard UI components
-│   │   ├── editor/                  # Form sections, theme customizer, section reorder
-│   │   ├── landing/                 # Landing page presentation
-│   │   └── templates/               # Modern, Classic, Minimalist templates
-│   └── lib/
-│       ├── auth/                    # Edge JWT session & Google OAuth helpers
-│       ├── data/                    # Starter sample data in AR, EN, FR
-│       ├── db/                      # Drizzle D1 / SQLite schema & connection adapter
-│       ├── hooks/                   # useAutoSave (800ms debounce)
-│       ├── i18n/                    # UI Localization dictionaries (EN, FR, AR)
-│       ├── store/                   # Zustand resume state management
-│       ├── types/                   # TypeScript & Zod schemas
-│       └── utils/                   # RTL and font helpers
-├── drizzle.config.ts                # Drizzle ORM configuration
-├── next.config.ts                   # Next.js App Router configuration
-├── package.json
-└── wrangler.toml                    # Cloudflare D1, R2, Puppeteer configuration
-```
 
----
-
-## 💻 Local Development
+## Local Development
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Run local development server
 npm run dev
+```
 
-# 3. Build for production
+Useful checks:
+
+```bash
+npx tsc --noEmit
+npm run lint
 npm run build
-npm start
 ```
 
-Visit [http://localhost:3000](http://localhost:3000) (or custom port).
+The local app runs at [http://localhost:3000](http://localhost:3000). Guest editor testing is available at `/editor/guest`.
 
----
+## Cloudflare Deployment
 
-## ☁️ Cloudflare Deployment Guide
+The repository is configured for the OpenNext Worker defined in `wrangler.toml`.
 
-### 1. Create Cloudflare D1 Database
 ```bash
-npx wrangler d1 create resume-builder-d1
-```
-Copy the generated `database_id` into `wrangler.toml`:
-```toml
-[[d1_databases]]
-binding = "DB"
-database_name = "resume-builder-d1"
-database_id = "<your-d1-database-id>"
-migrations_dir = "drizzle/migrations"
-```
-
-Apply database migrations:
-```bash
-npx wrangler d1 migrations apply resume-builder-d1 --remote
-```
-
-### 2. Create Cloudflare R2 Storage Bucket
-```bash
-npx wrangler r2 bucket create resume-builder-assets
-```
-
-### 3. Enable Cloudflare Browser Rendering (Puppeteer)
-Ensure Cloudflare Browser Rendering is enabled in your Cloudflare dashboard and bound in `wrangler.toml`:
-```toml
-[browser]
-binding = "MY_BROWSER"
-```
-
-### 4. Set Environment Secrets
-```bash
-npx wrangler secret put JWT_SECRET
-npx wrangler secret put INTERNAL_SECRET
-npx wrangler secret put GOOGLE_CLIENT_ID
-npx wrangler secret put GOOGLE_CLIENT_SECRET
-```
-
-### 5. Deploy
-```bash
+npx wrangler d1 migrations apply resumers --remote
+npx opennextjs-cloudflare build
 npx wrangler deploy
-# Or for Cloudflare Pages with OpenNext:
-npx @opennextjs/cloudflare
 ```
+
+The production Worker uses the `DB`, `STORAGE_BUCKET`, `MY_BROWSER`, and `ASSETS` bindings. Keep payment credentials and session secrets in Cloudflare environment configuration; do not commit new credentials to source control.
+
+See [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md) for request flows, data models, API details, refund evaluation, security boundaries, and operational guidance.
