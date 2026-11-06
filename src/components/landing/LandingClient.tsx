@@ -29,7 +29,10 @@ import {
   Star,
   Lock,
   ArrowUpRight,
+  Shield,
+  RefreshCw,
 } from 'lucide-react';
+import { OpenCookieSettingsButton } from '@/components/legal/OpenCookieSettingsButton';
 
 export const LandingClient: React.FC = () => {
   const router = useRouter();
@@ -171,7 +174,7 @@ export const LandingClient: React.FC = () => {
           <Link href="/" className="flex items-center gap-3.5 group cursor-pointer">
             <img
               src="/icon.png"
-              alt="cvlyom logo"
+              alt="cvlyom - Multilingual Resume Builder logo"
               className="w-10 h-10 rounded-xl object-contain shadow-xs border border-slate-200/80 transition-transform group-hover:scale-105"
             />
             <div>
@@ -298,6 +301,14 @@ export const LandingClient: React.FC = () => {
               <span>{isLoadingGuest ? 'Loading...' : t.tryAsGuest}</span>
             </button>
           </div>
+
+          {/* Form Consent Notice */}
+          <p className="text-[11px] text-slate-500 text-center max-w-md mx-auto pt-2">
+            By creating a resume or continuing, you agree to our{' '}
+            <Link href="/terms" className="text-blue-600 underline font-semibold hover:text-blue-700">Terms of Service</Link>,{' '}
+            <Link href="/privacy" className="text-blue-600 underline font-semibold hover:text-blue-700">Privacy Policy</Link>, and{' '}
+            <Link href="/cookies" className="text-blue-600 underline font-semibold hover:text-blue-700">Cookie Policy</Link>.
+          </p>
 
           {/* Trust Highlights Row */}
           <div className="pt-6 flex flex-wrap items-center justify-center gap-y-3 gap-x-8 text-xs font-semibold text-slate-500">
@@ -762,29 +773,63 @@ export const LandingClient: React.FC = () => {
                 cvlyom strictly uses one-time payments for lifetime access. There are no recurring monthly or annual subscription charges.
               </p>
             </div>
+
+            <div className="p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <h4 className="text-sm font-bold text-slate-900">What is your refund policy?</h4>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                We offer an unconditional 14-day money-back guarantee on all paid plans. If you encounter any technical difficulty or are unsatisfied, contact us via email at <a href="mailto:thedevmoses@gmail.com" className="text-blue-600 font-semibold hover:underline">thedevmoses@gmail.com</a> or WhatsApp at <a href="https://wa.me/213770722942" className="text-emerald-600 font-semibold hover:underline">+213 770 72 29 42</a>.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <h4 className="text-sm font-bold text-slate-900">How do you protect my data & privacy?</h4>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                In strict compliance with GDPR and Algerian Law No. 18-07, we adhere to data minimization: we store only necessary account and resume data, use zero third-party tracking pixels, and provide a one-click &quot;Delete on Request&quot; button in your dashboard to permanently erase your account and all resumes anytime.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="mt-auto py-12 bg-slate-900 text-slate-400 border-t border-slate-800 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <img src="/icon.png" alt="cvlyom" className="w-7 h-7 rounded-lg object-contain bg-white/10 p-1" />
-            <span className="font-black text-white text-sm tracking-tight">cvlyom</span>
-            <span className="text-slate-500">•</span>
-            <span className="text-slate-400">cvlyom.online</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-6 border-b border-slate-800">
+            <div className="flex items-center gap-3">
+              <img
+                src="/icon.png"
+                alt="cvlyom - Multilingual Resume Builder logo"
+                className="w-8 h-8 rounded-xl object-contain bg-white/10 p-1 border border-slate-700 shadow-sm"
+              />
+              <div>
+                <span className="font-black text-white text-base tracking-tight block">cvlyom</span>
+                <span className="text-[11px] text-slate-500 font-medium">cvlyom.online • Professional Multilingual Resume Studio</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5 font-semibold text-slate-300">
+              <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+              <Link href="/refund" className="hover:text-white transition-colors">Refund Policy</Link>
+              <Link href="/cookies" className="hover:text-white transition-colors">Cookie Policy</Link>
+              <OpenCookieSettingsButton variant="footer" className="text-slate-300 hover:text-white" />
+              <Link href="/dashboard" className="text-blue-400 hover:text-blue-300 transition-colors">Dashboard</Link>
+            </div>
           </div>
 
-          <div className="flex items-center gap-6 font-semibold">
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/dashboard" className="hover:text-white transition-colors">Dashboard</Link>
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-slate-500 text-[11px]">
+            <div>
+              <p>
+                Support & Inquiries: <a href="mailto:thedevmoses@gmail.com" className="text-slate-400 hover:text-white underline">thedevmoses@gmail.com</a> • WhatsApp: <a href="https://wa.me/213770722942" target="_blank" rel="noreferrer" className="text-emerald-400 hover:text-emerald-300">+213 770 72 29 42</a>
+              </p>
+              <p className="mt-1 text-slate-600">
+                Web fonts licensed under SIL Open Font License 1.1 & Apache 2.0. Icons by Lucide (ISC). Compliant with GDPR & Algerian Law 18-07.
+              </p>
+            </div>
+            <p className="text-slate-500 shrink-0">
+              &copy; {new Date().getFullYear()} cvlyom. All rights reserved.
+            </p>
           </div>
-
-          <p className="text-slate-500">
-            &copy; {new Date().getFullYear()} cvlyom. All rights reserved.
-          </p>
         </div>
       </footer>
     </div>

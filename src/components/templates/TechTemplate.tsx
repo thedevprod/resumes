@@ -288,7 +288,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
             {showPhoto && (
               <img
                 src={personalInfo.avatarUrl}
-                alt={personalInfo.fullName}
+                alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
                 className={`w-16 h-16 object-cover border-2 border-slate-700 ${photoBorderRadius}`}
               />
             )}

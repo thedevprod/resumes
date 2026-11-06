@@ -246,7 +246,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             <div className="flex justify-center mb-3">
               <img
                 src={personalInfo.avatarUrl}
-                alt={personalInfo.fullName}
+                alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
                 className={`w-28 h-28 object-cover border-4 shadow-sm ${photoBorderRadius}`}
                 style={{ borderColor: primaryColor }}
               />

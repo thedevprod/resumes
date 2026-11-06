@@ -278,7 +278,7 @@ export const StartupTemplate: React.FC<TemplateProps> = ({ content, customizatio
             {showPhoto && (
               <img
                 src={personalInfo.avatarUrl}
-                alt={personalInfo.fullName}
+                alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
                 className={`w-16 h-16 object-cover border-2 border-orange-500/60 shadow-md ${photoBorderRadius}`}
               />
             )}

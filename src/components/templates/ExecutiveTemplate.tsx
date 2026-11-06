@@ -288,7 +288,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             {showPhoto && (
               <img
                 src={personalInfo.avatarUrl}
-                alt={personalInfo.fullName}
+                alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
                 className={`w-24 h-24 object-cover border-2 shadow-md ${photoBorderRadius}`}
                 style={{ borderColor: '#ffffff' }}
               />

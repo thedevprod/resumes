@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner';
 
 export const metadata: Metadata = {
   title: 'cvlyom - Professional Multilingual Resume Studio',
@@ -26,7 +27,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">{children}</body>
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
+        {children}
+        <CookieConsentBanner />
+      </body>
     </html>
   );
 }

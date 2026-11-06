@@ -50,7 +50,7 @@ export const PersonalInfoForm: React.FC = () => {
           {personalInfo.avatarUrl ? (
             <img
               src={personalInfo.avatarUrl}
-              alt={personalInfo.fullName}
+              alt={personalInfo.fullName ? `${personalInfo.fullName} resume profile photo` : 'Candidate resume profile photo'}
               className="w-full h-full object-cover"
             />
           ) : (
@@ -66,17 +66,20 @@ export const PersonalInfoForm: React.FC = () => {
         <div className="space-y-1">
           <input
             type="file"
+            id="avatar-photo-upload"
             ref={fileInputRef}
             onChange={handleFileUpload}
             accept="image/*"
             className="hidden"
+            aria-label="Upload resume portrait photo"
           />
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg shadow-2xs inline-flex items-center gap-1.5 transition-colors"
+              className="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg shadow-2xs inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-hidden"
+              aria-label="Upload photo button"
             >
               <Upload className="w-3.5 h-3.5 text-blue-600" />
               <span>{t.fields.uploadPhoto}</span>
@@ -85,15 +88,16 @@ export const PersonalInfoForm: React.FC = () => {
               <button
                 type="button"
                 onClick={() => updatePersonalInfo({ avatarUrl: '' })}
-                className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors"
+                className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-hidden"
                 title="Remove photo"
+                aria-label="Remove photo"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
           <p className="text-[11px] text-slate-500">
-            JPG, PNG or WebP. Stored securely on your profile.
+            JPG, PNG or WebP (max 2MB). Only necessary data, deleted upon account request.
           </p>
         </div>
       </div>
@@ -101,52 +105,57 @@ export const PersonalInfoForm: React.FC = () => {
       {/* Grid Inputs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">{t.fields.fullName}</label>
+          <label htmlFor="field-fullname" className="block text-xs font-bold text-slate-700 mb-1">{t.fields.fullName}</label>
           <input
+            id="field-fullname"
             type="text"
             value={personalInfo.fullName}
             onChange={(e) => updatePersonalInfo({ fullName: e.target.value })}
             placeholder="e.g. John Doe / طارق المنصوري"
-            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-hidden bg-white text-slate-900"
+            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-hidden bg-white text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">{t.fields.jobTitle}</label>
+          <label htmlFor="field-jobtitle" className="block text-xs font-bold text-slate-700 mb-1">{t.fields.jobTitle}</label>
           <input
+            id="field-jobtitle"
             type="text"
             value={personalInfo.jobTitle}
             onChange={(e) => updatePersonalInfo({ jobTitle: e.target.value })}
             placeholder="e.g. Lead Software Engineer"
-            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-hidden bg-white text-slate-900"
+            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-hidden bg-white text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">{t.fields.email}</label>
+          <label htmlFor="field-email" className="block text-xs font-bold text-slate-700 mb-1">{t.fields.email}</label>
           <input
+            id="field-email"
             type="email"
             value={personalInfo.email}
             onChange={(e) => updatePersonalInfo({ email: e.target.value })}
             placeholder="e.g. email@domain.com"
-            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-hidden bg-white text-slate-900"
+            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-hidden bg-white text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">{t.fields.phone}</label>
+          <label htmlFor="field-phone" className="block text-xs font-bold text-slate-700 mb-1">{t.fields.phone}</label>
           <input
+            id="field-phone"
             type="text"
             value={personalInfo.phone}
             onChange={(e) => updatePersonalInfo({ phone: e.target.value })}
             placeholder="e.g. +1 555 123 4567"
-            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-hidden bg-white text-slate-900"
+            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-hidden bg-white text-slate-900"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">{t.fields.location}</label>
+          <label htmlFor="field-location" className="block text-xs font-bold text-slate-700 mb-1">{t.fields.location}</label>
           <input
+            id="field-location"
             type="text"
             value={personalInfo.location}
             onChange={(e) => updatePersonalInfo({ location: e.target.value })}

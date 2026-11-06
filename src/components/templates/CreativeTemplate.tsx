@@ -232,7 +232,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
             <div className="flex justify-center mb-2">
               <img
                 src={personalInfo.avatarUrl}
-                alt={personalInfo.fullName}
+                alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
                 className={`w-28 h-28 object-cover border-4 border-white/90 shadow-lg ${photoBorderRadius}`}
               />
             </div>

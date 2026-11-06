@@ -33,7 +33,10 @@ import {
   FolderOpen,
   Calendar,
   Languages,
+  Shield,
+  UserX,
 } from 'lucide-react';
+import { OpenCookieSettingsButton } from '@/components/legal/OpenCookieSettingsButton';
 
 interface DashboardClientProps {
   user: SessionUser;
@@ -53,6 +56,9 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
   const [isCreating, setIsCreating] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [upgradeConsent, setUpgradeConsent] = useState(false);
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState<string | null>(null);
   const [upgradeSuccessMessage, setUpgradeSuccessMessage] = useState<string | null>(null);
 
@@ -274,6 +280,26 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
     }
   };
 
+  const handleDeleteAccount = async () => {
+    setIsDeletingAccount(true);
+    try {
+      const res = await fetch('/api/user', { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Failed to delete account');
+      }
+      alert('Your account, personal data, and resumes have been permanently deleted.');
+      router.push('/');
+      router.refresh();
+    } catch (err: any) {
+      console.error(err);
+      alert(err.message || 'Error deleting account. Please contact support.');
+    } finally {
+      setIsDeletingAccount(false);
+      setShowDeleteAccountModal(false);
+    }
+  };
+
   const handleSignOut = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
@@ -288,7 +314,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
           <Link href="/" className="flex items-center gap-3 group">
             <img
               src="/icon.png"
-              alt="cvlyom logo"
+              alt="cvlyom - Multilingual Resume Builder logo"
               className="w-10 h-10 rounded-xl object-contain shadow-2xs border border-slate-200/80 transition-transform group-hover:scale-105"
             />
             <div>
@@ -349,7 +375,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
             {user.avatarUrl ? (
               <img
                 src={user.avatarUrl}
-                alt={user.name || 'User'}
+                alt={user.name ? `${user.name} avatar` : 'User profile avatar'}
                 className="w-9 h-9 rounded-xl object-cover border border-slate-200 shadow-2xs"
               />
             ) : (
@@ -571,7 +597,64 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
             })}
           </div>
         )}
+
+        {/* Account & Data Privacy Card (GDPR & Algerian Law 18-07 Compliance) */}
+        <div className="mt-12 p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Shield className="w-4 h-4 text-blue-600" />
+                <h4 className="text-sm font-black text-slate-900">Privacy, Data Minimization & Rights</h4>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  GDPR & Algerian Law 18-07
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
+                You maintain complete ownership of your career data. cvlyom stores only necessary account information and zero third-party tracking pixels. You can permanently erase your account and all resumes at any time.
+              </p>
+            </div>
+
+            {!user.isGuest && (
+              <button
+                type="button"
+                onClick={() => setShowDeleteAccountModal(true)}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto focus-visible:ring-2 focus-visible:ring-red-500"
+              >
+                <UserX className="w-3.5 h-3.5" />
+                <span>Delete Account & Resumes</span>
+              </button>
+            )}
+          </div>
+        </div>
       </main>
+
+      {/* Dashboard Footer */}
+      <footer className="mt-auto py-10 bg-white border-t border-slate-200 text-slate-500 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-3">
+            <img
+              src="/icon.png"
+              alt="cvlyom - Multilingual Resume Builder logo"
+              className="w-7 h-7 rounded-lg object-contain bg-slate-100 p-1 border border-slate-200"
+            />
+            <span className="font-black text-slate-900 text-sm tracking-tight">cvlyom</span>
+            <span className="text-slate-300">•</span>
+            <span className="text-slate-600">cvlyom.online</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5 font-semibold text-slate-600">
+            <Link href="/privacy" className="hover:text-blue-600 transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-blue-600 transition-colors">Terms of Service</Link>
+            <Link href="/refund" className="hover:text-blue-600 transition-colors">Refund Policy</Link>
+            <Link href="/cookies" className="hover:text-blue-600 transition-colors">Cookie Policy</Link>
+            <OpenCookieSettingsButton variant="footer" className="text-slate-600 hover:text-blue-600" />
+          </div>
+
+          <p className="text-slate-400">
+            &copy; {new Date().getFullYear()} cvlyom. All rights reserved.
+          </p>
+        </div>
+      </footer>
 
       {/* Create Resume Modal */}
       {showCreateModal && (
@@ -764,8 +847,12 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                 <div className="pt-4">
                   <button
                     onClick={() => handleStartCheckout('plus')}
-                    disabled={isCheckingOut === 'plus'}
-                    className="w-full py-2.5 rounded-xl text-xs font-black text-white bg-blue-600 hover:bg-blue-700 shadow-xs cursor-pointer"
+                    disabled={!upgradeConsent || isCheckingOut === 'plus'}
+                    className={`w-full py-2.5 rounded-xl text-xs font-black text-white shadow-xs transition-all ${
+                      upgradeConsent && isCheckingOut !== 'plus'
+                        ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+                        : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                    }`}
                   >
                     {isCheckingOut === 'plus' ? 'Opening...' : 'Upgrade to Plus ($9)'}
                   </button>
@@ -799,13 +886,79 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                 <div className="pt-4">
                   <button
                     onClick={() => handleStartCheckout('full')}
-                    disabled={isCheckingOut === 'full'}
-                    className="w-full py-2.5 rounded-xl text-xs font-black text-white bg-slate-900 hover:bg-slate-800 shadow-xs cursor-pointer"
+                    disabled={!upgradeConsent || isCheckingOut === 'full'}
+                    className={`w-full py-2.5 rounded-xl text-xs font-black text-white shadow-xs transition-all ${
+                      upgradeConsent && isCheckingOut !== 'full'
+                        ? 'bg-slate-900 hover:bg-slate-800 cursor-pointer'
+                        : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                    }`}
                   >
                     {isCheckingOut === 'full' ? 'Opening...' : 'Get Full Lifetime ($19)'}
                   </button>
                 </div>
               </div>
+            </div>
+
+            {/* Explicit Consent Box for Checkout */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3 text-xs">
+              <input
+                type="checkbox"
+                id="upgrade-consent-checkbox"
+                checked={upgradeConsent}
+                onChange={(e) => setUpgradeConsent(e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+              />
+              <label htmlFor="upgrade-consent-checkbox" className="text-slate-600 leading-normal cursor-pointer select-none">
+                I understand that this is a <strong className="text-slate-900">one-time lifetime payment</strong> with strictly zero recurring fees, and I agree to cvlyom&apos;s{' '}
+                <Link href="/terms" target="_blank" className="text-blue-600 font-semibold underline hover:text-blue-700">Terms of Service</Link>{' '}
+                and <Link href="/refund" target="_blank" className="text-blue-600 font-semibold underline hover:text-blue-700">14-Day Refund Policy</Link>.
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Account & Data Modal (Right to be Forgotten) */}
+      {showDeleteAccountModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-red-200 animate-in fade-in zoom-in-95">
+            <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-lg font-black text-slate-900">Delete Account & All Data?</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                In compliance with your <strong>Right to be Forgotten (GDPR & Algerian Law No. 18-07)</strong>, proceeding will permanently erase:
+              </p>
+              <ul className="text-xs text-slate-600 list-disc list-inside space-y-1 ps-1">
+                <li>Your cvlyom account ({user.email})</li>
+                <li>All {resumes.length} saved resume drafts and customizations</li>
+                <li>Uploaded avatar portrait images</li>
+              </ul>
+              <p className="text-xs font-bold text-red-600 pt-1">
+                This action is immediate, permanent, and cannot be undone.
+              </p>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setShowDeleteAccountModal(false)}
+                disabled={isDeletingAccount}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={isDeletingAccount}
+                className="px-4 py-2 rounded-xl text-xs font-black text-white bg-red-600 hover:bg-red-700 shadow-xs cursor-pointer flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-red-500"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{isDeletingAccount ? 'Deleting...' : 'Yes, Delete Everything'}</span>
+              </button>
             </div>
           </div>
         </div>

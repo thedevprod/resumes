@@ -275,7 +275,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
           <div className="flex justify-center mb-3">
             <img
               src={personalInfo.avatarUrl}
-              alt={personalInfo.fullName}
+              alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
               className={`w-20 h-20 object-cover shadow-sm ring-2 ring-slate-200 ${photoBorderRadius}`}
             />
           </div>

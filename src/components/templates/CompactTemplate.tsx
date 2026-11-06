@@ -256,7 +256,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
           {showPhoto && (
             <img
               src={personalInfo.avatarUrl}
-              alt={personalInfo.fullName}
+              alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
               className={`w-14 h-14 object-cover border ${photoBorderRadius}`}
               style={{ borderColor: primaryColor }}
             />

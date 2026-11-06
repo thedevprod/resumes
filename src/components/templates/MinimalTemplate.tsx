@@ -253,7 +253,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
             <div className="mb-2 flex sm:justify-end">
               <img
                 src={personalInfo.avatarUrl}
-                alt={personalInfo.fullName}
+                alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
                 className={`w-20 h-20 object-cover ${photoBorderRadius}`}
               />
             </div>

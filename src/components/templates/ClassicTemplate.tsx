@@ -284,7 +284,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
           {showPhoto && (
             <img
               src={personalInfo.avatarUrl}
-              alt={personalInfo.fullName}
+              alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
               className={`w-20 h-20 object-cover border-2 border-slate-300 shadow-xs shrink-0 ${photoBorderRadius}`}
             />
           )}

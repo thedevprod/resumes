@@ -287,7 +287,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
           {showPhoto && (
             <img
               src={personalInfo.avatarUrl}
-              alt={personalInfo.fullName}
+              alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
               className={`w-16 h-16 object-cover shadow-sm ring-2 ring-slate-200 ${photoBorderRadius}`}
             />
           )}
