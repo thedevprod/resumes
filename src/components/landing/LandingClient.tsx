@@ -236,12 +236,12 @@ export const LandingClient: React.FC = () => {
       <header className="h-20 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-6 sm:px-12 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-blue-500/30">
-            E
+            C
           </div>
           <div>
-            <span className="text-lg font-black tracking-tight text-white block">EdgeCV Studio</span>
+            <span className="text-lg font-black tracking-tight text-white block">cvlyom</span>
             <span className="text-[10px] text-blue-400 font-bold uppercase tracking-wider block">
-              Professional Resume Studio
+              Professional Resume Studio • cvlyom.online
             </span>
           </div>
         </div>
@@ -451,7 +451,7 @@ export const LandingClient: React.FC = () => {
       {/* Footer */}
       <footer className="h-16 border-t border-slate-800/80 flex items-center justify-between px-6 sm:px-12 text-xs text-slate-500">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-slate-400">EdgeCV Studio</span>
+          <span className="font-bold text-slate-400">cvlyom</span>
           <span>•</span>
           <span>Universal Multilingual Resume Maker</span>
         </div>
@@ -464,7 +464,7 @@ export const LandingClient: React.FC = () => {
             Terms of Service
           </Link>
           <span className="hidden sm:inline">•</span>
-          <span className="hidden sm:inline">© 2026 EdgeCV Studio. All rights reserved.</span>
+          <span className="hidden sm:inline">© 2026 cvlyom.online. All rights reserved.</span>
         </div>
       </footer>
     </div>

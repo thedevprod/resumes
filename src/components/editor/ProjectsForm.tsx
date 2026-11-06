@@ -39,7 +39,7 @@ export const ProjectsForm: React.FC = () => {
                 type="text"
                 value={proj.title}
                 onChange={(e) => updateProject(proj.id, { title: e.target.value })}
-                placeholder="EdgeCV Multilingual"
+                placeholder="cvlyom Multilingual"
                 className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-blue-500 bg-white"
               />
             </div>

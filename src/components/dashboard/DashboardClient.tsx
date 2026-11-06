@@ -247,14 +247,14 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
       <header className="h-16 border-b border-slate-200 bg-white px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20 shadow-2xs">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black shadow-sm">
-            E
+            C
           </div>
           <div>
             <h1 className="text-base font-extrabold tracking-tight text-slate-900 leading-none">
               {t.appName}
             </h1>
             <span className="text-[10px] text-blue-600 font-bold uppercase tracking-wider">
-              Professional Resume Studio • Instant PDF Export
+              Professional Resume Studio • cvlyom.online
             </span>
           </div>
         </div>
@@ -668,7 +668,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
             <div className="text-center max-w-lg mx-auto mb-6">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-3">
                 <Crown className="w-4 h-4 text-blue-600" />
-                <span>EdgeCV Studio Plans</span>
+                <span>cvlyom Plans</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Unlock More Resumes & Power
@@ -920,7 +920,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
       <footer className="mt-auto border-t border-slate-200 bg-white py-6 px-4 sm:px-8 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-700">EdgeCV Studio</span>
+            <span className="font-bold text-slate-700">cvlyom</span>
             <span>•</span>
             <span>Universal Multilingual Resume Maker</span>
           </div>
@@ -933,7 +933,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
               Terms of Service
             </Link>
             <span>•</span>
-            <span>© 2026 EdgeCV Studio. All rights reserved.</span>
+            <span>© 2026 cvlyom.online. All rights reserved.</span>
           </div>
         </div>
       </footer>

@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     const unitAmount = billingPeriod === 'year' ? config.priceYearly : config.priceMonthly;
     const interval = billingPeriod === 'year' ? 'year' : 'month';
 
-    const origin = req.headers.get('origin') || 'https://multilingual-resume-builder.thedevmoses.workers.dev';
+    const origin = req.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'https://cvlyom.online';
 
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: 'subscription',
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
               interval,
             },
             product_data: {
-              name: `EdgeCV Studio ${config.name} Plan (${billingPeriod === 'year' ? 'Yearly' : 'Monthly'})`,
+              name: `cvlyom ${config.name} Plan (${billingPeriod === 'year' ? 'Yearly' : 'Monthly'})`,
               description:
                 plan === 'plus'
                   ? 'Manage up to 3 resumes with unlimited vector PDF downloads and premium templates.'
@@ -77,3 +77,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+

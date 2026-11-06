@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ArrowLeft, Shield, Lock, FileText, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Privacy Policy | EdgeCV Studio',
-  description: 'Privacy Policy and data protection terms for EdgeCV Studio Multilingual Resume Builder.',
+  title: 'Privacy Policy | cvlyom',
+  description: 'Privacy Policy and data protection terms for cvlyom (cvlyom.online) Multilingual Resume Builder.',
 };
 
 export default function PrivacyPage() {
@@ -14,13 +14,13 @@ export default function PrivacyPage() {
       <header className="h-16 border-b border-slate-800/80 px-6 sm:px-12 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 text-sm font-bold text-slate-300 hover:text-white transition-colors">
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to EdgeCV Studio</span>
+          <span>Back to cvlyom</span>
         </Link>
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-black text-white text-xs shadow-md">
-            CV
+            C
           </div>
-          <span className="font-bold text-white text-sm">EdgeCV Studio</span>
+          <span className="font-bold text-white text-sm">cvlyom</span>
         </div>
       </header>
 
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
               1. Information We Collect
             </h2>
             <p>
-              When you use EdgeCV Studio, we collect only the essential information needed to provide you with resume building, rendering, and account services:
+              When you use cvlyom (cvlyom.online), we collect only the essential information needed to provide you with resume building, rendering, and account services:
             </p>
             <ul className="list-disc list-inside mt-2 space-y-1 text-slate-400 ps-2">
               <li><strong className="text-slate-200">Account Information:</strong> Your name, email address, and profile photo provided via authentication (such as Google Sign-In).</li>
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-bold text-white mb-2">5. Contact Us</h2>
             <p>
               If you have any questions or requests regarding your personal information, please reach out to our team at{' '}
-              <a href="mailto:support@edgecv.studio" className="text-blue-400 hover:underline">support@edgecv.studio</a>.
+              <a href="mailto:support@cvlyom.online" className="text-blue-400 hover:underline">support@cvlyom.online</a>.
             </p>
           </div>
         </section>
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
 
       {/* Footer */}
       <footer className="h-16 border-t border-slate-800/80 px-6 sm:px-12 flex items-center justify-between text-xs text-slate-500">
-        <div>© 2026 EdgeCV Studio. All rights reserved.</div>
+        <div>© 2026 cvlyom. All rights reserved.</div>
         <div className="flex gap-4">
           <Link href="/terms" className="hover:text-slate-300">Terms of Service</Link>
           <Link href="/privacy" className="text-blue-400 font-semibold">Privacy Policy</Link>

@@ -109,10 +109,10 @@ export const sampleResumes: Record<ResumeLanguage, { title: string; content: Res
       projects: [
         {
           id: 'proj-1',
-          title: 'EdgeCV - Global Resume Engine',
+          title: 'cvlyom - Global Resume Engine',
           description:
             'Universal multilingual resume builder with sub-second vector PDF generation and interactive design controls.',
-          url: 'https://edgecv.dev',
+          url: 'https://cvlyom.online',
           technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Drizzle ORM'],
         },
         {

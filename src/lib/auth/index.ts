@@ -16,7 +16,7 @@ export interface Session {
   expires: string;
 }
 
-const COOKIE_NAME = 'edge_cv_session';
+const COOKIE_NAME = 'cvlyom_session';
 const SECRET_KEY = process.env.JWT_SECRET || 'dev-jwt-edge-secret-key-super-secure';
 const encodedSecret = new TextEncoder().encode(SECRET_KEY);
 

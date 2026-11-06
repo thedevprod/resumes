@@ -112,7 +112,7 @@ export interface Translations {
 
 export const translations: Record<UILanguage, Translations> = {
   en: {
-    appName: 'EdgeCV Studio',
+    appName: 'cvlyom',
     tagline: 'Professional Multilingual Resume Studio with Instant Vector PDF Export',
     dashboard: 'Dashboard',
     newResume: 'Create New Resume',
@@ -221,7 +221,7 @@ export const translations: Record<UILanguage, Translations> = {
     printFallbackNotice: 'High-resolution vector PDF export engine.',
   },
   ar: {
-    appName: 'إيدج سي في ستوديو',
+    appName: 'سيرة اليوم cvlyom',
     tagline: 'منصة احترافية لبناء وتصميم السير الذاتية متعددة اللغات مع تصدير عالي الدقة',
     dashboard: 'لوحة التحكم',
     newResume: 'إنشاء سيرة ذاتية جديدة',
@@ -330,7 +330,7 @@ export const translations: Record<UILanguage, Translations> = {
     printFallbackNotice: 'تصدير عالي الدقة يعتمد على محرك معالجة المتجهات الاحترافي.',
   },
   fr: {
-    appName: 'EdgeCV Studio',
+    appName: 'cvlyom',
     tagline: 'Studio professionnel de création de CV multilingues avec export PDF haute définition',
     dashboard: 'Tableau de bord',
     newResume: 'Créer un nouveau CV',

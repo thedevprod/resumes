@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'EdgeCV - Professional Multilingual Resume Studio',
-  description: 'Interactive multilingual resume builder (Arabic, English, French) with live preview, customizable templates, cloud storage, and pixel-perfect PDF export.',
+  title: 'cvlyom - Professional Multilingual Resume Studio',
+  description: 'Interactive multilingual resume builder (Arabic, English, French) with live preview, customizable templates, cloud storage, and pixel-perfect PDF export on cvlyom.online.',
 };
 
 export default function RootLayout({

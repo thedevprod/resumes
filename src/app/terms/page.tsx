@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ArrowLeft, FileCheck, CheckCircle2, CreditCard, AlertCircle } from 'lucide-react';
 
 export const metadata = {
-  title: 'Terms of Service | EdgeCV Studio',
-  description: 'Terms of Service and subscription policy for EdgeCV Studio Multilingual Resume Builder.',
+  title: 'Terms of Service | cvlyom',
+  description: 'Terms of Service and subscription policy for cvlyom (cvlyom.online) Multilingual Resume Builder.',
 };
 
 export default function TermsPage() {
@@ -14,13 +14,13 @@ export default function TermsPage() {
       <header className="h-16 border-b border-slate-800/80 px-6 sm:px-12 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 text-sm font-bold text-slate-300 hover:text-white transition-colors">
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to EdgeCV Studio</span>
+          <span>Back to cvlyom</span>
         </Link>
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-black text-white text-xs shadow-md">
-            CV
+            C
           </div>
-          <span className="font-bold text-white text-sm">EdgeCV Studio</span>
+          <span className="font-bold text-white text-sm">cvlyom</span>
         </div>
       </header>
 
@@ -42,7 +42,7 @@ export default function TermsPage() {
               1. Acceptance of Terms
             </h2>
             <p>
-              By accessing or using EdgeCV Studio (&quot;the Service&quot;), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the Service.
+              By accessing or using cvlyom (&quot;the Service&quot;, hosted at cvlyom.online), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the Service.
             </p>
           </div>
 
@@ -52,12 +52,12 @@ export default function TermsPage() {
               2. Subscription Plans & Payments
             </h2>
             <p>
-              EdgeCV Studio provides three service tiers:
+              cvlyom provides three service tiers:
             </p>
             <ul className="list-disc list-inside mt-2 space-y-1.5 text-slate-400 ps-2">
               <li><strong className="text-slate-200">Free Tier ($0):</strong> Allows 1 resume with full editing and vector PDF export capabilities.</li>
-              <li><strong className="text-slate-200">Plus Tier ($4.99/month):</strong> Allows creation and management of up to 3 active resumes with unlimited PDF downloads and all premium templates.</li>
-              <li><strong className="text-slate-200">Full Tier ($9.99/month):</strong> Provides unlimited resume creation, unlimited downloads, priority rendering, and all current and future models.</li>
+              <li><strong className="text-slate-200">Plus Tier ($4.99/month or $39/year):</strong> Allows creation and management of up to 3 active resumes with unlimited PDF downloads and all premium templates.</li>
+              <li><strong className="text-slate-200">Full Tier ($9.99/month or $79/year):</strong> Provides unlimited resume creation, unlimited downloads, priority rendering, and all current and future models.</li>
             </ul>
             <p className="mt-3 text-slate-300">
               Payments are processed securely via our billing partner, Stripe. Subscriptions renew automatically each billing cycle unless cancelled prior to the renewal date in your account settings.
@@ -82,14 +82,14 @@ export default function TermsPage() {
           <div>
             <h2 className="text-lg font-bold text-white mb-2">4. Intellectual Property</h2>
             <p>
-              You retain all ownership and copyright rights to the personal content and text you input into your resumes. EdgeCV Studio retains all rights to the platform design, templates, source code, and branding.
+              You retain all ownership and copyright rights to the personal content and text you input into your resumes. cvlyom retains all rights to the platform design, templates, source code, and branding.
             </p>
           </div>
 
           <div>
             <h2 className="text-lg font-bold text-white mb-2">5. Disclaimer of Warranties & Limitation of Liability</h2>
             <p>
-              EdgeCV Studio is provided &quot;as is&quot; without warranties of any kind. We do not guarantee that using our resume templates guarantees job offers, interviews, or employment outcomes. In no event shall EdgeCV Studio be liable for indirect or consequential damages.
+              cvlyom is provided &quot;as is&quot; without warranties of any kind. We do not guarantee that using our resume templates guarantees job offers, interviews, or employment outcomes. In no event shall cvlyom be liable for indirect or consequential damages.
             </p>
           </div>
 
@@ -104,7 +104,7 @@ export default function TermsPage() {
 
       {/* Footer */}
       <footer className="h-16 border-t border-slate-800/80 px-6 sm:px-12 flex items-center justify-between text-xs text-slate-500">
-        <div>© 2026 EdgeCV Studio. All rights reserved.</div>
+        <div>© 2026 cvlyom. All rights reserved.</div>
         <div className="flex gap-4">
           <Link href="/terms" className="text-blue-400 font-semibold">Terms of Service</Link>
           <Link href="/privacy" className="hover:text-slate-300">Privacy Policy</Link>

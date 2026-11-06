@@ -32,3 +32,4 @@ export const PLAN_CONFIGS = {
 } as const;
 
 export type PlanType = 'free' | 'plus' | 'full';
+
