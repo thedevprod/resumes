@@ -250,10 +250,11 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
     >
       {/* Left Sidebar - 4 columns */}
       <aside
-        className={`col-span-4 min-w-0 break-words border-e p-6 flex flex-col justify-between ${
+        className={`col-span-4 min-w-0 break-words border-e flex flex-col justify-between ${
           isDark ? 'bg-slate-900/40 border-slate-800' : 'bg-slate-50/70 border-slate-200'
         }`}
         style={{
+          ...marginStyle,
           borderInlineEndColor: `${primaryColor}30`,
         }}
       >

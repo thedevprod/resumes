@@ -272,7 +272,8 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
     >
       {/* Creative Gradient Left Sidebar */}
       <aside
-        className="col-span-4 min-w-0 break-words bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-6 flex flex-col justify-between"
+        className="col-span-4 min-w-0 break-words bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white flex flex-col justify-between"
+        style={marginStyle}
       >
         <div className="space-y-6 min-w-0 break-words">
           {/* Avatar Photo */}

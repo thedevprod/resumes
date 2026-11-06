@@ -53,6 +53,7 @@ import {
   ZenTemplate,
 } from './AdditionalTemplates';
 import { getFontFamilyClass, getFontFamilyCss, getDir } from '@/lib/utils/fonts';
+import { getPageMarginMm } from '@/lib/utils/templateHelpers';
 
 interface ResumeDocumentProps {
   content: ResumeContent;
@@ -93,27 +94,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   // Standard 96 DPI pixel height for exact physical A4/Letter page canvas
   const pageHeightPx = isLetter ? 1056 : 1123;
 
-  const customMargin = customization.style?.customMarginMm;
-  const pageMarginSetting = customization.style?.pageMargin;
-
-  const marginMm =
-    customMargin !== undefined && customMargin !== null
-      ? customMargin
-      : pageMarginSetting === 'compact'
-      ? 10
-      : pageMarginSetting === 'spacious'
-      ? 18
-      : 14;
-
-  const marginSideMm =
-    customMargin !== undefined && customMargin !== null
-      ? customMargin
-      : pageMarginSetting === 'compact'
-      ? 10
-      : pageMarginSetting === 'spacious'
-      ? 16
-      : 12;
-
+  const { topBottom: marginMm, leftRight: marginSideMm } = getPageMarginMm(customization.style);
   const marginPx = Math.round(marginMm * 3.7795);
   const marginSidePx = Math.round(marginSideMm * 3.7795);
   const showPageNumbers = Boolean(customization.style?.showPageNumbers);
@@ -490,112 +471,64 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     ...(calculatedLetterSpacing ? { letterSpacing: calculatedLetterSpacing } : {}),
   } as React.CSSProperties;
 
-  // Print mode (for Puppeteer PDF export and browser window.print):
-  // Renders clean continuous vector document with native @page margins, section break avoidance, and no overflow clipping
-  if (isPrint) {
-    const customMargin = customization?.style?.customMarginMm;
-    const pageMarginSetting = customization?.style?.pageMargin;
-    const marginMm =
-      customMargin !== undefined && customMargin !== null
-        ? customMargin
-        : pageMarginSetting === 'compact'
-        ? 10
-        : pageMarginSetting === 'spacious'
-        ? 18
-        : 14;
-    const marginSideMm =
-      customMargin !== undefined && customMargin !== null
-        ? customMargin
-        : pageMarginSetting === 'compact'
-        ? 10
-        : pageMarginSetting === 'spacious'
-        ? 16
-        : 12;
-
-    return (
-      <div
-        id="resume-document-root"
-        dir={dir}
-        className={`resume-paper-wrapper ${fontClass} ${lineHeightClass} ${letterSpacingClass} ${paperToneInfo.bgClass}`}
-        style={sharedRootStyle}
-      >
-        <style>{`
-          @page {
-            size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-            margin: ${marginMm}mm ${marginSideMm}mm !important;
-          }
-          html, body, body.app-body {
-            display: block !important;
-            width: 100% !important;
-            height: auto !important;
-            min-height: auto !important;
-            max-height: none !important;
-            overflow: visible !important;
-            background: ${paperToneInfo.hex} !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          #resume-document-root,
-          .resume-paper-wrapper,
-          .resume-paper {
-            width: 100% !important;
-            height: auto !important;
-            min-height: auto !important;
-            max-height: none !important;
-            overflow: visible !important;
-            box-shadow: none !important;
-            border: none !important;
-            background: ${paperToneInfo.hex} !important;
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-          }
-          .resume-paper aside,
-          .resume-paper main {
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-          }
-          .resume-section,
-          section {
-            break-inside: auto !important;
-            page-break-inside: auto !important;
-          }
-          .resume-break-avoid,
-          .resume-card,
-          [data-break-id],
-          .resume-section.resume-card,
-          article,
-          li,
-          tr {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-          }
-          .resume-section-header,
-          h1, h2, h3, h4 {
-            break-after: avoid !important;
-            page-break-after: avoid !important;
-          }
-        `}</style>
-        {renderTemplate()}
-      </div>
-    );
-  }
-
-  // Interactive Screen Preview Mode (Genuine Multi-Page Document Viewport with discrete A4 sheets)
+  // Interactive Screen Preview & Vector PDF Print Mode:
+  // Both render genuine, 100% synchronized physical discrete A4 page sheets
   return (
     <div
       dir={dir}
+      data-paginated={pageSlices.length > 0 ? 'true' : 'false'}
       className={`resume-preview-container flex flex-col items-center ${fontClass} ${lineHeightClass} ${letterSpacingClass}`}
       style={
         {
           ...sharedRootStyle,
-          transform: `scale(${scale})`,
-          transformOrigin: 'top center',
-          transition: 'transform 0.15s ease-out',
+          ...(isPrint
+            ? { transform: 'none' }
+            : {
+                transform: `scale(${scale})`,
+                transformOrigin: 'top center',
+                transition: 'transform 0.15s ease-out',
+              }),
         } as React.CSSProperties
       }
     >
+      <style>{`
+        @media print {
+          @page {
+            size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
+            margin: 0 !important;
+          }
+          html, body, body.app-body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: ${paperToneInfo.hex} !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .resume-preview-container {
+            transform: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 0 !important;
+          }
+          .resume-page-sheet {
+            width: ${isLetter ? '215.9mm' : '210mm'} !important;
+            height: ${isLetter ? '279.4mm' : '297mm'} !important;
+            page-break-after: always !important;
+            break-after: page !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            box-shadow: none !important;
+            border: none !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+          }
+          .resume-page-sheet:last-child {
+            page-break-after: avoid !important;
+            break-after: avoid !important;
+          }
+        }
+      `}</style>
       {/* Hidden Probe Element for exact height and boundary measurement */}
       <div
         ref={probeRef}

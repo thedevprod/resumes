@@ -92,49 +92,37 @@ export async function GET(
       const browser = await puppeteer.launch(browserBinding);
       const page = await browser.newPage();
 
-      // Set viewport: 1240 x 1754 (A4 ratio at 150 DPI)
-      await page.setViewport({ width: 1240, height: 1754 });
-
-      // Wait condition: networkidle0 to ensure Arabic web fonts and styles fully hydrate
-      await page.goto(renderUrl, { waitUntil: 'networkidle0', timeout: 30000 });
-
       let customization: any = {};
       try {
         customization = JSON.parse(resume.customizationJson || '{}');
       } catch {}
 
       const isLetter = customization?.style?.paperFormat === 'letter';
-      const customMargin = customization?.style?.customMarginMm;
-      const pageMarginSetting = customization?.style?.pageMargin;
 
-      const marginMm =
-        customMargin !== undefined && customMargin !== null
-          ? customMargin
-          : pageMarginSetting === 'compact'
-          ? 10
-          : pageMarginSetting === 'spacious'
-          ? 18
-          : 14;
+      // Set viewport to exact 96 DPI physical dimensions (794x1123 for A4, 816x1056 for Letter) with 2x crisp vector rendering
+      await page.setViewport({
+        width: isLetter ? 816 : 794,
+        height: isLetter ? 1056 : 1123,
+        deviceScaleFactor: 2,
+      });
 
-      const marginSideMm =
-        customMargin !== undefined && customMargin !== null
-          ? customMargin
-          : pageMarginSetting === 'compact'
-          ? 10
-          : pageMarginSetting === 'spacious'
-          ? 16
-          : 12;
+      // Wait condition: networkidle0 to ensure fonts and styles fully hydrate
+      await page.goto(renderUrl, { waitUntil: 'networkidle0', timeout: 30000 });
 
-      // Generate PDF with explicit page margins matching @page CSS
+      // Wait for pagination sheets and web fonts to complete layout
+      await page.waitForSelector('.resume-page-sheet', { timeout: 10000 }).catch(() => {});
+      await page.evaluate(() => document.fonts.ready).catch(() => {});
+
+      // Generate PDF with zero external margin: every .resume-page-sheet is an exact 1:1 physical sheet
       const pdf = await page.pdf({
         format: isLetter ? 'Letter' : 'A4',
         printBackground: true,
         preferCSSPageSize: true,
         margin: {
-          top: `${marginMm}mm`,
-          bottom: `${marginMm}mm`,
-          left: `${marginSideMm}mm`,
-          right: `${marginSideMm}mm`,
+          top: '0mm',
+          bottom: '0mm',
+          left: '0mm',
+          right: '0mm',
         },
       });
 

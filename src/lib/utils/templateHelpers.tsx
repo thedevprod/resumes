@@ -147,19 +147,24 @@ export function getTextSizes(
   };
 }
 
-export function getMarginStyle(style?: ResumeStyle) {
+export function getPageMarginMm(style?: ResumeStyle): { topBottom: number; leftRight: number } {
   if (style?.customMarginMm !== undefined && style?.customMarginMm !== null) {
-    return { padding: `${style.customMarginMm}mm` };
+    return { topBottom: style.customMarginMm, leftRight: style.customMarginMm };
   }
   switch (style?.pageMargin) {
     case 'compact':
-      return { padding: '10mm' };
+      return { topBottom: 10, leftRight: 10 };
     case 'spacious':
-      return { padding: '20mm' };
+      return { topBottom: 18, leftRight: 16 };
     case 'normal':
     default:
-      return { padding: '15mm' };
+      return { topBottom: 14, leftRight: 12 };
   }
+}
+
+export function getMarginStyle(style?: ResumeStyle) {
+  const { topBottom, leftRight } = getPageMarginMm(style);
+  return { padding: `${topBottom}mm ${leftRight}mm` };
 }
 
 export function getSectionTitleAlignment(align?: Alignment) {
