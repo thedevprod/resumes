@@ -359,11 +359,10 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
               <button
                 key={lang}
                 onClick={() => setUiLanguage(lang)}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                  uiLanguage === lang
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${uiLanguage === lang
                     ? 'bg-white text-blue-600 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 {lang === 'ar' ? 'العربية' : lang.toUpperCase()}
               </button>
@@ -524,8 +523,8 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                 resume.language === 'ar'
                   ? { label: 'العربية (RTL)', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
                   : resume.language === 'fr'
-                  ? { label: 'Français', class: 'bg-purple-50 text-purple-700 border-purple-200' }
-                  : { label: 'English', class: 'bg-blue-50 text-blue-700 border-blue-200' };
+                    ? { label: 'Français', class: 'bg-purple-50 text-purple-700 border-purple-200' }
+                    : { label: 'English', class: 'bg-blue-50 text-blue-700 border-blue-200' };
 
               return (
                 <div
@@ -687,11 +686,10 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                       key={lang.id}
                       type="button"
                       onClick={() => setNewResumeLang(lang.id as ResumeLanguage)}
-                      className={`p-3 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1 cursor-pointer ${
-                        newResumeLang === lang.id
+                      className={`p-3 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1 cursor-pointer ${newResumeLang === lang.id
                           ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-2xs'
                           : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                      }`}
+                        }`}
                     >
                       <span>{lang.label}</span>
                       <span className="text-[10px] text-slate-400 font-normal">({lang.dir})</span>
@@ -710,9 +708,8 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                         key={cat}
                         type="button"
                         onClick={() => setCreateModelFilter(cat)}
-                        className={`px-2 py-0.5 rounded capitalize cursor-pointer ${
-                          createModelFilter === cat ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'
-                        }`}
+                        className={`px-2 py-0.5 rounded capitalize cursor-pointer ${createModelFilter === cat ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'
+                          }`}
                       >
                         {cat}
                       </button>
@@ -726,11 +723,10 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => setNewResumeTemplate(m.id)}
-                      className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-1 ${
-                        newResumeTemplate === m.id
+                      className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-1 ${newResumeTemplate === m.id
                           ? 'border-blue-600 bg-blue-50/70 shadow-2xs'
                           : 'border-slate-200 hover:bg-slate-50'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-black text-slate-900">{m.name}</span>
@@ -848,11 +844,10 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                   <button
                     onClick={() => handleStartCheckout('plus')}
                     disabled={!upgradeConsent || isCheckingOut === 'plus'}
-                    className={`w-full py-2.5 rounded-xl text-xs font-black text-white shadow-xs transition-all ${
-                      upgradeConsent && isCheckingOut !== 'plus'
+                    className={`w-full py-2.5 rounded-xl text-xs font-black text-white shadow-xs transition-all ${upgradeConsent && isCheckingOut !== 'plus'
                         ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
                         : 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                    }`}
+                      }`}
                   >
                     {isCheckingOut === 'plus' ? 'Opening...' : 'Upgrade to Plus ($9)'}
                   </button>
@@ -887,11 +882,10 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                   <button
                     onClick={() => handleStartCheckout('full')}
                     disabled={!upgradeConsent || isCheckingOut === 'full'}
-                    className={`w-full py-2.5 rounded-xl text-xs font-black text-white shadow-xs transition-all ${
-                      upgradeConsent && isCheckingOut !== 'full'
+                    className={`w-full py-2.5 rounded-xl text-xs font-black text-white shadow-xs transition-all ${upgradeConsent && isCheckingOut !== 'full'
                         ? 'bg-slate-900 hover:bg-slate-800 cursor-pointer'
                         : 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                    }`}
+                      }`}
                   >
                     {isCheckingOut === 'full' ? 'Opening...' : 'Get Full Lifetime ($19)'}
                   </button>

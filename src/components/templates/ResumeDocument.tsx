@@ -14,16 +14,28 @@ import { TimelineTemplate } from './TimelineTemplate';
 import { StartupTemplate } from './StartupTemplate';
 import {
   AcademicTemplate,
+  ArchitectTemplate,
   AtsTemplate,
   BoldTemplate,
+  CobaltTemplate,
+  ConsultantTemplate,
+  ContrastTemplate,
   EditorialTemplate,
+  FilmTemplate,
+  GridlineTemplate,
+  HealthcareTemplate,
+  LegalTemplate,
   MetricsTemplate,
   MonochromeTemplate,
   NewspaperTemplate,
   NoirTemplate,
   OrbitTemplate,
   PortfolioTemplate,
+  ProductTemplate,
+  QuietTemplate,
+  ResearchTemplate,
   SwissTemplate,
+  TerracottaTemplate,
   ZenTemplate,
 } from './AdditionalTemplates';
 import { getFontFamilyClass, getFontFamilyCss, getDir } from '@/lib/utils/fonts';
@@ -222,6 +234,13 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     };
 
     measureAndPaginate();
+
+    if (typeof document !== 'undefined' && (document as any).fonts) {
+      (document as any).fonts.ready.then(() => {
+        measureAndPaginate();
+      });
+    }
+
     const observer = new ResizeObserver(measureAndPaginate);
     observer.observe(probeRef.current);
 
@@ -272,6 +291,30 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         return <OrbitTemplate content={content} customization={customization} language={language} />;
       case 'newspaper':
         return <NewspaperTemplate content={content} customization={customization} language={language} />;
+      case 'architect':
+        return <ArchitectTemplate content={content} customization={customization} language={language} />;
+      case 'consultant':
+        return <ConsultantTemplate content={content} customization={customization} language={language} />;
+      case 'healthcare':
+        return <HealthcareTemplate content={content} customization={customization} language={language} />;
+      case 'legal':
+        return <LegalTemplate content={content} customization={customization} language={language} />;
+      case 'film':
+        return <FilmTemplate content={content} customization={customization} language={language} />;
+      case 'product':
+        return <ProductTemplate content={content} customization={customization} language={language} />;
+      case 'research':
+        return <ResearchTemplate content={content} customization={customization} language={language} />;
+      case 'quiet':
+        return <QuietTemplate content={content} customization={customization} language={language} />;
+      case 'contrast':
+        return <ContrastTemplate content={content} customization={customization} language={language} />;
+      case 'cobalt':
+        return <CobaltTemplate content={content} customization={customization} language={language} />;
+      case 'terracotta':
+        return <TerracottaTemplate content={content} customization={customization} language={language} />;
+      case 'gridline':
+        return <GridlineTemplate content={content} customization={customization} language={language} />;
       case 'modern':
       default:
         return <ModernTemplate content={content} customization={customization} language={language} />;
@@ -421,7 +464,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         // Single Page Document
         <div
           id="resume-document-root"
-          className="resume-paper-sheet bg-white shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-hidden relative"
+          className="resume-paper-sheet bg-white shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-visible relative"
           style={{
             ...sharedRootStyle,
             width: paperWidth,
@@ -436,45 +479,40 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           )}
         </div>
       ) : (
-        // Multi-Page Real PDF Viewer: Discrete Sheets with spacing gap and clean margins
-        <div className="resume-preview-sheets flex flex-col items-center gap-10 pb-16">
-          {Array.from({ length: pageCount }).map((_, pageIndex) => {
-            const sheetOffset = pageIndex * pageHeightPx;
-
-            return (
-              <div
-                key={`page-sheet-${pageIndex}`}
-                className="resume-paper-sheet bg-white shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-hidden relative select-text"
-                style={{
-                  ...sharedRootStyle,
-                  width: paperWidth,
-                  height: `${pageHeightPx}px`,
-                  minHeight: `${pageHeightPx}px`,
-                  maxHeight: `${pageHeightPx}px`,
-                }}
-              >
-                {/* PDF Viewer Page Header Badge */}
-                <div className="absolute top-3 right-3 z-30 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-mono font-bold shadow-md select-none pointer-events-none">
-                  Page {pageIndex + 1} of {pageCount}
-                </div>
-
-                {/* Content translated cleanly with exact page canvas offset */}
+        // Multi-page document: rendered as a continuous, elegant white paper canvas
+        // with clean visual page break divider indicators to avoid cutting mid-card elements
+        <div
+          id="resume-document-root"
+          className="resume-preview-sheets bg-white shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-visible relative select-text pb-16"
+          style={{
+            ...sharedRootStyle,
+            width: paperWidth,
+            minHeight: `${pageCount * pageHeightPx}px`,
+          }}
+        >
+          {Array.from({ length: pageCount }).map((_, pageIndex) => (
+            <React.Fragment key={`page-marker-${pageIndex}`}>
+              {pageIndex > 0 && (
                 <div
-                  style={{
-                    transform: `translateY(-${sheetOffset}px)`,
-                    transformOrigin: 'top center',
-                  }}
+                  className="pointer-events-none absolute left-0 right-0 z-20 flex items-center justify-center border-b border-dashed border-slate-300"
+                  style={{ top: `${pageIndex * pageHeightPx}px` }}
                 >
-                  {renderTemplate()}
+                  <span className="bg-slate-100 text-slate-500 text-[10px] font-mono px-3 py-0.5 rounded-full border border-slate-200 shadow-2xs -translate-y-1/2">
+                    Page {pageIndex + 1}
+                  </span>
                 </div>
-
-                {/* Footer Page Number */}
-                <div className="absolute bottom-2.5 right-4 text-[10px] text-slate-500 font-mono select-none pointer-events-none z-30">
+              )}
+              {customization.style?.showPageNumbers && (
+                <div
+                  className="pointer-events-none absolute right-4 z-20 text-[10px] font-mono text-slate-400"
+                  style={{ top: `${(pageIndex + 1) * pageHeightPx - 24}px` }}
+                >
                   {pageIndex + 1} / {pageCount}
                 </div>
-              </div>
-            );
-          })}
+              )}
+            </React.Fragment>
+          ))}
+          <div className="relative">{renderTemplate()}</div>
         </div>
       )}
     </div>

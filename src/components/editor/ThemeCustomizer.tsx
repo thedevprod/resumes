@@ -145,6 +145,18 @@ export const ThemeCustomizer: React.FC = () => {
     { id: 'metrics', category: 'tech', name: 'Metrics', desc: 'Indigo product profile with skill meters', previewClass: 'bg-indigo-950 border-b-4 border-indigo-400' },
     { id: 'orbit', category: 'tech', name: 'Orbit', desc: 'Violet systems layout with modular cards', previewClass: 'border-s-4 border-violet-500' },
     { id: 'newspaper', category: 'creative', name: 'Newspaper', desc: 'Classic newsroom columns and rules', previewClass: 'border-y-4 border-stone-900 bg-stone-50' },
+    { id: 'architect', category: 'creative', name: 'Architect', desc: 'Structured editorial portfolio', previewClass: 'border-s-8 border-stone-900 bg-stone-100' },
+    { id: 'consultant', category: 'corporate', name: 'Consultant', desc: 'Teal advisory profile with side rail', previewClass: 'border-b border-teal-700' },
+    { id: 'healthcare', category: 'corporate', name: 'Healthcare', desc: 'Calm clinical profile with clear cards', previewClass: 'bg-emerald-700 border-b-4 border-emerald-300' },
+    { id: 'legal', category: 'corporate', name: 'Legal', desc: 'Formal serif counsel layout', previewClass: 'border-b-4 border-slate-950' },
+    { id: 'film', category: 'creative', name: 'Film', desc: 'Dark red cinematic profile', previewClass: 'bg-zinc-950 border-s-2 border-red-500' },
+    { id: 'product', category: 'tech', name: 'Product', desc: 'Product manager profile with modular cards', previewClass: 'bg-slate-50 border border-slate-200' },
+    { id: 'research', category: 'corporate', name: 'Research', desc: 'Focused publications and academic hierarchy', previewClass: 'border-b border-slate-900' },
+    { id: 'quiet', category: 'creative', name: 'Quiet', desc: 'Soft, restrained whitespace layout', previewClass: 'bg-stone-50 border-s-2 border-slate-400' },
+    { id: 'contrast', category: 'creative', name: 'Contrast', desc: 'Black and lime high-impact layout', previewClass: 'bg-black border-b-4 border-lime-300' },
+    { id: 'cobalt', category: 'tech', name: 'Cobalt', desc: 'Blue systems profile with side rail', previewClass: 'bg-blue-950 border-b-4 border-blue-400' },
+    { id: 'terracotta', category: 'creative', name: 'Terracotta', desc: 'Warm studio resume with strong rules', previewClass: 'border-s-8 border-orange-700 bg-orange-50' },
+    { id: 'gridline', category: 'tech', name: 'Gridline', desc: 'Monospaced technical information grid', previewClass: 'border border-cyan-600' },
   ];
 
   const filteredModels =

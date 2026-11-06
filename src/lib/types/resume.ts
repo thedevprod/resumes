@@ -23,7 +23,19 @@ export type TemplateId =
   | 'zen'
   | 'metrics'
   | 'orbit'
-  | 'newspaper';
+  | 'newspaper'
+  | 'architect'
+  | 'consultant'
+  | 'healthcare'
+  | 'legal'
+  | 'film'
+  | 'product'
+  | 'research'
+  | 'quiet'
+  | 'contrast'
+  | 'cobalt'
+  | 'terracotta'
+  | 'gridline';
 export type Density = 'compact' | 'normal' | 'spacious';
 export type Alignment = 'left' | 'center' | 'right';
 export type FontFamily =
