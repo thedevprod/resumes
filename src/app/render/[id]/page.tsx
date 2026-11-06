@@ -124,42 +124,55 @@ export default async function RenderPage({ params, searchParams }: Props) {
       <style>{`
         @page {
           size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-          margin: 0 !important;
+          margin: ${marginMm}mm ${marginSideMm}mm !important;
         }
         html, body, body.app-body {
+          display: block !important;
+          width: 100% !important;
+          height: auto !important;
+          min-height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
+          background: ${paperToneHex} !important;
           margin: 0 !important;
           padding: 0 !important;
-          background: ${paperToneHex} !important;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
-        #render-page-main {
-          margin: 0 !important;
-          padding: 0 !important;
-          background: ${paperToneHex} !important;
-        }
-        .resume-preview-container {
-          padding: 0 !important;
-          margin: 0 !important;
-          gap: 0 !important;
-          transform: none !important;
-        }
-        .resume-page-sheet {
-          width: ${isLetter ? '215.9mm' : '210mm'} !important;
-          height: ${isLetter ? '279.4mm' : '297mm'} !important;
-          page-break-after: always !important;
-          break-after: page !important;
-          page-break-inside: avoid !important;
-          break-inside: avoid !important;
+        #render-page-main,
+        #resume-document-root,
+        .resume-paper-wrapper,
+        .resume-paper-sheet,
+        .resume-paper {
+          width: 100% !important;
+          height: auto !important;
+          min-height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
           box-shadow: none !important;
           border: none !important;
-          margin: 0 !important;
-          overflow: hidden !important;
-          box-sizing: border-box !important;
+          background: ${paperToneHex} !important;
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
         }
-        .resume-page-sheet:last-child {
-          page-break-after: avoid !important;
+        .resume-section,
+        section {
+          break-inside: auto !important;
+          page-break-inside: auto !important;
+        }
+        .resume-break-avoid,
+        .resume-card,
+        [data-break-id],
+        article,
+        li,
+        tr {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        .resume-section-header,
+        h1, h2, h3, h4 {
           break-after: avoid !important;
+          page-break-after: avoid !important;
         }
       `}</style>
       <div>

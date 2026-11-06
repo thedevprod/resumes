@@ -65,11 +65,6 @@ interface ResumeDocumentProps {
   onPageCountChange?: (count: number) => void;
 }
 
-interface PageSlice {
-  start: number;
-  end: number;
-}
-
 export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   content,
   customization,
@@ -79,8 +74,8 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   isPrint = false,
   onPageCountChange,
 }) => {
-  const probeRef = useRef<HTMLDivElement>(null);
-  const [pageSlices, setPageSlices] = useState<PageSlice[]>([{ start: 0, end: 1123 }]);
+  const docRef = useRef<HTMLDivElement>(null);
+  const [pageCount, setPageCount] = useState<number>(1);
 
   const dir = getDir(language);
   const fontClass = getFontFamilyClass(customization.style?.fontFamily || 'inter');
@@ -143,169 +138,31 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       ? 'tracking-wide'
       : 'tracking-normal';
 
-  // Section-aware and card-aware pagination engine:
-  // Dynamically measures remaining available space per page.
-  // Partitions content into independent physical page sheets at clean element boundaries.
+  // Dynamic document height and page count tracking:
+  // Reflects natural document flow without chopping DOM elements with artificial transforms
   useEffect(() => {
-    if (!probeRef.current) return;
+    if (!docRef.current) return;
 
-    const measureAndPaginate = () => {
-      const probe = probeRef.current;
-      if (!probe) return;
-
-      const probeRect = probe.getBoundingClientRect();
-      const totalHeight = probe.scrollHeight;
-
-      // Available height on Page 1: accounting for bottom margin and page number footer
-      const page1Capacity = pageHeightPx - marginPx - footerReservePx;
-      // Available height on continued pages: accounting for top margin, bottom margin, and footer
-      const continuedPageCapacity = pageHeightPx - (2 * marginPx) - footerReservePx;
-
-      // If document fits comfortably on a single page, render exactly 1 sheet
-      if (totalHeight <= page1Capacity) {
-        if (pageSlices.length !== 1 || pageSlices[0].start !== 0 || pageSlices[0].end !== totalHeight) {
-          setPageSlices([{ start: 0, end: totalHeight }]);
-          onPageCountChange?.(1);
-        }
-        return;
-      }
-
-      // 1. Collect all atomic card containers (work experience, education, projects, skills, languages, custom sections)
-      const allCardContainers = Array.from(
-        probe.querySelectorAll<HTMLElement>(
-          '.resume-card, .resume-break-avoid, [data-break-id^="exp-"], [data-break-id^="edu-"], [data-break-id^="proj-"], [data-break-id^="lang-"], [data-break-id^="skill-"], [data-break-id^="custom-"], [data-break-id^="c-item-"]'
-        )
-      );
-
-      // Keep only top-level cards so nested items within a card container don't fragment the card
-      const atomicCards = allCardContainers.filter(
-        (card) => !allCardContainers.some((parent) => parent !== card && parent.contains(card))
-      );
-
-      // 2. Collect section headers that are NOT inside any card
-      const sectionHeaders = Array.from(
-        probe.querySelectorAll<HTMLElement>(
-          '.resume-section-header, [data-break-id^="header-"], [data-break-id^="hdr-"], [data-break-id^="sec-hdr-"]'
-        )
-      ).filter((hdr) => !atomicCards.some((card) => card.contains(hdr)));
-
-      // 3. Collect standalone sections that do not contain any cards or headers (e.g. summary text)
-      const standaloneSections = Array.from(
-        probe.querySelectorAll<HTMLElement>('section, [data-section-key], header')
-      ).filter(
-        (sec) =>
-          !atomicCards.some((card) => card.contains(sec) || sec.contains(card)) &&
-          !sectionHeaders.some((hdr) => sec.contains(hdr))
-      );
-
-      const allCandidateElements = [
-        ...atomicCards.map((el) => ({ el, isHeader: false })),
-        ...sectionHeaders.map((el) => ({ el, isHeader: true })),
-        ...standaloneSections.map((el) => ({ el, isHeader: false })),
-      ];
-
-      const candidateItems = allCandidateElements
-        .map(({ el, isHeader }) => {
-          const rect = el.getBoundingClientRect();
-          return {
-            el,
-            isHeader,
-            top: rect.top - probeRect.top,
-            bottom: rect.bottom - probeRect.top,
-            height: rect.height,
-          };
-        })
-        .filter((item) => item.height > 2);
-
-      // Sort candidate items strictly by vertical natural position
-      candidateItems.sort((a, b) => a.top - b.top);
-
-      const computedRanges: PageSlice[] = [];
-      let currentStart = 0;
-      let pageIdx = 0;
-      const MAX_PAGES = 10;
-
-      while (currentStart < totalHeight - 5 && pageIdx < MAX_PAGES) {
-        const availableHeight = pageIdx === 0 ? page1Capacity : continuedPageCapacity;
-        const pageLimit = currentStart + availableHeight;
-
-        // If remaining content fits completely on this page
-        if (pageLimit >= totalHeight) {
-          computedRanges.push({ start: currentStart, end: totalHeight });
-          break;
-        }
-
-        // Active candidate items that start or end past currentStart
-        const activeItems = candidateItems.filter((item) => item.bottom > currentStart + 5);
-
-        // Start from maximum available capacity
-        let cutPoint = pageLimit;
-
-        // Iteratively resolve any straddling elements:
-        // If an element starts before cutPoint and ends after cutPoint, it cannot fit on this page,
-        // so cutPoint must be moved to before that element (item.top).
-        let adjusted = true;
-        let iteration = 0;
-        while (adjusted && iteration < 30) {
-          adjusted = false;
-          iteration++;
-
-          for (const item of activeItems) {
-            if (item.top < cutPoint && item.bottom > cutPoint) {
-              if (item.top > currentStart + 10) {
-                cutPoint = item.top;
-                adjusted = true;
-              }
-            }
-          }
-        }
-
-        // Typography orphan prevention:
-        // If the last item before cutPoint is a section header, or if its next item is after cutPoint,
-        // move cutPoint before the header so it starts on the next page with its items.
-        const fittingItems = activeItems.filter((item) => item.top >= currentStart && item.bottom <= cutPoint);
-        if (fittingItems.length > 0) {
-          const lastItem = fittingItems[fittingItems.length - 1];
-          if (lastItem.isHeader && lastItem.top > currentStart + 10) {
-            cutPoint = lastItem.top;
-          }
-        }
-
-        // Safety fallback: if no cut point was found (e.g. single giant element larger than a page),
-        // ensure forward progress by cutting at pageLimit.
-        if (cutPoint <= currentStart + 10) {
-          cutPoint = pageLimit;
-        }
-
-        computedRanges.push({ start: currentStart, end: cutPoint });
-        currentStart = cutPoint;
-        pageIdx++;
-      }
-
-      // Stability comparison to prevent infinite React re-renders
-      const isDiff =
-        pageSlices.length !== computedRanges.length ||
-        computedRanges.some((r, i) => r.start !== pageSlices[i]?.start || r.end !== pageSlices[i]?.end);
-
-      if (isDiff) {
-        setPageSlices(computedRanges);
-        onPageCountChange?.(computedRanges.length);
+    const updateDimensions = () => {
+      if (docRef.current) {
+        const h = docRef.current.scrollHeight;
+        const pages = Math.max(1, Math.ceil(h / pageHeightPx));
+        setPageCount(pages);
+        onPageCountChange?.(pages);
       }
     };
 
-    measureAndPaginate();
+    updateDimensions();
 
     if (typeof document !== 'undefined' && (document as any).fonts) {
-      (document as any).fonts.ready.then(() => {
-        measureAndPaginate();
-      });
+      (document as any).fonts.ready.then(updateDimensions);
     }
 
-    const observer = new ResizeObserver(measureAndPaginate);
-    observer.observe(probeRef.current);
+    const observer = new ResizeObserver(updateDimensions);
+    observer.observe(docRef.current);
 
     return () => observer.disconnect();
-  }, [content, customization, templateId, pageHeightPx, marginMm, marginSideMm, showPageNumbers, onPageCountChange, pageSlices]);
+  }, [content, customization, templateId, pageHeightPx, onPageCountChange]);
 
   const renderTemplate = () => {
     switch (templateId) {
@@ -472,11 +329,11 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   } as React.CSSProperties;
 
   // Interactive Screen Preview & Vector PDF Print Mode:
-  // Both render genuine, 100% synchronized physical discrete A4 page sheets
+  // Both render the exact same structured document with complete data integrity
   return (
     <div
       dir={dir}
-      data-paginated={pageSlices.length > 0 ? 'true' : 'false'}
+      data-paginated="true"
       className={`resume-preview-container flex flex-col items-center ${fontClass} ${lineHeightClass} ${letterSpacingClass}`}
       style={
         {
@@ -495,7 +352,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         @media print {
           @page {
             size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-            margin: 0 !important;
+            margin: ${marginMm}mm ${marginSideMm}mm !important;
           }
           html, body, body.app-body {
             margin: 0 !important;
@@ -508,93 +365,95 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             transform: none !important;
             padding: 0 !important;
             margin: 0 !important;
-            gap: 0 !important;
           }
-          .resume-page-sheet {
-            width: ${isLetter ? '215.9mm' : '210mm'} !important;
-            height: ${isLetter ? '279.4mm' : '297mm'} !important;
-            page-break-after: always !important;
-            break-after: page !important;
-            page-break-inside: avoid !important;
-            break-inside: avoid !important;
+          #resume-document-root {
+            width: 100% !important;
+            min-height: auto !important;
             box-shadow: none !important;
             border: none !important;
+            background: ${paperToneInfo.hex} !important;
+            padding: 0 !important;
             margin: 0 !important;
-            overflow: hidden !important;
-            box-sizing: border-box !important;
           }
-          .resume-page-sheet:last-child {
-            page-break-after: avoid !important;
+          .resume-section,
+          section {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+          }
+          .resume-break-avoid,
+          .resume-card,
+          [data-break-id],
+          .resume-section.resume-card,
+          article,
+          li,
+          tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          .resume-section-header,
+          h1, h2, h3, h4 {
             break-after: avoid !important;
+            page-break-after: avoid !important;
           }
         }
       `}</style>
-      {/* Hidden Probe Element for exact height and boundary measurement */}
+
+      {/* Document Root: Exactly represents the final render with complete structure and layout integrity */}
       <div
-        ref={probeRef}
-        aria-hidden="true"
-        className="absolute top-0 left-[-9999px] invisible pointer-events-none select-none"
+        id="resume-document-root"
+        ref={docRef}
+        className={`resume-paper-sheet ${paperToneInfo.bgClass} shadow-2xl rounded-xs ring-1 ring-slate-900/10 relative select-text overflow-visible`}
         style={{
           ...sharedRootStyle,
           width: paperWidth,
+          minHeight: `${pageCount * pageHeightPx}px`,
         }}
       >
-        {renderTemplate()}
-      </div>
+        {/* Render Template: 100% natural structured layout matching the final render identically */}
+        <div className="relative z-10 w-full min-w-0">
+          {renderTemplate()}
+        </div>
 
-      {/* Discrete Physical PDF Viewer Sheets (Page 1, Page 2, Page 3...) */}
-      <div className="flex flex-col items-center gap-8 w-full select-text pb-16">
-        {pageSlices.map((slice, pageIdx) => {
-          const isFirstPage = pageIdx === 0;
-          const sliceHeight = slice.end - slice.start;
-          const topPadding = isFirstPage ? 0 : marginPx;
-          const maxCapacity = isFirstPage ? page1Capacity : continuedPageCapacity;
-          const clampedHeight = Math.min(sliceHeight, maxCapacity);
-
-          return (
-            <div
-              key={`page-sheet-${pageIdx}`}
-              id={isFirstPage ? 'resume-document-root' : undefined}
-              className={`resume-page-sheet ${paperToneInfo.bgClass} shadow-2xl rounded-xs ring-1 ring-slate-900/10 relative overflow-hidden select-text`}
-              style={{
-                ...sharedRootStyle,
-                width: paperWidth,
-                height: `${pageHeightPx}px`,
-                boxSizing: 'border-box',
-                ...(isFirstPage ? {} : { paddingTop: `${topPadding}px` }),
-              }}
-            >
-              {/* Sheet Viewport Window: strictly clamped to clampedHeight so NO content below slice.end can ever bleed or cut mid-element! */}
+        {/* Visual Page Boundary Indicators (when content spans multiple pages) */}
+        {pageCount > 1 &&
+          Array.from({ length: pageCount - 1 }).map((_, idx) => {
+            const pageNum = idx + 1;
+            const topPx = pageNum * pageHeightPx;
+            return (
               <div
-                className="w-full relative overflow-hidden"
-                style={{
-                  height: `${clampedHeight}px`,
-                  boxSizing: 'border-box',
-                }}
+                key={`page-divider-${pageNum}`}
+                className="pointer-events-none absolute left-0 right-0 z-20 flex items-center justify-center border-b border-dashed border-slate-400/60 print:hidden"
+                style={{ top: `${topPx}px` }}
               >
-                <div
-                  style={{
-                    transform: `translateY(-${slice.start}px)`,
-                    willChange: 'transform',
-                  }}
-                >
-                  {renderTemplate()}
-                </div>
-              </div>
-
-              {/* True Page Footer with Exact Page Coordinates */}
-              {showPageNumbers && (
-                <div
-                  className={`absolute bottom-2.5 ${dir === 'rtl' ? 'left-4' : 'right-4'} font-mono text-[10px] select-none pointer-events-none z-10 ${
-                    isDark ? 'text-slate-400' : 'text-slate-500'
+                <span
+                  className={`text-[10px] font-mono px-3 py-0.5 rounded-full border shadow-2xs -translate-y-1/2 ${
+                    isDark
+                      ? 'bg-slate-800 text-slate-300 border-slate-700'
+                      : 'bg-slate-100 text-slate-600 border-slate-300'
                   }`}
                 >
-                  Page {pageIdx + 1} of {pageSlices.length}
-                </div>
-              )}
-            </div>
-          );
-        })}
+                  Page {pageNum + 1}
+                </span>
+              </div>
+            );
+          })}
+
+        {/* Page Footers (Page X of Y) */}
+        {showPageNumbers &&
+          Array.from({ length: pageCount }).map((_, idx) => {
+            const footerTopPx = (idx + 1) * pageHeightPx - 26;
+            return (
+              <div
+                key={`page-footer-${idx}`}
+                className={`pointer-events-none absolute ${dir === 'rtl' ? 'left-4' : 'right-4'} z-20 text-[10px] font-mono print:hidden ${
+                  isDark ? 'text-slate-400' : 'text-slate-500'
+                }`}
+                style={{ top: `${footerTopPx}px` }}
+              >
+                Page {idx + 1} of {pageCount}
+              </div>
+            );
+          })}
       </div>
     </div>
   );

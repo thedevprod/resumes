@@ -109,21 +109,15 @@ export async function GET(
       // Wait condition: networkidle0 to ensure fonts and styles fully hydrate
       await page.goto(renderUrl, { waitUntil: 'networkidle0', timeout: 30000 });
 
-      // Wait for pagination sheets and web fonts to complete layout
-      await page.waitForSelector('.resume-page-sheet', { timeout: 10000 }).catch(() => {});
+      // Wait for document root and web fonts to complete layout
+      await page.waitForSelector('#resume-document-root', { timeout: 10000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready).catch(() => {});
 
-      // Generate PDF with zero external margin: every .resume-page-sheet is an exact 1:1 physical sheet
+      // Generate PDF respecting @page CSS rules
       const pdf = await page.pdf({
         format: isLetter ? 'Letter' : 'A4',
         printBackground: true,
         preferCSSPageSize: true,
-        margin: {
-          top: '0mm',
-          bottom: '0mm',
-          left: '0mm',
-          right: '0mm',
-        },
       });
 
       await browser.close();
