@@ -22,6 +22,7 @@ import {
   getTextSizes,
   getHeaderStyles,
   getMarginStyle,
+  getLanguageFillPercentage,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -38,12 +39,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
-    style?.fontSize,
-    style?.headingSize,
-    style?.customFontSizePx,
-    style?.customHeadingSizePx
-  );
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
@@ -89,7 +85,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
                   </div>
                   {exp.description && (
                     <p
-                      className={`text-slate-800 whitespace-pre-line leading-relaxed ${baseTextSize}`}
+                      className={`text-slate-800 whitespace-pre-line ${baseTextSize}`}
                       style={baseInlineStyle}
                     >
                       {exp.description}
@@ -175,16 +171,21 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
               {showIcons && <Languages className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
-            <div className="flex flex-wrap gap-2 text-xs">
-              {languages.map((lang) => (
-                <div
-                  key={lang.id}
-                  className="px-3 py-1 rounded-md border border-slate-200 bg-slate-50 flex items-center gap-2"
-                >
-                  <span className="font-bold text-slate-800">{lang.name}</span>
-                  <span className="text-slate-500 text-[11px]">({lang.proficiency})</span>
-                </div>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              {languages.map((lang) => {
+                const percent = getLanguageFillPercentage(lang);
+                return (
+                  <div key={lang.id} className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="font-bold text-slate-800">{lang.name}</span>
+                      <span className="text-slate-500 text-[11px] font-semibold">{lang.proficiency}</span>
+                    </div>
+                    <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: primaryColor }} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
         );
@@ -336,7 +337,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
 
         {/* Executive Summary Quote Callout */}
         {personalInfo.summary && (
-          <div className="mt-4 pt-4 border-t border-slate-700/80 text-xs sm:text-sm text-slate-300 leading-relaxed italic">
+          <div className="mt-4 pt-4 border-t border-slate-700/80 text-xs sm:text-sm text-slate-300 italic" style={baseInlineStyle}>
             "{personalInfo.summary}"
           </div>
         )}

@@ -21,6 +21,7 @@ import {
   getTextSizes,
   getHeaderStyles,
   getMarginStyle,
+  getLanguageFillPercentage,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -36,12 +37,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
-    style?.fontSize,
-    style?.headingSize,
-    style?.customFontSizePx,
-    style?.customHeadingSizePx
-  );
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
 
   const photoBorderRadius =
@@ -85,7 +81,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                   </div>
                   {exp.description && (
                     <p
-                      className={`text-slate-800 whitespace-pre-line leading-relaxed ${baseTextSize}`}
+                      className={`text-slate-800 whitespace-pre-line ${baseTextSize}`}
                       style={baseInlineStyle}
                     >
                       {exp.description}
@@ -341,14 +337,28 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                 {showIcons && <Languages className="w-3.5 h-3.5" />}
                 <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
               </h3>
-              <ul className="space-y-1.5 text-xs">
-                {languages.map((lang) => (
-                  <li key={lang.id} className="flex justify-between items-center">
-                    <span className="font-bold text-slate-800">{lang.name}</span>
-                    <span className="text-slate-500 text-[11px] font-medium">{lang.proficiency}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="space-y-2 text-xs">
+                {languages.map((lang) => {
+                  const percent = getLanguageFillPercentage(lang);
+                  return (
+                    <div key={lang.id} className="space-y-1">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-slate-800">{lang.name}</span>
+                        <span className="text-slate-600 text-[10px] font-semibold">{lang.proficiency}</span>
+                      </div>
+                      <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${percent}%`,
+                            backgroundColor: primaryColor,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -365,7 +375,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
           </p>
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-800 ${baseTextSize} leading-relaxed`} style={baseInlineStyle}>
+            <p className={`mt-3 text-slate-800 ${baseTextSize}`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}

@@ -228,6 +228,109 @@ export const LandingClient: React.FC = () => {
         </div>
       ),
     },
+    {
+      id: 'tech' as const,
+      name: 'Developer Terminal',
+      category: 'Software, DevOps & Cloud',
+      tagline: 'Code-comment section headers, monospace tags, and crisp engineering aesthetic.',
+      accent: 'from-emerald-600 to-teal-700',
+      bgTag: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      features: ['Monospace Tag Accents', 'Code Header Banner', 'Skill Proficiency Meters', 'Project GitHub Badges'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex flex-col justify-between overflow-hidden text-[9px] shadow-inner select-none font-mono">
+          <div className="bg-slate-950 p-2 rounded-lg border border-slate-800 space-y-1">
+            <div className="text-[8px] text-emerald-400">// profile.json</div>
+            <div className="h-2.5 w-28 bg-white rounded-xs" />
+            <div className="h-1.5 w-20 bg-sky-400 rounded-xs" />
+          </div>
+          <div className="space-y-1.5 pt-1">
+            <div className="text-[8px] text-emerald-400">// experience</div>
+            <div className="h-1 w-full bg-slate-700 rounded-xs" />
+            <div className="h-1 w-3/4 bg-slate-700 rounded-xs" />
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'elegant' as const,
+      name: 'Academic & Editorial',
+      category: 'Legal, Research & Academia',
+      tagline: 'Timeless luxury serif typography with centered symmetrical divider ornaments.',
+      accent: 'from-indigo-600 to-purple-800',
+      bgTag: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
+      features: ['Centered Formal Header', 'Serif Typographic Scale', 'Ornate Diamond Dividers', 'High Editorial Density'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex flex-col justify-between overflow-hidden text-[9px] shadow-inner select-none text-center">
+          <div className="space-y-1 pb-1.5 border-b border-slate-800">
+            <div className="h-2.5 w-32 bg-white rounded-xs mx-auto" />
+            <div className="h-1.5 w-20 bg-indigo-400 rounded-xs mx-auto italic" />
+            <div className="text-[8px] text-slate-500">✦ ✦ ✦</div>
+          </div>
+          <div className="space-y-1.5">
+            <div className="h-1.5 w-20 bg-indigo-300 rounded-xs mx-auto" />
+            <div className="h-1 w-full bg-slate-700 rounded-xs" />
+            <div className="h-1 w-4/5 bg-slate-700 rounded-xs mx-auto" />
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'timeline' as const,
+      name: 'Visual Timeline',
+      category: 'Product, Design & Operations',
+      tagline: 'Chronological timeline rail connecting milestone nodes for dynamic career storytelling.',
+      accent: 'from-teal-600 to-cyan-700',
+      bgTag: 'bg-teal-500/10 text-teal-400 border-teal-500/20',
+      features: ['Connected Timeline Nodes', 'Milestone Year Pills', 'Language Fill Progress Bars', 'Clean Visual Flow'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex flex-col justify-between overflow-hidden text-[9px] shadow-inner select-none">
+          <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+            <div className="w-8 h-8 rounded-full bg-teal-500/20 border border-teal-400/30" />
+            <div className="space-y-1">
+              <div className="h-2 w-24 bg-white rounded-xs" />
+              <div className="h-1.5 w-16 bg-teal-400 rounded-xs" />
+            </div>
+          </div>
+          <div className="border-s-2 border-teal-500/50 ps-2.5 space-y-2 my-1">
+            <div className="space-y-0.5">
+              <div className="h-1.5 w-20 bg-white rounded-xs" />
+              <div className="h-1 w-full bg-slate-700 rounded-xs" />
+            </div>
+            <div className="space-y-0.5">
+              <div className="h-1.5 w-16 bg-white rounded-xs" />
+              <div className="h-1 w-3/4 bg-slate-700 rounded-xs" />
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'startup' as const,
+      name: 'Startup & Product',
+      category: 'Founders, Product & Growth',
+      tagline: 'Bold dark-mode header banner with high-impact metric badges and modern card blocks.',
+      accent: 'from-orange-600 to-amber-700',
+      bgTag: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
+      features: ['Gradient Header Banner', 'Impact Metric Badges', 'Dual Card Blocks', 'Modern High Contrast'],
+      previewMockup: (
+        <div className="w-full h-48 bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex flex-col justify-between overflow-hidden text-[9px] shadow-inner select-none">
+          <div className="bg-slate-950 p-2 rounded-lg border border-orange-500/40 space-y-1">
+            <div className="h-2 w-24 bg-white rounded-xs" />
+            <div className="h-1.5 w-16 bg-orange-400 rounded-xs" />
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 pt-1">
+            <div className="p-1.5 rounded bg-slate-800/80 border border-slate-700 space-y-1">
+              <div className="h-1.5 w-12 bg-white rounded-xs" />
+              <div className="h-1 w-full bg-slate-700 rounded-xs" />
+            </div>
+            <div className="p-1.5 rounded bg-slate-800/80 border border-slate-700 space-y-1">
+              <div className="h-1.5 w-12 bg-white rounded-xs" />
+              <div className="h-1 w-full bg-slate-700 rounded-xs" />
+            </div>
+          </div>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -451,41 +554,23 @@ export const LandingClient: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 py-8 px-6 sm:px-12 text-xs text-slate-500">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <img src="/icon.png" alt="cvlyom" className="w-6 h-6 rounded-lg object-contain" />
-            <span className="font-bold text-slate-300">cvlyom</span>
-            <span>•</span>
-            <span>Universal Multilingual Resume Maker</span>
-          </div>
-          <div className="flex items-center gap-4 flex-wrap justify-center">
-            <a
-              href="mailto:thedevmoses@gmail.com?subject=cvlyom%20Business%20Inquiry"
-              className="text-slate-400 hover:text-white transition-colors"
-            >
-              Business: thedevmoses@gmail.com
-            </a>
-            <span>•</span>
-            <a
-              href="https://wa.me/213770722942?text=Hello%20cvlyom%20team"
-              target="_blank"
-              rel="noreferrer"
-              className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
-            >
-              WhatsApp: +213770722942
-            </a>
-            <span>•</span>
-            <Link href="/privacy" className="hover:text-slate-300 transition-colors">
-              Privacy Policy
-            </Link>
-            <span>•</span>
-            <Link href="/terms" className="hover:text-slate-300 transition-colors">
-              Terms of Service
-            </Link>
-            <span className="hidden sm:inline">•</span>
-            <span className="hidden sm:inline">© 2026 cvlyom.online</span>
-          </div>
+      <footer className="h-16 border-t border-slate-800/80 flex items-center justify-between px-6 sm:px-12 text-xs text-slate-500">
+        <div className="flex items-center gap-2.5">
+          <img src="/icon.png" alt="cvlyom" className="w-6 h-6 rounded-lg object-contain" />
+          <span className="font-bold text-slate-300">cvlyom</span>
+          <span>•</span>
+          <span>Universal Multilingual Resume Maker</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <Link href="/privacy" className="hover:text-slate-300 transition-colors">
+            Privacy Policy
+          </Link>
+          <span>•</span>
+          <Link href="/terms" className="hover:text-slate-300 transition-colors">
+            Terms of Service
+          </Link>
+          <span className="hidden sm:inline">•</span>
+          <span className="hidden sm:inline">© 2026 cvlyom.online. All rights reserved.</span>
         </div>
       </footer>
     </div>

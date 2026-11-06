@@ -1,8 +1,19 @@
 import { z } from 'zod';
 
 export type ResumeLanguage = 'ar' | 'en' | 'fr';
-export type TemplateId = 'modern' | 'classic' | 'minimal' | 'executive' | 'compact' | 'creative';
+export type TemplateId =
+  | 'modern'
+  | 'classic'
+  | 'minimal'
+  | 'executive'
+  | 'compact'
+  | 'creative'
+  | 'tech'
+  | 'elegant'
+  | 'timeline'
+  | 'startup';
 export type Density = 'compact' | 'normal' | 'spacious';
+export type Alignment = 'left' | 'center' | 'right';
 export type FontFamily =
   | 'inter'
   | 'roboto'
@@ -40,6 +51,9 @@ export interface ResumeStyle {
   showIcons?: boolean;
   photoShape?: PhotoShape;
   showPageNumbers?: boolean;
+  sectionTitleAlign?: Alignment;
+  headerAlign?: Alignment;
+  showLanguageBars?: boolean;
   // Precise numeric controls
   customMarginMm?: number;
   customFontSizePx?: number;
@@ -92,6 +106,7 @@ export interface LanguageItem {
   id: string;
   name: string;
   proficiency: string; // e.g. Native, Fluent, Intermediate, Basic
+  level?: number; // 1 to 5 (or 20% to 100%)
 }
 
 export interface ProjectItem {
@@ -247,6 +262,9 @@ export const resumeCustomizationSchema = z.object({
     showIcons: z.boolean().optional().default(true),
     photoShape: z.enum(['circle', 'rounded', 'square', 'hidden']).optional().default('circle'),
     showPageNumbers: z.boolean().optional().default(false),
+    sectionTitleAlign: z.enum(['left', 'center', 'right']).optional().default('left'),
+    headerAlign: z.enum(['left', 'center', 'right']).optional().default('left'),
+    showLanguageBars: z.boolean().optional().default(true),
     customMarginMm: z.number().min(5).max(35).optional().default(15),
     customFontSizePx: z.number().min(9).max(20).optional().default(13),
     customHeadingSizePx: z.number().min(12).max(30).optional().default(16),

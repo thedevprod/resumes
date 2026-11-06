@@ -9,6 +9,7 @@ import {
   getTextSizes,
   getHeaderStyles,
   getMarginStyle,
+  getLanguageFillPercentage,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -24,12 +25,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
-    style?.fontSize,
-    style?.headingSize,
-    style?.customFontSizePx,
-    style?.customHeadingSizePx
-  );
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
 
   const photoBorderRadius =
@@ -139,13 +135,21 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
             <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
-            <div className="flex flex-wrap gap-4 text-xs text-slate-700">
-              {languages.map((lang) => (
-                <span key={lang.id}>
-                  <strong className="font-semibold text-slate-900">{lang.name}:</strong>{' '}
-                  <span className="text-slate-500">{lang.proficiency}</span>
-                </span>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
+              {languages.map((lang) => {
+                const percent = getLanguageFillPercentage(lang);
+                return (
+                  <div key={lang.id} className="p-2 rounded border border-slate-200 space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="font-bold text-slate-900">{lang.name}</span>
+                      <span className="text-slate-500 text-[11px] font-medium">{lang.proficiency}</span>
+                    </div>
+                    <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: primaryColor }} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
         );
@@ -237,7 +241,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
             {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
           </p>
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-800 max-w-xl leading-relaxed ${baseTextSize}`} style={baseInlineStyle}>
+            <p className={`mt-3 text-slate-800 max-w-xl ${baseTextSize}`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}

@@ -17,14 +17,14 @@ export const PLAN_CONFIGS = {
     priceOneTime: 0,
     priceDisplay: '$0',
     billingType: 'free' as const,
-    description: 'Perfect for creating & exporting 1 professional resume.',
+    description: 'Create & export 1 professional resume for free.',
   },
   plus: {
     id: 'plus',
     name: 'Plus',
     maxResumes: 3,
-    priceOneTime: 1900, // $19.00 USD one-time
-    priceDisplay: '$19',
+    priceOneTime: 900, // $9.00 USD one-time
+    priceDisplay: '$9',
     billingType: 'one-time' as const,
     description: 'Target multiple roles with up to 3 specialized resumes. One-time payment, lifetime access.',
   },
@@ -32,23 +32,11 @@ export const PLAN_CONFIGS = {
     id: 'full',
     name: 'Full Unlimited',
     maxResumes: Infinity,
-    priceOneTime: 3900, // $39.00 USD one-time
-    priceDisplay: '$39',
+    priceOneTime: 1900, // $19.00 USD one-time
+    priceDisplay: '$19',
     billingType: 'one-time' as const,
     description: 'Unlimited resumes, priority rendering, and all current & future models. One-time payment, lifetime access.',
   },
-  business: {
-    id: 'business',
-    name: 'Business & Teams',
-    maxResumes: Infinity,
-    priceOneTime: null,
-    priceDisplay: 'Custom',
-    billingType: 'contact' as const,
-    description: 'Dedicated team accounts, multi-seat management, custom branding, and personalized support.',
-    supportEmail: 'thedevmoses@gmail.com',
-    supportWhatsapp: '+213770722942',
-    whatsappUrl: 'https://wa.me/213770722942?text=Hello%20cvlyom%20team%2C%20I%20am%20interested%20in%20the%20cvlyom%20Business%20plan',
-  },
 } as const;
 
-export type PlanType = 'free' | 'plus' | 'full' | 'business';
+export type PlanType = 'free' | 'plus' | 'full';

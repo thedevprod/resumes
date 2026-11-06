@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
-import { resumes } from '@/lib/db/schema';
+import { resumes, users } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
+import { PLAN_CONFIGS, PlanType } from '@/lib/stripe';
 
 export async function POST(
   req: NextRequest,
@@ -14,7 +15,46 @@ export async function POST(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  // Guests cannot create or duplicate persistent resumes
+  if (session.user.isGuest || session.user.id === 'guest') {
+    return NextResponse.json(
+      { error: 'Guests cannot duplicate resumes. Please sign in with Google.', isGuest: true },
+      { status: 403 }
+    );
+  }
+
   const db = getDb();
+
+  // 1. Enforce strict plan quota check on duplication
+  const [userRecord] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, session.user.id));
+
+  const userPlan = (userRecord?.plan || 'free') as PlanType;
+  const planConfig = PLAN_CONFIGS[userPlan] || PLAN_CONFIGS.free;
+
+  const existingResumes = await db
+    .select({ id: resumes.id })
+    .from(resumes)
+    .where(eq(resumes.userId, session.user.id));
+
+  if (existingResumes.length >= planConfig.maxResumes) {
+    return NextResponse.json(
+      {
+        error: `You have reached your limit of ${planConfig.maxResumes} resume${
+          planConfig.maxResumes > 1 ? 's' : ''
+        } on the ${planConfig.name} plan. Upgrade to duplicate or create more resumes!`,
+        planLimitReached: true,
+        currentPlan: userPlan,
+        currentCount: existingResumes.length,
+        maxAllowed: planConfig.maxResumes,
+      },
+      { status: 403 }
+    );
+  }
+
+  // 2. Fetch the original resume to clone
   const existing = await db
     .select()
     .from(resumes)
@@ -43,4 +83,3 @@ export async function POST(
   const [duplicated] = await db.select().from(resumes).where(eq(resumes.id, newId));
   return NextResponse.json({ resume: duplicated }, { status: 201 });
 }
-

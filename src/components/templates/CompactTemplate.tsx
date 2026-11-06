@@ -20,6 +20,7 @@ import {
   getTextSizes,
   getHeaderStyles,
   getMarginStyle,
+  getLanguageFillPercentage,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -34,12 +35,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
   const primaryColor = style?.primaryColor || '#0369a1';
   const dir = getDir(language);
 
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
-    style?.fontSize || 'sm',
-    style?.headingSize || 'sm',
-    style?.customFontSizePx,
-    style?.customHeadingSizePx
-  );
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const photoBorderRadius =
@@ -84,7 +80,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
                   </div>
                   {exp.description && (
                     <p
-                      className={`text-slate-800 whitespace-pre-line leading-snug text-xs mt-0.5`}
+                      className={`text-slate-800 whitespace-pre-line text-xs mt-0.5`}
                       style={baseInlineStyle}
                     >
                       {exp.description}
@@ -161,12 +157,21 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {showIcons && <Languages className="w-3.5 h-3.5 shrink-0" />}
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
-            <div className="flex flex-wrap gap-2 text-xs">
-              {languages.map((l) => (
-                <span key={l.id} className="text-slate-900 font-medium">
-                  <strong className="font-bold">{l.name}:</strong> <span className="text-slate-700">{l.proficiency}</span>
-                </span>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              {languages.map((l) => {
+                const percent = getLanguageFillPercentage(l);
+                return (
+                  <div key={l.id} className="p-1.5 rounded border border-slate-200 bg-slate-50/50 space-y-0.5">
+                    <div className="flex justify-between items-center text-[11px]">
+                      <span className="font-bold text-slate-900">{l.name}</span>
+                      <span className="text-slate-600 font-medium">{l.proficiency}</span>
+                    </div>
+                    <div className="h-1 w-full bg-slate-200 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: primaryColor }} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
         );
@@ -199,7 +204,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
                     )}
                   </div>
                   {proj.description && (
-                    <p className="text-xs text-slate-800 leading-snug" style={baseInlineStyle}>{proj.description}</p>
+                    <p className="text-xs text-slate-800" style={baseInlineStyle}>{proj.description}</p>
                   )}
                 </div>
               ))}
@@ -228,7 +233,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
                         {item.date && <span className="text-[10px] text-slate-700 font-semibold">{item.date}</span>}
                       </div>
                       {item.description && (
-                        <p className="text-xs text-slate-800 leading-snug" style={baseInlineStyle}>{item.description}</p>
+                        <p className="text-xs text-slate-800" style={baseInlineStyle}>{item.description}</p>
                       )}
                     </div>
                   ))}

@@ -21,6 +21,7 @@ import {
   getTextSizes,
   getHeaderStyles,
   getMarginStyle,
+  getLanguageFillPercentage,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -36,12 +37,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
-    style?.fontSize,
-    style?.headingSize,
-    style?.customFontSizePx,
-    style?.customHeadingSizePx
-  );
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
@@ -93,7 +89,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
                   </div>
                   {exp.description && (
                     <p
-                      className={`text-slate-800 whitespace-pre-line mt-1.5 leading-relaxed ${baseTextSize}`}
+                      className={`text-slate-800 whitespace-pre-line mt-1.5 ${baseTextSize}`}
                       style={baseInlineStyle}
                     >
                       {exp.description}
@@ -302,14 +298,22 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
               <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90">
                 {getSectionTitle('languages', language, customSectionTitles)}
               </h3>
-              <ul className="space-y-1.5 text-xs text-white/80">
-                {languages.map((lang) => (
-                  <li key={lang.id} className="flex justify-between items-center">
-                    <span className="font-bold text-white">{lang.name}</span>
-                    <span className="text-[11px] text-white/60">{lang.proficiency}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="space-y-2 text-xs text-white/80">
+                {languages.map((lang) => {
+                  const percent = getLanguageFillPercentage(lang);
+                  return (
+                    <div key={lang.id} className="space-y-0.5">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-white">{lang.name}</span>
+                        <span className="text-[10px] text-white/70">{lang.proficiency}</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-white/20 rounded-full overflow-hidden">
+                        <div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -325,7 +329,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
             {personalInfo.jobTitle || (language === 'ar' ? 'المصمم / المطور' : 'Creative Director / Specialist')}
           </p>
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-800 leading-relaxed ${baseTextSize}`} style={baseInlineStyle}>
+            <p className={`mt-3 text-slate-800 ${baseTextSize}`} style={baseInlineStyle}>
               {personalInfo.summary}
             </p>
           )}

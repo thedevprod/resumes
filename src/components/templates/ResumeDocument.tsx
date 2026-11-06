@@ -8,6 +8,10 @@ import { MinimalTemplate } from './MinimalTemplate';
 import { ExecutiveTemplate } from './ExecutiveTemplate';
 import { CompactTemplate } from './CompactTemplate';
 import { CreativeTemplate } from './CreativeTemplate';
+import { TechTemplate } from './TechTemplate';
+import { ElegantTemplate } from './ElegantTemplate';
+import { TimelineTemplate } from './TimelineTemplate';
+import { StartupTemplate } from './StartupTemplate';
 import { getFontFamilyClass, getFontFamilyCss, getDir } from '@/lib/utils/fonts';
 
 interface ResumeDocumentProps {
@@ -31,6 +35,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 }) => {
   const probeRef = useRef<HTMLDivElement>(null);
   const [pageCount, setPageCount] = useState<number>(1);
+  const [pageBreakOffsets, setPageBreakOffsets] = useState<number[]>([]);
 
   const dir = getDir(language);
   const fontClass = getFontFamilyClass(customization.style?.fontFamily || 'inter');
@@ -41,7 +46,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   const paperWidth = isLetter ? '215.9mm' : '210mm';
   const paperMinHeight = isLetter ? '279.4mm' : '297mm';
 
-  // Exact 96 DPI pixel height for pagination calculation
+  // Standard 96 DPI pixel height for pagination calculation
   const pageHeightPx = isLetter ? 1056 : 1123;
 
   const customLineHeight = customization.style?.customLineHeight;
@@ -65,23 +70,56 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       ? 'tracking-wide'
       : 'tracking-normal';
 
-  // Measure content height and calculate total pages dynamically
+  // Calculate clean page breaks that avoid slicing text or sections across page boundaries
   useEffect(() => {
     if (!probeRef.current) return;
 
-    const measureHeight = () => {
+    const measureAndPaginate = () => {
       if (!probeRef.current) return;
-      const height = probeRef.current.scrollHeight;
-      // Allow 15px threshold before splitting to 2nd page
-      const calculatedPages = Math.max(1, Math.ceil((height - 15) / pageHeightPx));
-      setPageCount(calculatedPages);
+
+      const probe = probeRef.current;
+      const breakables = Array.from(
+        probe.querySelectorAll<HTMLElement>('.resume-break-avoid, section')
+      );
+
+      // Collect offsets of each page break
+      const breaks: number[] = [0];
+      let currentBreakTop = 0;
+
+      while (currentBreakTop + pageHeightPx < probe.scrollHeight - 20) {
+        const targetPageEnd = currentBreakTop + pageHeightPx;
+
+        // Find the best break candidate: an element that ends before targetPageEnd
+        // or starts just after targetPageEnd
+        let bestBreakPoint = targetPageEnd;
+
+        for (const el of breakables) {
+          const elTop = el.offsetTop;
+          const elBottom = elTop + el.offsetHeight;
+
+          // If element crosses targetPageEnd
+          if (elTop > currentBreakTop + 100 && elTop < targetPageEnd && elBottom > targetPageEnd) {
+            // Push break point to before this element so it starts cleanly on the new page
+            bestBreakPoint = elTop;
+            break;
+          }
+        }
+
+        breaks.push(bestBreakPoint);
+        currentBreakTop = bestBreakPoint;
+      }
+
+      const totalCalculatedPages = Math.max(1, breaks.length);
+      setPageBreakOffsets(breaks);
+      setPageCount(totalCalculatedPages);
+
       if (onPageCountChange) {
-        onPageCountChange(calculatedPages);
+        onPageCountChange(totalCalculatedPages);
       }
     };
 
-    measureHeight();
-    const observer = new ResizeObserver(measureHeight);
+    measureAndPaginate();
+    const observer = new ResizeObserver(measureAndPaginate);
     observer.observe(probeRef.current);
 
     return () => observer.disconnect();
@@ -99,6 +137,14 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         return <CompactTemplate content={content} customization={customization} language={language} />;
       case 'creative':
         return <CreativeTemplate content={content} customization={customization} language={language} />;
+      case 'tech':
+        return <TechTemplate content={content} customization={customization} language={language} />;
+      case 'elegant':
+        return <ElegantTemplate content={content} customization={customization} language={language} />;
+      case 'timeline':
+        return <TimelineTemplate content={content} customization={customization} language={language} />;
+      case 'startup':
+        return <StartupTemplate content={content} customization={customization} language={language} />;
       case 'modern':
       default:
         return <ModernTemplate content={content} customization={customization} language={language} />;
@@ -112,7 +158,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     ...(customLetterSpacingEm !== undefined ? { letterSpacing: `${customLetterSpacingEm}em` } : {}),
   } as React.CSSProperties;
 
-  // Print mode: single continuous layout with browser page breaks
+  // Print mode: single continuous layout with browser print page breaks
   if (isPrint) {
     return (
       <div
@@ -125,6 +171,14 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           minHeight: 'auto',
         }}
       >
+        <style>{`
+          @media print {
+            .resume-break-avoid, section, div[class*="rounded"] {
+              break-inside: avoid !important;
+              page-break-inside: avoid !important;
+            }
+          }
+        `}</style>
         {renderTemplate()}
       </div>
     );
@@ -176,41 +230,45 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           )}
         </div>
       ) : (
-        // Multi-Page Real PDF Viewer: Discrete Sheets separated by real spacing gap
+        // Multi-Page Real PDF Viewer: Discrete Sheets with clean section-aware page breaks
         <div className="flex flex-col items-center gap-8 pb-12">
-          {Array.from({ length: pageCount }).map((_, pageIndex) => (
-            <div
-              key={`page-sheet-${pageIndex}`}
-              className="resume-paper-sheet bg-white shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-hidden relative select-text"
-              style={{
-                ...sharedRootStyle,
-                width: paperWidth,
-                height: `${pageHeightPx}px`,
-                minHeight: `${pageHeightPx}px`,
-                maxHeight: `${pageHeightPx}px`,
-              }}
-            >
-              {/* PDF Viewer Page Header Badge */}
-              <div className="absolute top-2.5 right-3 z-30 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-mono font-bold shadow-md select-none pointer-events-none">
-                Page {pageIndex + 1} of {pageCount}
-              </div>
+          {Array.from({ length: pageCount }).map((_, pageIndex) => {
+            const currentOffset = pageBreakOffsets[pageIndex] ?? pageIndex * pageHeightPx;
 
-              {/* Seamless Vertical Slice: Shifting view to page slice without repeating content */}
+            return (
               <div
+                key={`page-sheet-${pageIndex}`}
+                className="resume-paper-sheet bg-white shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-hidden relative select-text"
                 style={{
-                  transform: `translateY(-${pageIndex * pageHeightPx}px)`,
-                  transformOrigin: 'top center',
+                  ...sharedRootStyle,
+                  width: paperWidth,
+                  height: `${pageHeightPx}px`,
+                  minHeight: `${pageHeightPx}px`,
+                  maxHeight: `${pageHeightPx}px`,
                 }}
               >
-                {renderTemplate()}
-              </div>
+                {/* PDF Viewer Page Header Badge */}
+                <div className="absolute top-2.5 right-3 z-30 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-mono font-bold shadow-md select-none pointer-events-none">
+                  Page {pageIndex + 1} of {pageCount}
+                </div>
 
-              {/* Footer Page Number */}
-              <div className="absolute bottom-2 right-4 text-[10px] text-slate-500 font-mono select-none pointer-events-none z-30">
-                {pageIndex + 1} / {pageCount}
+                {/* Vertical Slice shifted to the clean break point without slicing text lines */}
+                <div
+                  style={{
+                    transform: `translateY(-${currentOffset}px)`,
+                    transformOrigin: 'top center',
+                  }}
+                >
+                  {renderTemplate()}
+                </div>
+
+                {/* Footer Page Number */}
+                <div className="absolute bottom-2 right-4 text-[10px] text-slate-500 font-mono select-none pointer-events-none z-30">
+                  {pageIndex + 1} / {pageCount}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

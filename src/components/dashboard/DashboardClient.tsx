@@ -30,9 +30,6 @@ import {
   X,
   AlertTriangle,
   CreditCard,
-  Mail,
-  MessageCircle,
-  Building2,
 } from 'lucide-react';
 
 interface DashboardClientProps {
@@ -169,6 +166,34 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
       desc: 'High-impact typographic layout with generous whitespace',
       previewClass: 'border border-slate-300',
     },
+    {
+      id: 'tech',
+      category: 'tech',
+      name: 'Developer Terminal',
+      desc: 'Code comments, monospace tags & developer aesthetic',
+      previewClass: 'bg-slate-900 border-s-4 border-s-emerald-400',
+    },
+    {
+      id: 'elegant',
+      category: 'corporate',
+      name: 'Academic & Editorial',
+      desc: 'Luxury serif typography with symmetrical divider rules',
+      previewClass: 'border-b-2 border-indigo-700 bg-slate-50',
+    },
+    {
+      id: 'timeline',
+      category: 'creative',
+      name: 'Visual Timeline',
+      desc: 'Chronological timeline rail connecting milestone nodes',
+      previewClass: 'border-s-4 border-s-teal-600',
+    },
+    {
+      id: 'startup',
+      category: 'corporate',
+      name: 'Startup & Product',
+      desc: 'High-impact header banner with metric callout badges',
+      previewClass: 'bg-slate-900 border-t-4 border-t-orange-500',
+    },
   ];
 
   const filteredCreateModels =
@@ -214,13 +239,24 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
   };
 
   const handleDuplicate = async (id: string) => {
+    if (isLimitReached) {
+      setShowUpgradeModal(true);
+      return;
+    }
     try {
       const res = await fetch(`/api/resumes/${id}/duplicate`, { method: 'POST' });
-      if (!res.ok) throw new Error('Duplicate failed');
       const data = await res.json();
+      if (!res.ok) {
+        if (data.planLimitReached) {
+          setShowUpgradeModal(true);
+          return;
+        }
+        throw new Error(data.error || 'Duplicate failed');
+      }
       setResumes([data.resume, ...resumes]);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Duplicate error:', err);
+      alert(err.message || 'Error duplicating resume');
     }
   };
 
@@ -265,12 +301,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
         {/* User profile & actions */}
         <div className="flex items-center gap-3">
           {/* Plan Pill */}
-          {plan === 'business' ? (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">
-              <Building2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Business & Teams (Unlimited)</span>
-            </div>
-          ) : plan === 'full' ? (
+          {plan === 'full' ? (
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-900 border border-purple-200">
               <Crown className="w-3.5 h-3.5 text-purple-600" />
               <span>Full Plan (Lifetime • Unlimited)</span>
@@ -670,7 +701,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
       {/* Upgrade Subscription Modal */}
       {showUpgradeModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-5xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative my-8 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative my-8 animate-in fade-in zoom-in-95 duration-200">
             {/* Close Button */}
             <button
               onClick={() => setShowUpgradeModal(false)}
@@ -680,7 +711,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
             </button>
 
             {/* Modal Header */}
-            <div className="text-center max-w-xl mx-auto mb-6">
+            <div className="text-center max-w-lg mx-auto mb-6">
               <div className="flex justify-center mb-3">
                 <img src="/icon.png" alt="cvlyom" className="w-12 h-12 rounded-2xl object-contain shadow-xs" />
               </div>
@@ -692,12 +723,12 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                 Upgrade Your cvlyom Account
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-2">
-                Pay once with zero recurring monthly or yearly fees. Enjoy lifetime access to your resumes, premium templates, and high-resolution PDF exports.
+                Affordable, one-time payment with zero recurring monthly or yearly fees. Enjoy lifetime access to your resumes, all models, and vector PDF exports.
               </p>
             </div>
 
-            {/* Plans Grid: 4 Tiers */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Plans Grid: 3 Tiers */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* 1. Free Tier */}
               <div
                 className={`rounded-2xl p-5 border flex flex-col justify-between transition-all ${
@@ -770,7 +801,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     )}
                   </div>
                   <div className="flex items-baseline gap-1 my-3">
-                    <span className="text-3xl font-black text-slate-950">$19</span>
+                    <span className="text-3xl font-black text-slate-950">$9</span>
                     <span className="text-xs text-blue-600 font-bold">one-time</span>
                   </div>
                   <p className="text-xs text-slate-600 mb-4">
@@ -787,7 +818,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-blue-600 shrink-0 stroke-[2.5]" />
-                      <span>All 6 Premium Models</span>
+                      <span>All Premium Models</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-blue-600 shrink-0 stroke-[2.5]" />
@@ -816,7 +847,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                         ? 'Connecting to Stripe...'
                         : plan === 'plus'
                         ? 'Current Active Plan'
-                        : 'Upgrade to Plus ($19)'}
+                        : 'Upgrade to Plus ($9)'}
                     </span>
                   </button>
                 </div>
@@ -843,11 +874,11 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     )}
                   </div>
                   <div className="flex items-baseline gap-1 my-3">
-                    <span className="text-3xl font-black text-slate-950">$39</span>
+                    <span className="text-3xl font-black text-slate-950">$19</span>
                     <span className="text-xs text-purple-600 font-bold">one-time</span>
                   </div>
                   <p className="text-xs text-slate-600 mb-4">
-                    Unlimited resumes and lifetime access to every new model and feature.
+                    Unlimited resumes and lifetime access to every current & future model.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-700">
                     <li className="flex items-center gap-2">
@@ -889,82 +920,9 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                         ? 'Connecting to Stripe...'
                         : plan === 'full'
                         ? 'Current Active Plan'
-                        : 'Upgrade to Full ($39)'}
+                        : 'Upgrade to Full ($19)'}
                     </span>
                   </button>
-                </div>
-              </div>
-
-              {/* 4. Business & Teams Tier */}
-              <div
-                className={`rounded-2xl p-5 border-2 flex flex-col justify-between transition-all relative ${
-                  plan === 'business'
-                    ? 'border-emerald-600 bg-emerald-50/40 shadow-md ring-2 ring-emerald-500/20'
-                    : 'border-emerald-300 bg-white hover:border-emerald-500 shadow-sm'
-                }`}
-              >
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-black uppercase tracking-wider shadow-sm whitespace-nowrap">
-                  Organizations
-                </div>
-                <div>
-                  <div className="flex justify-between items-center mb-1 mt-1">
-                    <span className="text-xs font-black text-emerald-700 uppercase tracking-wider">Business</span>
-                    {plan === 'business' && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        Current
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-baseline gap-1 my-3">
-                    <span className="text-3xl font-black text-slate-950">Custom</span>
-                    <span className="text-xs text-emerald-600 font-bold">tailored</span>
-                  </div>
-                  <p className="text-xs text-slate-600 mb-4">
-                    For recruitment agencies, universities, and enterprise teams.
-                  </p>
-                  <ul className="space-y-2 text-xs text-slate-700">
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                      <span><strong>Multi-Seat Team Access</strong></span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                      <span>Custom Corporate Templates</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                      <span>Bulk Resume Generation & Export</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                      <span>Dedicated Account Manager</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-                      <span>Priority SLA & VIP Support</span>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* Direct Support Contact Buttons */}
-                <div className="mt-6 pt-3 border-t border-slate-100 space-y-2">
-                  <a
-                    href="mailto:thedevmoses@gmail.com?subject=cvlyom%20Business%20Inquiry"
-                    className="w-full py-2 px-2.5 rounded-xl font-bold text-[11px] bg-slate-900 hover:bg-slate-800 text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs"
-                  >
-                    <Mail className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                    <span className="truncate">thedevmoses@gmail.com</span>
-                  </a>
-
-                  <a
-                    href="https://wa.me/213770722942?text=Hello%20cvlyom%20team%2C%20I%20am%20interested%20in%20the%20cvlyom%20Business%20plan"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-2 px-2.5 rounded-xl font-bold text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>WhatsApp: +213770722942</span>
-                  </a>
                 </div>
               </div>
             </div>
@@ -987,20 +945,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
             <span>•</span>
             <span>Universal Multilingual Resume Maker</span>
           </div>
-          <div className="flex items-center gap-4 flex-wrap justify-center">
-            <a href="mailto:thedevmoses@gmail.com" className="hover:text-slate-900 transition-colors">
-              Business: thedevmoses@gmail.com
-            </a>
-            <span>•</span>
-            <a
-              href="https://wa.me/213770722942?text=Hello%20cvlyom%20team"
-              target="_blank"
-              rel="noreferrer"
-              className="text-emerald-600 hover:text-emerald-700 font-medium transition-colors"
-            >
-              WhatsApp: +213770722942
-            </a>
-            <span>•</span>
+          <div className="flex items-center gap-4">
             <Link href="/privacy" className="hover:text-slate-900 transition-colors">
               Privacy Policy
             </Link>
@@ -1009,7 +954,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
               Terms of Service
             </Link>
             <span>•</span>
-            <span>© 2026 cvlyom.online</span>
+            <span>© 2026 cvlyom.online. All rights reserved.</span>
           </div>
         </div>
       </footer>

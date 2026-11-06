@@ -15,6 +15,7 @@ import {
   HeaderStyle,
   PhotoShape,
   TemplateId,
+  Alignment,
 } from '@/lib/types/resume';
 import {
   Layout,
@@ -27,6 +28,9 @@ import {
   Sliders,
   Eye,
   EyeOff,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
 } from 'lucide-react';
 
 const PRESET_COLORS = [
@@ -100,6 +104,34 @@ export const ThemeCustomizer: React.FC = () => {
       name: 'Clean Minimalist',
       desc: 'High-Impact Whitespace & Typography',
       previewClass: 'border border-slate-300',
+    },
+    {
+      id: 'tech',
+      category: 'tech',
+      name: 'Developer Terminal',
+      desc: 'Code Comments & Terminal Aesthetic',
+      previewClass: 'bg-slate-900 border-s-4 border-s-emerald-400',
+    },
+    {
+      id: 'elegant',
+      category: 'corporate',
+      name: 'Academic & Editorial',
+      desc: 'Luxury Serif with Symmetrical Rules',
+      previewClass: 'border-b-2 border-indigo-700 bg-slate-50',
+    },
+    {
+      id: 'timeline',
+      category: 'creative',
+      name: 'Visual Timeline',
+      desc: 'Connected Chronological Milestones',
+      previewClass: 'border-s-4 border-s-teal-600',
+    },
+    {
+      id: 'startup',
+      category: 'corporate',
+      name: 'Startup & Product',
+      desc: 'High-Impact Header & Metric Badges',
+      previewClass: 'bg-slate-900 border-t-4 border-t-orange-500',
     },
   ];
 
@@ -329,6 +361,36 @@ export const ThemeCustomizer: React.FC = () => {
             {style.showIcons !== false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
             <span>{style.showIcons !== false ? 'Icons Visible' : 'Icons Hidden'}</span>
           </button>
+        </div>
+
+        {/* Section Title Placement & Alignment */}
+        <div className="pt-2 border-t border-slate-100 space-y-1.5">
+          <span className="text-[11px] font-bold text-slate-700 block">Section Title Placement</span>
+          <div className="grid grid-cols-3 gap-2 text-xs">
+            {[
+              { id: 'left', label: 'Left', icon: AlignLeft },
+              { id: 'center', label: 'Middle', icon: AlignCenter },
+              { id: 'right', label: 'Right', icon: AlignRight },
+            ].map((align) => {
+              const Icon = align.icon;
+              const isSelected = (style.sectionTitleAlign || 'left') === align.id;
+              return (
+                <button
+                  key={align.id}
+                  type="button"
+                  onClick={() => updateStyle({ sectionTitleAlign: align.id as Alignment })}
+                  className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    isSelected
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{align.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

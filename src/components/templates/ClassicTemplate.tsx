@@ -1,6 +1,20 @@
+'use client';
+
 import React from 'react';
 import { ResumeContent, ResumeCustomization, ResumeLanguage } from '@/lib/types/resume';
-import { Mail, Phone, MapPin, Globe, ExternalLink, Briefcase, GraduationCap, Code2, Languages, FolderGit2, Sparkles } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Globe,
+  ExternalLink,
+  Briefcase,
+  GraduationCap,
+  Code2,
+  Languages,
+  FolderGit2,
+  Sparkles,
+} from 'lucide-react';
 import { getDir } from '@/lib/utils/fonts';
 import {
   getSectionTitle,
@@ -9,6 +23,7 @@ import {
   getTextSizes,
   getHeaderStyles,
   getMarginStyle,
+  getLanguageFillPercentage,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -24,13 +39,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
   const dir = getDir(language);
 
   const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(
-    style?.fontSize,
-    style?.headingSize,
-    style?.customFontSizePx,
-    style?.customHeadingSizePx
-  );
-
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
 
   const photoBorderRadius =
@@ -51,7 +60,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-5">
+          <section key="experience" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -61,7 +70,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="relative">
+                <div key={exp.id} className="relative resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
                     <span className="font-bold text-slate-950 text-sm">{exp.position}</span>
                     <span className="text-xs text-slate-700 font-semibold">
@@ -69,11 +78,13 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
                     </span>
                   </div>
                   <div className="flex justify-between text-xs text-slate-700 mb-1">
-                    <span className="font-bold" style={{ color: primaryColor }}>{exp.company}</span>
+                    <span className="font-bold" style={{ color: primaryColor }}>
+                      {exp.company}
+                    </span>
                     {exp.location && <span className="font-medium text-slate-600">{exp.location}</span>}
                   </div>
                   {exp.description && (
-                    <p className={`text-slate-800 whitespace-pre-line leading-relaxed ${baseTextSize}`} style={baseInlineStyle}>
+                    <p className={`text-slate-800 whitespace-pre-line ${baseTextSize}`} style={baseInlineStyle}>
                       {exp.description}
                     </p>
                   )}
@@ -86,7 +97,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-5">
+          <section key="education" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -96,20 +107,19 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id}>
+                <div key={edu.id} className="resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
-                    <span className="font-bold text-slate-950 text-sm">
-                      {edu.degree} {edu.field && `• ${edu.field}`}
-                    </span>
+                    <span className="font-bold text-slate-950 text-sm">{edu.degree}</span>
                     <span className="text-xs text-slate-700 font-semibold">
                       {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-slate-700 mb-1" style={{ color: primaryColor }}>
-                    {edu.institution}
+                  <div className="text-xs font-semibold text-slate-700 mb-1">
+                    <span style={{ color: primaryColor }}>{edu.institution}</span>
+                    {edu.field && <span> • {edu.field}</span>}
                   </div>
                   {edu.description && (
-                    <p className={`text-slate-800 whitespace-pre-line ${baseTextSize}`} style={baseInlineStyle}>
+                    <p className={`text-slate-800 ${baseTextSize}`} style={baseInlineStyle}>
                       {edu.description}
                     </p>
                   )}
@@ -122,7 +132,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-5">
+          <section key="skills" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -147,7 +157,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'languages':
         if (!languages || languages.length === 0) return null;
         return (
-          <section key="languages" className="mb-5">
+          <section key="languages" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -155,13 +165,25 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {showIcons && <Languages className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
-            <div className="flex flex-wrap gap-4 text-xs">
-              {languages.map((lang) => (
-                <div key={lang.id} className="flex items-center gap-1.5">
-                  <span className="font-bold text-slate-950">{lang.name}:</span>
-                  <span className="text-slate-700 font-medium">{lang.proficiency}</span>
-                </div>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              {languages.map((lang) => {
+                const percent = getLanguageFillPercentage(lang);
+                return (
+                  <div key={lang.id} className="p-2 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="font-bold text-slate-950">{lang.name}</span>
+                      <span className="text-[11px] text-slate-600 font-medium">{lang.proficiency}</span>
+                    </div>
+                    {/* Fill Bar */}
+                    <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${percent}%`, backgroundColor: primaryColor }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
         );
@@ -169,7 +191,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-5">
+          <section key="projects" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -179,27 +201,26 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id}>
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-slate-950 text-sm flex items-center gap-1.5">
-                      <span>{proj.title}</span>
-                      {proj.url && (
-                        <a href={proj.url} target="_blank" rel="noreferrer" className="text-blue-700 hover:text-blue-900 font-semibold">
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </span>
+                <div key={proj.id} className="resume-break-avoid">
+                  <div className="flex items-center justify-between flex-wrap">
+                    <span className="font-bold text-slate-950 text-sm">{proj.title}</span>
+                    {proj.url && (
+                      <span className="text-xs text-blue-700 flex items-center gap-1 font-medium">
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>{proj.url}</span>
+                      </span>
+                    )}
                   </div>
                   {proj.description && (
-                    <p className={`text-slate-800 mt-0.5 leading-relaxed ${baseTextSize}`} style={baseInlineStyle}>
+                    <p className={`text-slate-800 mt-0.5 ${baseTextSize}`} style={baseInlineStyle}>
                       {proj.description}
                     </p>
                   )}
                   {proj.technologies && proj.technologies.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {proj.technologies.map((tech, idx) => (
-                        <span key={idx} className="text-[10px] text-slate-700 font-bold px-1.5 py-0.2 rounded bg-slate-100 border border-slate-200">
-                          #{tech}
+                    <div className="flex flex-wrap gap-1 mt-1 text-[11px] text-slate-600 font-semibold">
+                      {proj.technologies.map((tech, i) => (
+                        <span key={i} className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                          {tech}
                         </span>
                       ))}
                     </div>
@@ -213,30 +234,28 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'custom':
         if (!customSections || customSections.length === 0) return null;
         return (
-          <div key="custom" className="space-y-4">
-            {customSections.map((section) => (
-              <section key={section.id} className="mb-5">
+          <>
+            {customSections.map((sec) => (
+              <section key={sec.id} className="mb-5 resume-break-avoid">
                 <h2
                   className={`${headingTextSize} ${headerStyleResult.className}`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
-                  <span>{section.title}</span>
+                  <span>{sec.title}</span>
                 </h2>
                 <div className={itemGap}>
-                  {section.items.map((item) => (
-                    <div key={item.id}>
-                      <div className="flex justify-between items-baseline flex-wrap">
+                  {sec.items.map((item) => (
+                    <div key={item.id} className="resume-break-avoid">
+                      <div className="flex justify-between items-baseline">
                         <span className="font-bold text-slate-950 text-sm">{item.title}</span>
-                        {item.date && (
-                          <span className="text-xs text-slate-700 font-semibold">{item.date}</span>
-                        )}
+                        {item.date && <span className="text-xs text-slate-700 font-semibold">{item.date}</span>}
                       </div>
                       {item.subtitle && (
-                        <div className="text-xs font-bold text-slate-700 mb-0.5">{item.subtitle}</div>
+                        <div className="text-xs font-semibold text-slate-700">{item.subtitle}</div>
                       )}
                       {item.description && (
-                        <p className={`text-slate-800 whitespace-pre-line leading-relaxed ${baseTextSize}`} style={baseInlineStyle}>
+                        <p className={`text-slate-800 whitespace-pre-line ${baseTextSize}`} style={baseInlineStyle}>
                           {item.description}
                         </p>
                       )}
@@ -245,7 +264,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
                 </div>
               </section>
             ))}
-          </div>
+          </>
         );
 
       default:
@@ -256,71 +275,68 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
   return (
     <div
       dir={dir}
-      className="resume-paper w-full min-h-[297mm] bg-white text-slate-900 shadow-md"
-      style={marginStyle}
+      className="w-full bg-white text-slate-900 box-border text-start"
+      style={{ ...marginStyle, ...baseInlineStyle }}
     >
-      {/* Centered Classic Header */}
-      <header className="text-center pb-5 mb-5 border-b-2 border-slate-300">
-        {showPhoto && (
-          <div className="flex justify-center mb-3">
+      {/* Header */}
+      <header className="border-b-2 border-slate-300 pb-5 mb-5">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+          {showPhoto && (
             <img
               src={personalInfo.avatarUrl}
               alt={personalInfo.fullName}
-              className={`w-24 h-24 object-cover border-2 shadow-sm ${photoBorderRadius}`}
-              style={{ borderColor: primaryColor }}
+              className={`w-20 h-20 object-cover border-2 border-slate-300 shadow-xs shrink-0 ${photoBorderRadius}`}
             />
-          </div>
-        )}
-        <h1 className="text-3xl font-black text-slate-950 tracking-tight">
-          {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
-        </h1>
-        <p className="text-sm font-bold tracking-wide uppercase mt-1" style={{ color: primaryColor }}>
-          {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
-        </p>
+          )}
 
-        {/* Contact Line */}
-        <div className="flex justify-center flex-wrap gap-x-4 gap-y-1 text-xs text-slate-800 font-medium mt-3">
-          {personalInfo.email && (
-            <span className="flex items-center gap-1">
-              <Mail className="w-3.5 h-3.5 text-slate-700 shrink-0" />
-              <span>{personalInfo.email}</span>
-            </span>
-          )}
-          {personalInfo.phone && (
-            <span className="flex items-center gap-1">
-              <Phone className="w-3.5 h-3.5 text-slate-700 shrink-0" />
-              <span dir="ltr">{personalInfo.phone}</span>
-            </span>
-          )}
-          {personalInfo.location && (
-            <span className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-slate-700 shrink-0" />
-              <span>{personalInfo.location}</span>
-            </span>
-          )}
-          {personalInfo.website && (
-            <span className="flex items-center gap-1">
-              <Globe className="w-3.5 h-3.5 text-slate-700 shrink-0" />
-              <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline font-semibold text-blue-700">
-                {personalInfo.website.replace(/^https?:\/\//, '')}
-              </a>
-            </span>
-          )}
+          <div className="flex-1 text-center sm:text-start">
+            <h1 className="text-3xl font-black tracking-tight text-slate-950">
+              {personalInfo.fullName}
+            </h1>
+            <div className="text-base font-bold mt-1" style={{ color: primaryColor }}>
+              {personalInfo.jobTitle}
+            </div>
+
+            {/* Contact Details */}
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3 text-xs text-slate-700 font-semibold">
+              {personalInfo.email && (
+                <span className="flex items-center gap-1">
+                  <Mail className="w-3.5 h-3.5 text-slate-500" />
+                  <span>{personalInfo.email}</span>
+                </span>
+              )}
+              {personalInfo.phone && (
+                <span className="flex items-center gap-1">
+                  <Phone className="w-3.5 h-3.5 text-slate-500" />
+                  <span>{personalInfo.phone}</span>
+                </span>
+              )}
+              {personalInfo.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                  <span>{personalInfo.location}</span>
+                </span>
+              )}
+              {personalInfo.website && (
+                <span className="flex items-center gap-1">
+                  <Globe className="w-3.5 h-3.5 text-slate-500" />
+                  <span>{personalInfo.website}</span>
+                </span>
+              )}
+            </div>
+          </div>
         </div>
 
+        {/* Summary */}
         {personalInfo.summary && (
-          <p className={`mt-3 text-slate-800 max-w-2xl mx-auto italic leading-relaxed ${baseTextSize}`} style={baseInlineStyle}>
+          <p className={`mt-3 text-slate-800 max-w-2xl mx-auto sm:mx-0 italic ${baseTextSize}`} style={baseInlineStyle}>
             {personalInfo.summary}
           </p>
         )}
       </header>
 
-      {/* Sections */}
-      <div className="space-y-4">
-        {sectionOrder
-          .filter((k) => k !== 'personal')
-          .map((k) => renderSection(k))}
-      </div>
+      {/* Ordered Sections */}
+      <div>{sectionOrder.map((secKey) => renderSection(secKey))}</div>
     </div>
   );
 };
