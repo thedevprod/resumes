@@ -3,6 +3,7 @@ import { getServerSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { resumes, users } from '@/lib/db/schema';
 import { eq, desc } from 'drizzle-orm';
+import { PlanType } from '@/lib/stripe';
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
 
 export default async function DashboardPage() {
@@ -18,7 +19,7 @@ export default async function DashboardPage() {
     .select()
     .from(users)
     .where(eq(users.id, session.user.id));
-  const userPlan = (userRecord?.plan || 'free') as 'free' | 'plus' | 'full';
+  const userPlan = (userRecord?.plan || 'free') as PlanType;
 
   // Enforce user row isolation: user_id == session.user.id
   const userResumes = await db

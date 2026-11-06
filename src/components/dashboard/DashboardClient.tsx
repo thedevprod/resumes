@@ -30,6 +30,9 @@ import {
   X,
   AlertTriangle,
   CreditCard,
+  Mail,
+  MessageCircle,
+  Building2,
 } from 'lucide-react';
 
 interface DashboardClientProps {
@@ -50,7 +53,6 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
   const [isCreating, setIsCreating] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [billingPeriod, setBillingPeriod] = useState<'month' | 'year'>('month');
   const [isCheckingOut, setIsCheckingOut] = useState<string | null>(null);
   const [upgradeSuccessMessage, setUpgradeSuccessMessage] = useState<string | null>(null);
 
@@ -99,7 +101,6 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           plan: targetPlan,
-          billingPeriod,
         }),
       });
 
@@ -264,10 +265,15 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
         {/* User profile & actions */}
         <div className="flex items-center gap-3">
           {/* Plan Pill */}
-          {plan === 'full' ? (
+          {plan === 'business' ? (
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">
+              <Building2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Business & Teams (Unlimited)</span>
+            </div>
+          ) : plan === 'full' ? (
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-900 border border-purple-200">
               <Crown className="w-3.5 h-3.5 text-purple-600" />
-              <span>Full Plan (Unlimited)</span>
+              <span>Full Plan (Lifetime • Unlimited)</span>
             </div>
           ) : plan === 'plus' ? (
             <button
@@ -275,7 +281,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
               className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5 text-blue-600" />
-              <span>Plus Plan ({resumes.length}/3) • Upgrade</span>
+              <span>Plus ({resumes.length}/3) • Upgrade to Full</span>
             </button>
           ) : (
             <button
@@ -421,19 +427,26 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
 
         {/* Resumes Grid */}
         {resumes.length === 0 ? (
-          <div className="text-center py-16 px-4 bg-white border border-dashed border-slate-300 rounded-2xl max-w-md mx-auto space-y-4">
-            <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-              <FileText className="w-6 h-6" />
+          <div className="text-center py-16 px-6 bg-white border border-dashed border-slate-300 rounded-3xl max-w-lg mx-auto space-y-5 shadow-xs">
+            <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mx-auto shadow-inner">
+              <FileText className="w-8 h-8 stroke-[1.75]" />
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-800">{t.noResumesYet}</h3>
-              <p className="text-xs text-slate-500 mt-1">Start by creating an Arabic, English or French resume.</p>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-extrabold text-slate-900">{t.noResumesYet}</h3>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                {uiLanguage === 'ar'
+                  ? 'لم تقم بإنشاء أي سيرة ذاتية حتى الآن. ابدأ الآن باختيار لغة ونموذج تصميم مناسب لمجالك المهني!'
+                  : uiLanguage === 'fr'
+                  ? "Vous n'avez aucun CV pour le moment. Commencez dès maintenant en choisissant un modèle adapté à votre profil !"
+                  : 'You have not created any resumes yet. Start fresh by choosing a tailored model and your preferred language!'}
+              </p>
             </div>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl transition-all shadow-sm cursor-pointer"
             >
-              {t.createYourFirst}
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>{t.createYourFirst}</span>
             </button>
           </div>
         ) : (
@@ -657,7 +670,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
       {/* Upgrade Subscription Modal */}
       {showUpgradeModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative my-8 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-5xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative my-8 animate-in fade-in zoom-in-95 duration-200">
             {/* Close Button */}
             <button
               onClick={() => setShowUpgradeModal(false)}
@@ -667,53 +680,24 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
             </button>
 
             {/* Modal Header */}
-            <div className="text-center max-w-lg mx-auto mb-6">
+            <div className="text-center max-w-xl mx-auto mb-6">
               <div className="flex justify-center mb-3">
                 <img src="/icon.png" alt="cvlyom" className="w-12 h-12 rounded-2xl object-contain shadow-xs" />
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-3">
-                <Crown className="w-4 h-4 text-blue-600" />
-                <span>cvlyom Plans</span>
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <span>Strict One-Time Purchase • Lifetime Access</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Unlock More Resumes & Power
+                Upgrade Your cvlyom Account
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-2">
-                The free tier allows 1 active resume. Upgrade to create multiple tailored resumes for different roles and industries.
+                Pay once with zero recurring monthly or yearly fees. Enjoy lifetime access to your resumes, premium templates, and high-resolution PDF exports.
               </p>
-
-              {/* Billing Cycle Switcher */}
-              <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl mt-4 border border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setBillingPeriod('month')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    billingPeriod === 'month'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Monthly Billing
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBillingPeriod('year')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-                    billingPeriod === 'year'
-                      ? 'bg-blue-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span>Yearly Billing</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500 text-white font-black">
-                    Save ~35%
-                  </span>
-                </button>
-              </div>
             </div>
 
-            {/* Plans Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Plans Grid: 4 Tiers */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* 1. Free Tier */}
               <div
                 className={`rounded-2xl p-5 border flex flex-col justify-between transition-all ${
@@ -773,7 +757,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     : 'border-blue-400/80 bg-white hover:border-blue-600 shadow-sm'
                 }`}
               >
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm whitespace-nowrap">
                   Most Popular
                 </div>
                 <div>
@@ -786,15 +770,11 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     )}
                   </div>
                   <div className="flex items-baseline gap-1 my-3">
-                    <span className="text-3xl font-black text-slate-950">
-                      {billingPeriod === 'year' ? '$39' : '$4.99'}
-                    </span>
-                    <span className="text-xs text-slate-500 font-medium">
-                      /{billingPeriod === 'year' ? 'year' : 'month'}
-                    </span>
+                    <span className="text-3xl font-black text-slate-950">$19</span>
+                    <span className="text-xs text-blue-600 font-bold">one-time</span>
                   </div>
                   <p className="text-xs text-slate-600 mb-4">
-                    Target different industries with up to 3 specialized resumes.
+                    Target different roles with up to 3 specialized resumes.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-700">
                     <li className="flex items-center gap-2">
@@ -812,6 +792,10 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     <li className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-blue-600 shrink-0 stroke-[2.5]" />
                       <span>Full Customization Controls</span>
+                    </li>
+                    <li className="flex items-center gap-2 text-emerald-700 font-semibold">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                      <span>Lifetime Access (No Subscriptions)</span>
                     </li>
                   </ul>
                 </div>
@@ -832,7 +816,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                         ? 'Connecting to Stripe...'
                         : plan === 'plus'
                         ? 'Current Active Plan'
-                        : 'Upgrade to Plus'}
+                        : 'Upgrade to Plus ($19)'}
                     </span>
                   </button>
                 </div>
@@ -846,7 +830,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     : 'border-purple-300 bg-white hover:border-purple-500 shadow-sm'
                 }`}
               >
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm whitespace-nowrap">
                   Best Value
                 </div>
                 <div>
@@ -859,15 +843,11 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     )}
                   </div>
                   <div className="flex items-baseline gap-1 my-3">
-                    <span className="text-3xl font-black text-slate-950">
-                      {billingPeriod === 'year' ? '$79' : '$9.99'}
-                    </span>
-                    <span className="text-xs text-slate-500 font-medium">
-                      /{billingPeriod === 'year' ? 'year' : 'month'}
-                    </span>
+                    <span className="text-3xl font-black text-slate-950">$39</span>
+                    <span className="text-xs text-purple-600 font-bold">one-time</span>
                   </div>
                   <p className="text-xs text-slate-600 mb-4">
-                    Unlimited resumes and early access to every new design and export capability.
+                    Unlimited resumes and lifetime access to every new model and feature.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-700">
                     <li className="flex items-center gap-2">
@@ -885,6 +865,10 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     <li className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-purple-600 shrink-0 stroke-[2.5]" />
                       <span>Priority High-Res Rendering</span>
+                    </li>
+                    <li className="flex items-center gap-2 text-emerald-700 font-semibold">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                      <span>Lifetime Access (No Subscriptions)</span>
                     </li>
                   </ul>
                 </div>
@@ -905,9 +889,82 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                         ? 'Connecting to Stripe...'
                         : plan === 'full'
                         ? 'Current Active Plan'
-                        : 'Upgrade to Full'}
+                        : 'Upgrade to Full ($39)'}
                     </span>
                   </button>
+                </div>
+              </div>
+
+              {/* 4. Business & Teams Tier */}
+              <div
+                className={`rounded-2xl p-5 border-2 flex flex-col justify-between transition-all relative ${
+                  plan === 'business'
+                    ? 'border-emerald-600 bg-emerald-50/40 shadow-md ring-2 ring-emerald-500/20'
+                    : 'border-emerald-300 bg-white hover:border-emerald-500 shadow-sm'
+                }`}
+              >
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-black uppercase tracking-wider shadow-sm whitespace-nowrap">
+                  Organizations
+                </div>
+                <div>
+                  <div className="flex justify-between items-center mb-1 mt-1">
+                    <span className="text-xs font-black text-emerald-700 uppercase tracking-wider">Business</span>
+                    {plan === 'business' && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                        Current
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-baseline gap-1 my-3">
+                    <span className="text-3xl font-black text-slate-950">Custom</span>
+                    <span className="text-xs text-emerald-600 font-bold">tailored</span>
+                  </div>
+                  <p className="text-xs text-slate-600 mb-4">
+                    For recruitment agencies, universities, and enterprise teams.
+                  </p>
+                  <ul className="space-y-2 text-xs text-slate-700">
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                      <span><strong>Multi-Seat Team Access</strong></span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                      <span>Custom Corporate Templates</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                      <span>Bulk Resume Generation & Export</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                      <span>Dedicated Account Manager</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                      <span>Priority SLA & VIP Support</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Direct Support Contact Buttons */}
+                <div className="mt-6 pt-3 border-t border-slate-100 space-y-2">
+                  <a
+                    href="mailto:thedevmoses@gmail.com?subject=cvlyom%20Business%20Inquiry"
+                    className="w-full py-2 px-2.5 rounded-xl font-bold text-[11px] bg-slate-900 hover:bg-slate-800 text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                    <span className="truncate">thedevmoses@gmail.com</span>
+                  </a>
+
+                  <a
+                    href="https://wa.me/213770722942?text=Hello%20cvlyom%20team%2C%20I%20am%20interested%20in%20the%20cvlyom%20Business%20plan"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full py-2 px-2.5 rounded-xl font-bold text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>WhatsApp: +213770722942</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -915,7 +972,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
             {/* Modal Bottom Security Notice */}
             <div className="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Safe & encrypted payments processed directly by Stripe. Cancel anytime from your account.</span>
+              <span>Safe & encrypted one-time payment processed directly by Stripe. No recurring billing, no renewals.</span>
             </div>
           </div>
         </div>
@@ -930,7 +987,20 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
             <span>•</span>
             <span>Universal Multilingual Resume Maker</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 flex-wrap justify-center">
+            <a href="mailto:thedevmoses@gmail.com" className="hover:text-slate-900 transition-colors">
+              Business: thedevmoses@gmail.com
+            </a>
+            <span>•</span>
+            <a
+              href="https://wa.me/213770722942?text=Hello%20cvlyom%20team"
+              target="_blank"
+              rel="noreferrer"
+              className="text-emerald-600 hover:text-emerald-700 font-medium transition-colors"
+            >
+              WhatsApp: +213770722942
+            </a>
+            <span>•</span>
             <Link href="/privacy" className="hover:text-slate-900 transition-colors">
               Privacy Policy
             </Link>
@@ -939,7 +1009,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
               Terms of Service
             </Link>
             <span>•</span>
-            <span>© 2026 cvlyom.online. All rights reserved.</span>
+            <span>© 2026 cvlyom.online</span>
           </div>
         </div>
       </footer>

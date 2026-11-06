@@ -34,8 +34,7 @@ export async function POST(req: NextRequest) {
         const session = event.data.object;
         const userId = session.client_reference_id || session.metadata?.userId;
         const plan = session.metadata?.plan || 'plus';
-        const customerId = session.customer;
-        const subscriptionId = session.subscription;
+        const customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id;
 
         if (userId) {
           await db
@@ -43,44 +42,9 @@ export async function POST(req: NextRequest) {
             .set({
               plan,
               stripeCustomerId: customerId || null,
-              stripeSubscriptionId: subscriptionId || null,
-              subscriptionStatus: 'active',
+              subscriptionStatus: 'lifetime',
             })
             .where(eq(users.id, userId));
-        }
-        break;
-      }
-
-      case 'customer.subscription.deleted': {
-        const subscription = event.data.object;
-        const customerId = subscription.customer;
-
-        if (customerId) {
-          await db
-            .update(users)
-            .set({
-              plan: 'free',
-              subscriptionStatus: 'canceled',
-            })
-            .where(eq(users.stripeCustomerId, customerId));
-        }
-        break;
-      }
-
-      case 'customer.subscription.updated': {
-        const subscription = event.data.object;
-        const customerId = subscription.customer;
-        const status = subscription.status;
-
-        if (customerId) {
-          const plan = status === 'active' ? subscription.metadata?.plan || 'plus' : 'free';
-          await db
-            .update(users)
-            .set({
-              plan,
-              subscriptionStatus: status,
-            })
-            .where(eq(users.stripeCustomerId, customerId));
         }
         break;
       }
@@ -96,4 +60,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 });
   }
 }
-

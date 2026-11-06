@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
   if (session.user.isGuest || session.user.id === 'guest') {
     return NextResponse.json(
-      { error: 'Guests cannot purchase subscriptions. Please sign in with Google first.' },
+      { error: 'Guests cannot purchase upgrades. Please sign in with Google first.' },
       { status: 403 }
     );
   }
@@ -18,36 +18,37 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
     const plan: PlanType = body.plan;
-    const billingPeriod: 'month' | 'year' = body.billingPeriod === 'year' ? 'year' : 'month';
 
     if (plan !== 'plus' && plan !== 'full') {
-      return NextResponse.json({ error: 'Invalid plan selected.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid plan selected. Only Plus and Full one-time purchases are available via checkout.' },
+        { status: 400 }
+      );
     }
 
     const config = PLAN_CONFIGS[plan];
-    const unitAmount = billingPeriod === 'year' ? config.priceYearly : config.priceMonthly;
-    const interval = billingPeriod === 'year' ? 'year' : 'month';
+    if (!config.priceOneTime) {
+      return NextResponse.json({ error: 'Invalid plan pricing.' }, { status: 400 });
+    }
 
     const origin = req.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'https://cvlyom.online';
 
+    // Strict One-Time Purchase Checkout Session (No recurring subscription)
     const checkoutSession = await stripe.checkout.sessions.create({
-      mode: 'subscription',
+      mode: 'payment',
       customer_email: session.user.email,
       client_reference_id: session.user.id,
       line_items: [
         {
           price_data: {
             currency: 'usd',
-            unit_amount: unitAmount,
-            recurring: {
-              interval,
-            },
+            unit_amount: config.priceOneTime,
             product_data: {
-              name: `cvlyom ${config.name} Plan (${billingPeriod === 'year' ? 'Yearly' : 'Monthly'})`,
+              name: `cvlyom ${config.name} (One-Time Lifetime Access)`,
               description:
                 plan === 'plus'
-                  ? 'Manage up to 3 resumes with unlimited vector PDF downloads and premium templates.'
-                  : 'Unlimited resume management, priority rendering, and all current & future templates.',
+                  ? 'One-time payment for lifetime access: manage up to 3 resumes with unlimited vector PDF exports.'
+                  : 'One-time payment for lifetime access: unlimited resumes, all models, priority rendering, and future updates.',
             },
           },
           quantity: 1,
@@ -56,13 +57,7 @@ export async function POST(req: NextRequest) {
       metadata: {
         userId: session.user.id,
         plan,
-        billingPeriod,
-      },
-      subscription_data: {
-        metadata: {
-          userId: session.user.id,
-          plan,
-        },
+        purchaseType: 'one-time-lifetime',
       },
       success_url: `${origin}/dashboard?session_id={CHECKOUT_SESSION_ID}&upgrade=success`,
       cancel_url: `${origin}/dashboard?upgrade=cancelled`,
@@ -77,4 +72,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-

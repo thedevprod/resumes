@@ -451,23 +451,41 @@ export const LandingClient: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="h-16 border-t border-slate-800/80 flex items-center justify-between px-6 sm:px-12 text-xs text-slate-500">
-        <div className="flex items-center gap-2.5">
-          <img src="/icon.png" alt="cvlyom" className="w-6 h-6 rounded-lg object-contain" />
-          <span className="font-bold text-slate-300">cvlyom</span>
-          <span>•</span>
-          <span>Universal Multilingual Resume Maker</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link href="/privacy" className="hover:text-slate-300 transition-colors">
-            Privacy Policy
-          </Link>
-          <span>•</span>
-          <Link href="/terms" className="hover:text-slate-300 transition-colors">
-            Terms of Service
-          </Link>
-          <span className="hidden sm:inline">•</span>
-          <span className="hidden sm:inline">© 2026 cvlyom.online. All rights reserved.</span>
+      <footer className="border-t border-slate-800/80 py-8 px-6 sm:px-12 text-xs text-slate-500">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <img src="/icon.png" alt="cvlyom" className="w-6 h-6 rounded-lg object-contain" />
+            <span className="font-bold text-slate-300">cvlyom</span>
+            <span>•</span>
+            <span>Universal Multilingual Resume Maker</span>
+          </div>
+          <div className="flex items-center gap-4 flex-wrap justify-center">
+            <a
+              href="mailto:thedevmoses@gmail.com?subject=cvlyom%20Business%20Inquiry"
+              className="text-slate-400 hover:text-white transition-colors"
+            >
+              Business: thedevmoses@gmail.com
+            </a>
+            <span>•</span>
+            <a
+              href="https://wa.me/213770722942?text=Hello%20cvlyom%20team"
+              target="_blank"
+              rel="noreferrer"
+              className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
+            >
+              WhatsApp: +213770722942
+            </a>
+            <span>•</span>
+            <Link href="/privacy" className="hover:text-slate-300 transition-colors">
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <Link href="/terms" className="hover:text-slate-300 transition-colors">
+              Terms of Service
+            </Link>
+            <span className="hidden sm:inline">•</span>
+            <span className="hidden sm:inline">© 2026 cvlyom.online</span>
+          </div>
         </div>
       </footer>
     </div>

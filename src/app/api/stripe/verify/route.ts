@@ -17,12 +17,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing sessionId' }, { status: 400 });
     }
 
-    const checkoutSession = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ['subscription'],
-    });
+    const checkoutSession = await stripe.checkout.sessions.retrieve(sessionId);
 
-    if (checkoutSession.status !== 'complete') {
-      return NextResponse.json({ error: 'Checkout session not completed' }, { status: 400 });
+    // Verify session completion and paid status for one-time payment
+    if (checkoutSession.status !== 'complete' || checkoutSession.payment_status !== 'paid') {
+      return NextResponse.json({ error: 'Checkout session not paid or completed' }, { status: 400 });
     }
 
     const targetUserId = checkoutSession.client_reference_id || checkoutSession.metadata?.userId;
@@ -31,8 +30,10 @@ export async function POST(req: NextRequest) {
     }
 
     const plan = checkoutSession.metadata?.plan || 'plus';
-    const customerId = typeof checkoutSession.customer === 'string' ? checkoutSession.customer : checkoutSession.customer?.id;
-    const subscriptionId = typeof checkoutSession.subscription === 'string' ? checkoutSession.subscription : checkoutSession.subscription?.id;
+    const customerId =
+      typeof checkoutSession.customer === 'string'
+        ? checkoutSession.customer
+        : checkoutSession.customer?.id;
 
     const db = getDb();
     await db
@@ -40,19 +41,17 @@ export async function POST(req: NextRequest) {
       .set({
         plan,
         stripeCustomerId: customerId || null,
-        stripeSubscriptionId: subscriptionId || null,
-        subscriptionStatus: 'active',
+        subscriptionStatus: 'lifetime',
       })
       .where(eq(users.id, session.user.id));
 
     return NextResponse.json({
       success: true,
       plan,
-      subscriptionStatus: 'active',
+      subscriptionStatus: 'lifetime',
     });
   } catch (err: any) {
     console.error('Error verifying Stripe checkout session:', err);
     return NextResponse.json({ error: err.message || 'Verification failed' }, { status: 500 });
   }
 }
-
