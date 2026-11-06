@@ -73,7 +73,7 @@ export default function TermsPage() {
               <div className="p-4 rounded-xl bg-slate-950 border border-blue-500/30 space-y-2">
                 <span className="text-xs font-bold text-blue-400 uppercase tracking-wider block">Plus Plan</span>
                 <div className="text-2xl font-black text-white">$9 <span className="text-xs text-slate-400 font-normal">one-time</span></div>
-                <p className="text-xs text-slate-400">Manage up to 3 active resumes with unlimited PDF downloads and all 10 models.</p>
+                <p className="text-xs text-slate-400">Manage up to 3 active resumes with unlimited PDF downloads and all 35 master models.</p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-950 border border-purple-500/30 space-y-2">
@@ -83,7 +83,7 @@ export default function TermsPage() {
               </div>
             </div>
             <p className="text-slate-300 text-xs">
-              <strong>No hidden rebilling:</strong> You will never be charged a monthly, quarterly, or annual fee. Transactions are processed securely via Stripe.
+              <strong>No hidden rebilling:</strong> You will never be charged a monthly, quarterly, or annual fee. Transactions are processed securely via PayPal.
             </p>
           </div>
 

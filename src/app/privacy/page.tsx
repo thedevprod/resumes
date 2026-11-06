@@ -77,7 +77,7 @@ export default function PrivacyPage() {
                 <strong className="text-slate-100">Resume Content:</strong> Professional titles, work history, education history, skills, languages, projects, and avatar photos that you explicitly type or upload into the resume editor.
               </li>
               <li>
-                <strong className="text-slate-100">Billing Data:</strong> For one-time plan upgrades (Plus or Full), payments are processed by Stripe. We do NOT store credit card numbers, CVVs, or bank details on our servers.
+                <strong className="text-slate-100">Billing Data:</strong> For one-time plan upgrades (Plus or Full), payments are processed securely by PayPal. We do NOT store credit card numbers, CVVs, or financial accounts on our servers.
               </li>
               <li>
                 <strong className="text-slate-100">Technical Session Cookies:</strong> HttpOnly secure session cookies required solely for user authentication and CSRF token protection.

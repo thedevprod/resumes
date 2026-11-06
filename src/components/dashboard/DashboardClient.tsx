@@ -71,18 +71,20 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
   const maxResumes = planConfig.maxResumes;
   const isLimitReached = resumes.length >= maxResumes;
 
-  // On mount: check for Stripe Checkout return
+  // On mount: check for PayPal Checkout return
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get('session_id');
+    const token = params.get('token'); // PayPal v2 Orders returns ?token={ORDER_ID}
+    const sessionId = params.get('session_id'); // Backwards compatibility
+    const orderId = token || sessionId;
     const upgrade = params.get('upgrade');
 
-    if (sessionId && upgrade === 'success') {
-      fetch('/api/stripe/verify', {
+    if (orderId && upgrade === 'success') {
+      fetch('/api/paypal/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId }),
+        body: JSON.stringify({ orderId }),
       })
         .then((res) => res.json())
         .then((data) => {
@@ -101,7 +103,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
   const handleStartCheckout = async (targetPlan: 'plus' | 'full') => {
     setIsCheckingOut(targetPlan);
     try {
-      const res = await fetch('/api/stripe/checkout', {
+      const res = await fetch('/api/paypal/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -111,14 +113,14 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to start Stripe checkout');
+        throw new Error(data.error || 'Failed to start PayPal checkout');
       }
 
       if (data.url) {
         window.location.href = data.url;
       }
     } catch (err: any) {
-      alert(err.message || 'Error redirecting to Stripe payment');
+      alert(err.message || 'Error redirecting to PayPal payment');
       setIsCheckingOut(null);
     }
   };
@@ -842,7 +844,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
-                      <span>All 10 Models</span>
+                      <span>All 35 Master Models</span>
                     </div>
                   </div>
                 </div>
@@ -870,7 +872,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
-                      <span>All 10 Models</span>
+                      <span>All 35 Master Models</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
@@ -887,7 +889,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                         : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                       }`}
                   >
-                    {isCheckingOut === 'plus' ? 'Opening...' : 'Upgrade to Plus ($9)'}
+                    {isCheckingOut === 'plus' ? 'Opening PayPal...' : 'Pay with PayPal ($9)'}
                   </button>
                 </div>
               </div>
@@ -908,7 +910,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
-                      <span>All 10 Models</span>
+                      <span>All 35 Master Models</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
@@ -925,10 +927,17 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                         : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                       }`}
                   >
-                    {isCheckingOut === 'full' ? 'Opening...' : 'Get Full Lifetime ($19)'}
+                    {isCheckingOut === 'full' ? 'Opening PayPal...' : 'Pay with PayPal ($19)'}
                   </button>
                 </div>
               </div>
+            </div>
+
+            {/* Payment security info */}
+            <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 font-medium">
+              <span>🔒 Encrypted 256-bit checkout via PayPal</span>
+              <span>•</span>
+              <span>Supports PayPal, Visa, Mastercard, AMEX</span>
             </div>
 
             {/* Explicit Consent Box for Checkout */}

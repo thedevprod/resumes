@@ -98,7 +98,7 @@ export default function RefundPage() {
                 <a href="https://wa.me/213770722942" target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">+213 770 72 29 42</a>
               </div>
               <p className="text-slate-400 pt-1">
-                Please include the email address used during Stripe checkout and a brief note explaining the issue so we can improve our service.
+                Please include the email address used during PayPal checkout and a brief note explaining the issue so we can improve our service.
               </p>
             </div>
           </div>
@@ -113,8 +113,8 @@ export default function RefundPage() {
               Once your refund request is approved:
             </p>
             <ul className="list-disc list-inside mt-2 space-y-1 text-slate-300 ps-2">
-              <li>Refunds are initiated immediately via our payment processor, Stripe.</li>
-              <li>Funds typically appear on your original payment card within <strong>5 to 10 business days</strong>, depending on your card issuer&apos;s processing schedule.</li>
+              <li>Refunds are initiated immediately via our payment processor, PayPal.</li>
+              <li>Funds typically appear on your original payment source within <strong>3 to 5 business days</strong>, depending on PayPal and your card issuer&apos;s processing schedule.</li>
               <li>Upon refund completion, your account plan returns to the Free tier. Any existing resumes exceeding the Free quota (1 resume) will remain in read-only status.</li>
             </ul>
           </div>
