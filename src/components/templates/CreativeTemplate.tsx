@@ -61,9 +61,9 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-5 resume-break-avoid">
+          <section key="experience" data-section-key="experience" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Briefcase className="w-4 h-4 shrink-0" />}
@@ -73,7 +73,8 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
               {workExperience.map((exp) => (
                 <div
                   key={exp.id}
-                  className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-slate-300 transition-all resume-break-avoid"
+                  data-break-id={`exp-${exp.id}`}
+                  className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-slate-300 transition-all resume-card resume-break-avoid"
                 >
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-black text-slate-950 text-sm">{exp.position}</h3>
@@ -104,9 +105,9 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-5 resume-break-avoid">
+          <section key="education" data-section-key="education" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
@@ -114,7 +115,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="p-3 rounded-xl border border-slate-200 bg-white shadow-2xs resume-break-avoid">
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="p-3 rounded-xl border border-slate-200 bg-white shadow-2xs resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
                     <h3 className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -136,9 +137,9 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-5 resume-break-avoid">
+          <section key="projects" data-section-key="projects" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
@@ -148,7 +149,8 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
               {projects.map((proj) => (
                 <div
                   key={proj.id}
-                  className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between"
+                  data-break-id={`proj-${proj.id}`}
+                  className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between resume-card resume-break-avoid"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -186,14 +188,14 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
         return (
           <div key="custom" className="space-y-4">
             {customSections.map((section) => (
-              <section key={section.id} className="mb-5">
-                <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-5 resume-section">
+                <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
                   <span>{section.title}</span>
                 </h2>
                 <div className={itemGap}>
                   {section.items.map((item) => (
-                    <div key={item.id} className="p-3 rounded-xl border border-slate-100 bg-white">
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className="p-3 rounded-xl border border-slate-100 bg-white resume-card resume-break-avoid">
                       <div className="flex justify-between items-baseline">
                         <span className="font-bold text-slate-900 text-sm">{item.title}</span>
                         {item.date && <span className="text-xs text-slate-500">{item.date}</span>}
@@ -275,8 +277,8 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
 
           {/* Skills Section */}
           {skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) && (
-            <div>
-              <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90">
+            <div data-break-id="sidebar-skills" className="resume-card resume-break-avoid">
+              <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90 resume-section-header">
                 {getSectionTitle('skills', language, customSectionTitles)}
               </h3>
               <div className="flex flex-wrap gap-1.5">
@@ -294,8 +296,8 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
 
           {/* Languages Section */}
           {languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) && (
-            <div>
-              <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90">
+            <div data-break-id="sidebar-languages" className="resume-card resume-break-avoid">
+              <h3 className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b border-white/20 text-white/90 resume-section-header">
                 {getSectionTitle('languages', language, customSectionTitles)}
               </h3>
               <div className="space-y-2 text-xs text-white/80">

@@ -48,16 +48,16 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-5 resume-break-avoid">
+          <section key="experience" data-section-key="experience" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="resume-break-avoid">
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
                     <span className="font-bold text-slate-950 text-sm">{exp.position}</span>
                     <span className="text-xs text-slate-700 font-mono font-semibold">
@@ -82,16 +82,16 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-5 resume-break-avoid">
+          <section key="education" data-section-key="education" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="resume-break-avoid">
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
                     <span className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -113,8 +113,8 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-5 resume-break-avoid">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+          <section key="skills" data-section-key="skills" data-break-id="section-skills" className="mb-5 resume-section resume-card resume-break-avoid">
+            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
             </h2>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">
@@ -131,15 +131,15 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'languages':
         if (!languages || languages.length === 0) return null;
         return (
-          <section key="languages" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+          <section key="languages" data-section-key="languages" className="mb-5 resume-section">
+            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
               {languages.map((lang) => {
                 const percent = getLanguageFillPercentage(lang);
                 return (
-                  <div key={lang.id} className="p-2 rounded border border-slate-200 space-y-1">
+                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className="p-2 rounded border border-slate-200 space-y-1 resume-card resume-break-avoid">
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-slate-900">{lang.name}</span>
                       <span className="text-slate-500 text-[11px] font-medium">{lang.proficiency}</span>
@@ -157,13 +157,13 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+          <section key="projects" data-section-key="projects" className="mb-5 resume-section">
+            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id}>
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="resume-card resume-break-avoid">
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
                       <span>{proj.title}</span>
@@ -193,13 +193,13 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
         return (
           <div key="custom" className="space-y-4">
             {customSections.map((section) => (
-              <section key={section.id} className="mb-5">
-                <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-5 resume-section">
+                <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
                   <span>{section.title}</span>
                 </h2>
                 <div className={itemGap}>
                   {section.items.map((item) => (
-                    <div key={item.id}>
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className="resume-card resume-break-avoid">
                       <div className="flex justify-between items-baseline flex-wrap">
                         <span className="font-bold text-slate-900 text-sm">{item.title}</span>
                         {item.date && (

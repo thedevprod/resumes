@@ -60,9 +60,9 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-6 resume-break-avoid">
+          <section key="experience" data-section-key="experience" className="mb-6 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Milestone className="w-4 h-4 shrink-0" />}
@@ -71,7 +71,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
             {/* Timeline Rail */}
             <div className={`relative ${dir === 'rtl' ? 'border-r-2 pr-4 mr-2' : 'border-l-2 pl-4 ml-2'} border-slate-200 ${itemGap}`}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="relative resume-break-avoid pb-2">
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="relative resume-card resume-break-avoid pb-2">
                   {/* Timeline Node Dot */}
                   <div
                     className={`absolute ${dir === 'rtl' ? '-right-[23px]' : '-left-[23px]'} top-1 w-3.5 h-3.5 rounded-full border-2 border-white shadow-xs`}
@@ -100,9 +100,9 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-6 resume-break-avoid">
+          <section key="education" data-section-key="education" className="mb-6 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
@@ -111,7 +111,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
             {/* Timeline Rail */}
             <div className={`relative ${dir === 'rtl' ? 'border-r-2 pr-4 mr-2' : 'border-l-2 pl-4 ml-2'} border-slate-200 ${itemGap}`}>
               {education.map((edu) => (
-                <div key={edu.id} className="relative resume-break-avoid pb-1">
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="relative resume-card resume-break-avoid pb-1">
                   {/* Node Dot */}
                   <div
                     className={`absolute ${dir === 'rtl' ? '-right-[23px]' : '-left-[23px]'} top-1 w-3.5 h-3.5 rounded-full border-2 border-white shadow-xs bg-slate-400`}
@@ -140,9 +140,9 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-6 resume-break-avoid">
+          <section key="skills" data-section-key="skills" data-break-id="section-skills" className="mb-6 resume-section resume-card resume-break-avoid">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Award className="w-4 h-4 shrink-0" />}
@@ -169,9 +169,9 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'languages':
         if (!languages || languages.length === 0) return null;
         return (
-          <section key="languages" className="mb-6 resume-break-avoid">
+          <section key="languages" data-section-key="languages" className="mb-6 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <LangIcon className="w-4 h-4 shrink-0" />}
@@ -181,7 +181,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
               {languages.map((lang) => {
                 const percent = getLanguageFillPercentage(lang);
                 return (
-                  <div key={lang.id} className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1">
+                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1 resume-card resume-break-avoid">
                     <div className="flex justify-between items-center text-xs font-bold">
                       <span className="text-slate-900">{lang.name}</span>
                       <span className="text-[11px] text-slate-600">{lang.proficiency}</span>
@@ -203,9 +203,9 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-6 resume-break-avoid">
+          <section key="projects" data-section-key="projects" className="mb-6 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
@@ -213,7 +213,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id} className="p-3 rounded-lg border border-slate-200 bg-slate-50/50 resume-break-avoid">
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="p-3 rounded-lg border border-slate-200 bg-slate-50/50 resume-card resume-break-avoid">
                   <div className="flex items-center justify-between flex-wrap">
                     <span className="font-bold text-slate-950 text-sm">{proj.title}</span>
                     {proj.url && (
@@ -239,9 +239,9 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
         return (
           <>
             {customSections.map((sec) => (
-              <section key={sec.id} className="mb-6 resume-break-avoid">
+              <section key={sec.id} data-section-key={`custom-${sec.id}`} className="mb-6 resume-section">
                 <h2
-                  className={`${headingTextSize} ${headerStyleResult.className}`}
+                  className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
@@ -249,7 +249,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
                 </h2>
                 <div className={itemGap}>
                   {sec.items.map((item) => (
-                    <div key={item.id} className="p-2.5 rounded-lg border border-slate-200 bg-white resume-break-avoid">
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className="p-2.5 rounded-lg border border-slate-200 bg-white resume-card resume-break-avoid">
                       <div className="flex justify-between items-baseline">
                         <span className="font-bold text-slate-950 text-sm">{item.title}</span>
                         {item.date && <span className="text-xs text-slate-600">{item.date}</span>}

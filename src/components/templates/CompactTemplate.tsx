@@ -58,9 +58,9 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-3 resume-break-avoid">
+          <section key="experience" data-section-key="experience" className="mb-3 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Briefcase className="w-3.5 h-3.5 shrink-0" />}
@@ -68,7 +68,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className="space-y-2">
               {workExperience.map((exp) => (
-                <div key={exp.id} className="resume-break-avoid">
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <span className="font-bold text-slate-950 text-xs">
                       {exp.position} <span className="font-bold" style={{ color: primaryColor }}>• {exp.company}</span>
@@ -95,9 +95,9 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-3 resume-break-avoid">
+          <section key="education" data-section-key="education" className="mb-3 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <GraduationCap className="w-3.5 h-3.5 shrink-0" />}
@@ -105,7 +105,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className="space-y-1.5">
               {education.map((edu) => (
-                <div key={edu.id} className="flex justify-between items-baseline flex-wrap gap-1 resume-break-avoid">
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="flex justify-between items-baseline flex-wrap gap-1 resume-card resume-break-avoid">
                   <div>
                     <span className="font-bold text-slate-950 text-xs">
                       {edu.degree} {edu.field && `in ${edu.field}`}
@@ -124,9 +124,9 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-3">
+          <section key="skills" data-section-key="skills" data-break-id="section-skills" className="mb-3 resume-section resume-card resume-break-avoid">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Code2 className="w-3.5 h-3.5 shrink-0" />}
@@ -149,9 +149,9 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'languages':
         if (!languages || languages.length === 0) return null;
         return (
-          <section key="languages" className="mb-3">
+          <section key="languages" data-section-key="languages" className="mb-3 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Languages className="w-3.5 h-3.5 shrink-0" />}
@@ -161,7 +161,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {languages.map((l) => {
                 const percent = getLanguageFillPercentage(l);
                 return (
-                  <div key={l.id} className="p-1.5 rounded border border-slate-200 bg-slate-50/50 space-y-0.5">
+                  <div key={l.id} data-break-id={`lang-${l.id}`} className="p-1.5 rounded border border-slate-200 bg-slate-50/50 space-y-0.5 resume-card resume-break-avoid">
                     <div className="flex justify-between items-center text-[11px]">
                       <span className="font-bold text-slate-900">{l.name}</span>
                       <span className="text-slate-600 font-medium">{l.proficiency}</span>
@@ -179,9 +179,9 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-3">
+          <section key="projects" data-section-key="projects" className="mb-3 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <FolderGit2 className="w-3.5 h-3.5 shrink-0" />}
@@ -189,7 +189,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className="space-y-1.5">
               {projects.map((proj) => (
-                <div key={proj.id}>
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="resume-card resume-break-avoid">
                   <div className="flex items-center gap-1.5">
                     <span className="font-bold text-slate-950 text-xs">{proj.title}</span>
                     {proj.url && (
@@ -217,9 +217,9 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
         return (
           <div key="custom" className="space-y-3">
             {customSections.map((section) => (
-              <section key={section.id} className="mb-3">
+              <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-3 resume-section">
                 <h2
-                  className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
+                  className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
                   {showIcons && <Sparkles className="w-3.5 h-3.5 shrink-0" />}
@@ -227,7 +227,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
                 </h2>
                 <div className="space-y-1.5">
                   {section.items.map((item) => (
-                    <div key={item.id}>
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className="resume-card resume-break-avoid">
                       <div className="flex justify-between items-baseline text-xs">
                         <span className="font-bold text-slate-950">{item.title}</span>
                         {item.date && <span className="text-[10px] text-slate-700 font-semibold">{item.date}</span>}

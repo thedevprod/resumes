@@ -41,3 +41,4 @@ export const OpenCookieSettingsButton: React.FC<Props> = ({
     </button>
   );
 };
+

@@ -61,9 +61,9 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-5 resume-break-avoid">
+          <section key="experience" data-section-key="experience" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} font-mono`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} font-mono`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Terminal className="w-4 h-4 shrink-0" />}
@@ -71,7 +71,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="p-3 rounded-lg border border-slate-200/90 bg-slate-50/50 resume-break-avoid">
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="p-3 rounded-lg border border-slate-200/90 bg-slate-50/50 resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <span className="font-bold text-slate-950 font-mono text-xs">{exp.position}</span>
                     <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-800">
@@ -96,9 +96,9 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-5 resume-break-avoid">
+          <section key="education" data-section-key="education" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} font-mono`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} font-mono`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
@@ -106,7 +106,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="p-2.5 rounded-lg border border-slate-200/80 bg-white resume-break-avoid">
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="p-2.5 rounded-lg border border-slate-200/80 bg-white resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
                     <span className="font-bold text-slate-950 font-mono text-xs">{edu.degree}</span>
                     <span className="text-[11px] text-slate-600 font-mono">
@@ -131,9 +131,9 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-5 resume-break-avoid">
+          <section key="skills" data-section-key="skills" data-break-id="section-skills" className="mb-5 resume-section resume-card resume-break-avoid">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} font-mono`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} font-mono`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Cpu className="w-4 h-4 shrink-0" />}
@@ -158,9 +158,9 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
       case 'languages':
         if (!languages || languages.length === 0) return null;
         return (
-          <section key="languages" className="mb-5 resume-break-avoid">
+          <section key="languages" data-section-key="languages" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} font-mono`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} font-mono`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <LangIcon className="w-4 h-4 shrink-0" />}
@@ -170,7 +170,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
               {languages.map((lang) => {
                 const percent = getLanguageFillPercentage(lang);
                 return (
-                  <div key={lang.id} className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1">
+                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1 resume-card resume-break-avoid">
                     <div className="flex justify-between items-center text-xs font-mono font-bold">
                       <span className="text-slate-950">{lang.name}</span>
                       <span className="text-[11px] font-semibold text-slate-600">
@@ -194,9 +194,9 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-5 resume-break-avoid">
+          <section key="projects" data-section-key="projects" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className} font-mono`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} font-mono`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
@@ -204,7 +204,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id} className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/40 resume-break-avoid">
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/40 resume-card resume-break-avoid">
                   <div className="flex items-center justify-between flex-wrap">
                     <span className="font-bold text-slate-950 font-mono text-xs">{proj.title}</span>
                     {proj.url && (
@@ -239,9 +239,9 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
         return (
           <>
             {customSections.map((sec) => (
-              <section key={sec.id} className="mb-5 resume-break-avoid">
+              <section key={sec.id} data-section-key={`custom-${sec.id}`} className="mb-5 resume-section">
                 <h2
-                  className={`${headingTextSize} ${headerStyleResult.className} font-mono`}
+                  className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} font-mono`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
@@ -249,7 +249,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
                 </h2>
                 <div className={itemGap}>
                   {sec.items.map((item) => (
-                    <div key={item.id} className="p-2.5 rounded-lg border border-slate-200 bg-white resume-break-avoid">
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className="p-2.5 rounded-lg border border-slate-200 bg-white resume-card resume-break-avoid">
                       <div className="flex justify-between items-baseline">
                         <span className="font-bold text-slate-950 font-mono text-xs">{item.title}</span>
                         {item.date && <span className="text-[11px] text-slate-600 font-mono">{item.date}</span>}

@@ -60,9 +60,9 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-5 resume-break-avoid">
+          <section key="experience" data-section-key="experience" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Briefcase className="w-4 h-4 shrink-0" />}
@@ -70,7 +70,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="relative border-s-2 ps-3.5 resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="relative border-s-2 ps-3.5 resume-card resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-bold text-slate-950 text-sm tracking-tight">{exp.position}</h3>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
@@ -100,9 +100,9 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-5 resume-break-avoid">
+          <section key="education" data-section-key="education" className="mb-5 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
@@ -110,7 +110,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="relative border-s-2 ps-3.5 resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="relative border-s-2 ps-3.5 resume-card resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -134,8 +134,8 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-5 resume-break-avoid">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+          <section key="skills" data-section-key="skills" data-break-id="section-skills" className="mb-5 resume-section resume-card resume-break-avoid">
+            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               {showIcons && <Award className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
             </h2>
@@ -166,8 +166,8 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       case 'languages':
         if (!languages || languages.length === 0) return null;
         return (
-          <section key="languages" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+          <section key="languages" data-section-key="languages" className="mb-5 resume-section">
+            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               {showIcons && <Languages className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
@@ -175,7 +175,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
               {languages.map((lang) => {
                 const percent = getLanguageFillPercentage(lang);
                 return (
-                  <div key={lang.id} className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1">
+                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1 resume-card resume-break-avoid">
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-slate-800">{lang.name}</span>
                       <span className="text-slate-500 text-[11px] font-semibold">{lang.proficiency}</span>
@@ -193,14 +193,14 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-5">
-            <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+          <section key="projects" data-section-key="projects" className="mb-5 resume-section">
+            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id} className="border-s-2 ps-3.5" style={{ borderColor: `${primaryColor}25` }}>
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="border-s-2 ps-3.5 resume-card resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-center">
                     <h3 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
                       <span>{proj.title}</span>
@@ -237,14 +237,14 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         return (
           <div key="custom" className="space-y-4">
             {customSections.map((section) => (
-              <section key={section.id} className="mb-5">
-                <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+              <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-5 resume-section">
+                <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
                   <span>{section.title}</span>
                 </h2>
                 <div className={itemGap}>
                   {section.items.map((item) => (
-                    <div key={item.id} className="border-s-2 ps-3.5" style={{ borderColor: `${primaryColor}25` }}>
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className="border-s-2 ps-3.5 resume-card resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
                       <div className="flex justify-between items-baseline flex-wrap">
                         <span className="font-bold text-slate-950 text-sm">{item.title}</span>
                         {item.date && (

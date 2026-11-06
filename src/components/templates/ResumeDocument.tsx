@@ -35,7 +35,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 }) => {
   const probeRef = useRef<HTMLDivElement>(null);
   const [pageCount, setPageCount] = useState<number>(1);
-  const [pageBreakOffsets, setPageBreakOffsets] = useState<number[]>([0]);
+  const [elementSpacers, setElementSpacers] = useState<Record<string, number>>({});
 
   const dir = getDir(language);
   const fontClass = getFontFamilyClass(customization.style?.fontFamily || 'inter');
@@ -74,7 +74,9 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       ? 'tracking-wide'
       : 'tracking-normal';
 
-  // Section-aware pagination engine: measures exact element positions relative to root
+  // Section-aware and card-aware pagination engine:
+  // Dynamically measures remaining available space per page.
+  // When an element cannot fit completely, injects a top spacer pushing it to the next page.
   useEffect(() => {
     if (!probeRef.current) return;
 
@@ -85,86 +87,123 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       const probeRect = probe.getBoundingClientRect();
       const totalHeight = probe.scrollHeight;
 
-      // If document fits on a single page, no page breaking needed
-      if (totalHeight <= pageHeightPx - 20) {
-        setPageBreakOffsets([0]);
-        setPageCount(1);
-        onPageCountChange?.(1);
+      // If document fits comfortably on a single page, clear all spacers
+      if (totalHeight <= pageHeightPx - PAGE_BOTTOM_PADDING_PX) {
+        if (Object.keys(elementSpacers).length > 0) {
+          setElementSpacers({});
+        }
+        if (pageCount !== 1) {
+          setPageCount(1);
+          onPageCountChange?.(1);
+        }
         return;
       }
 
-      // Collect all candidate break elements with exact relative offset to probe top
-      const candidateElements = Array.from(
+      // Collect all candidate breakable elements
+      const allCandidateNodes = Array.from(
         probe.querySelectorAll<HTMLElement>(
-          '.resume-break-avoid, section, section > div > div, h2, h3, p, li'
+          '[data-break-id], .resume-card, .resume-break-avoid, .resume-section-header, h2, h3'
         )
-      ).map((el) => {
+      );
+
+      // Keep only leaf units or section headers
+      const leafCandidates = allCandidateNodes.filter((el) => {
+        const hasChildCandidate = allCandidateNodes.some(
+          (other) => other !== el && el.contains(other)
+        );
+        return !hasChildCandidate;
+      });
+
+      const candidateItems = leafCandidates.map((el, idx) => {
         const rect = el.getBoundingClientRect();
+        const isHeader =
+          el.tagName.toLowerCase() === 'h2' ||
+          el.tagName.toLowerCase() === 'h3' ||
+          el.classList.contains('resume-section-header');
+        const breakId =
+          el.getAttribute('data-break-id') ||
+          (isHeader ? `hdr-${idx}` : `item-${idx}`);
         return {
-          top: rect.top - probeRect.top,
-          bottom: rect.bottom - probeRect.top,
+          id: breakId,
+          el,
+          isHeader,
+          naturalTop: rect.top - probeRect.top,
           height: rect.height,
         };
       });
 
-      const breaks: number[] = [0];
-      let currentContentTop = 0;
+      // Sort by natural vertical position in probe
+      candidateItems.sort((a, b) => a.naturalTop - b.naturalTop);
 
-      while (true) {
-        // Usable height on page 1 vs subsequent pages
-        const usableHeight =
-          breaks.length === 1
-            ? pageHeightPx - PAGE_BOTTOM_PADDING_PX
-            : pageHeightPx - PAGE_TOP_PADDING_PX - PAGE_BOTTOM_PADDING_PX;
+      const computedSpacers: Record<string, number> = {};
+      let cumulativeShift = 0;
+      let currentPage = 0;
+      let pageLimit = (currentPage + 1) * pageHeightPx - PAGE_BOTTOM_PADDING_PX;
 
-        const targetPageBottom = currentContentTop + usableHeight;
+      for (let i = 0; i < candidateItems.length; i++) {
+        const item = candidateItems[i];
+        const effectiveTop = item.naturalTop + cumulativeShift;
+        const effectiveBottom = effectiveTop + item.height;
 
-        // If remaining content fits within this page, terminate loop
-        if (totalHeight <= targetPageBottom + 20) {
-          break;
-        }
+        let mustBreak = false;
 
-        // Find element that crosses targetPageBottom
-        let bestBreak = targetPageBottom;
-        let foundCrossing = false;
-
-        for (const el of candidateElements) {
+        if (item.isHeader) {
+          // Typography rule: A section header must never be orphaned.
+          // Check if header + its first card can fit together on currentPage.
+          const nextCard = candidateItems.slice(i + 1).find((c) => !c.isHeader);
+          const combinedHeight = item.height + (nextCard ? nextCard.height : 40);
           if (
-            el.top > currentContentTop + 80 &&
-            el.top < targetPageBottom &&
-            el.bottom > targetPageBottom
+            effectiveTop + combinedHeight > pageLimit &&
+            effectiveTop > currentPage * pageHeightPx + PAGE_TOP_PADDING_PX + 20
           ) {
-            // Break cleanly before this element so it starts on the new page
-            bestBreak = el.top;
-            foundCrossing = true;
-            break;
+            mustBreak = true;
+          }
+        } else {
+          // Card item: check if it overflows the available space of currentPage
+          if (
+            effectiveBottom > pageLimit &&
+            effectiveTop > currentPage * pageHeightPx + PAGE_TOP_PADDING_PX + 20
+          ) {
+            mustBreak = true;
           }
         }
 
-        // If no element straddles, pick latest element bottom before targetPageBottom
-        if (!foundCrossing) {
-          let latestBottomBefore = currentContentTop + 100;
-          for (const el of candidateElements) {
-            if (el.bottom <= targetPageBottom && el.bottom > latestBottomBefore) {
-              latestBottomBefore = el.bottom;
-            }
+        if (mustBreak) {
+          // Move item cleanly to the top of the next page
+          const nextPageTop = (currentPage + 1) * pageHeightPx + PAGE_TOP_PADDING_PX;
+          const delta = nextPageTop - effectiveTop;
+
+          if (delta > 0) {
+            const computedStyle = window.getComputedStyle(item.el);
+            const currentMarginTop = parseFloat(computedStyle.marginTop) || 0;
+            const targetMarginTop = Math.round(currentMarginTop + delta);
+
+            computedSpacers[item.id] = targetMarginTop;
+            cumulativeShift += delta;
           }
-          if (latestBottomBefore > currentContentTop + 200) {
-            bestBreak = latestBottomBefore;
-          }
+
+          currentPage += 1;
+          pageLimit = (currentPage + 1) * pageHeightPx - PAGE_BOTTOM_PADDING_PX;
         }
-
-        breaks.push(bestBreak);
-        currentContentTop = bestBreak;
-
-        // Safety limit to prevent runaway loops
-        if (breaks.length >= 10) break;
       }
 
-      const totalPages = Math.max(1, breaks.length);
-      setPageBreakOffsets(breaks);
-      setPageCount(totalPages);
-      onPageCountChange?.(totalPages);
+      // Check total height after all shifts
+      const totalShiftedHeight = totalHeight + cumulativeShift;
+      const totalPages = Math.max(currentPage + 1, Math.ceil(totalShiftedHeight / pageHeightPx));
+
+      // Stability comparison to prevent infinite React re-renders
+      const currentKeys = Object.keys(elementSpacers);
+      const newKeys = Object.keys(computedSpacers);
+      const isDiff =
+        currentKeys.length !== newKeys.length ||
+        newKeys.some((k) => elementSpacers[k] !== computedSpacers[k]) ||
+        totalPages !== pageCount;
+
+      if (isDiff) {
+        setElementSpacers(computedSpacers);
+        setPageCount(totalPages);
+        onPageCountChange?.(totalPages);
+      }
     };
 
     measureAndPaginate();
@@ -172,7 +211,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     observer.observe(probeRef.current);
 
     return () => observer.disconnect();
-  }, [content, customization, templateId, pageHeightPx, onPageCountChange]);
+  }, [content, customization, templateId, pageHeightPx, onPageCountChange, elementSpacers, pageCount]);
 
   const renderTemplate = () => {
     switch (templateId) {
@@ -270,16 +309,21 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             padding-top: 0 !important;
             padding-bottom: 0 !important;
           }
+          .resume-section,
+          section {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+          }
           .resume-break-avoid,
-          section,
-          article,
-          header,
           .resume-card,
+          [data-break-id],
+          article,
           li,
           tr {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
           }
+          .resume-section-header,
           h1, h2, h3, h4 {
             break-after: avoid !important;
             page-break-after: avoid !important;
@@ -317,6 +361,21 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         {renderTemplate()}
       </div>
 
+      {/* Dynamic page break stylesheet generated by pagination engine */}
+      {Object.keys(elementSpacers).length > 0 && (
+        <style>{`
+          ${Object.entries(elementSpacers)
+            .map(
+              ([id, spacer]) => `
+            .resume-preview-sheets [data-break-id="${id}"] {
+              margin-top: ${spacer}px !important;
+            }
+          `
+            )
+            .join('\n')}
+        `}</style>
+      )}
+
       {/* Discrete Physical PDF Viewer Sheets */}
       {pageCount === 1 ? (
         // Single Page Document
@@ -338,10 +397,9 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         </div>
       ) : (
         // Multi-Page Real PDF Viewer: Discrete Sheets with spacing gap and clean margins
-        <div className="flex flex-col items-center gap-10 pb-16">
-          {pageBreakOffsets.map((breakOffset, pageIndex) => {
-            const sheetOffset =
-              pageIndex === 0 ? 0 : breakOffset - PAGE_TOP_PADDING_PX;
+        <div className="resume-preview-sheets flex flex-col items-center gap-10 pb-16">
+          {Array.from({ length: pageCount }).map((_, pageIndex) => {
+            const sheetOffset = pageIndex * pageHeightPx;
 
             return (
               <div
@@ -360,7 +418,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                   Page {pageIndex + 1} of {pageCount}
                 </div>
 
-                {/* Sliced content translated cleanly with top margin offset on page 2+ */}
+                {/* Content translated cleanly with exact page canvas offset */}
                 <div
                   style={{
                     transform: `translateY(-${sheetOffset}px)`,

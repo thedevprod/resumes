@@ -239,3 +239,4 @@ export const CookieConsentBanner: React.FC = () => {
     </div>
   );
 };
+

@@ -130,16 +130,21 @@ export default async function RenderPage({ params, searchParams }: Props) {
             padding-top: 0 !important;
             padding-bottom: 0 !important;
           }
+          .resume-section,
+          section {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+          }
           .resume-break-avoid,
-          section,
-          article,
-          header,
           .resume-card,
+          [data-break-id],
+          article,
           li,
           tr {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
           }
+          .resume-section-header,
           h1, h2, h3, h4 {
             break-after: avoid !important;
             page-break-after: avoid !important;

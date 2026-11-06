@@ -58,9 +58,9 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-4 resume-break-avoid">
+          <section key="experience" data-section-key="experience" className="mb-4 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Briefcase className="w-4 h-4 shrink-0" />}
@@ -68,7 +68,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="relative resume-break-avoid">
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="relative resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-black text-slate-950 text-sm">{exp.position}</h3>
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
@@ -96,9 +96,9 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-4 resume-break-avoid">
+          <section key="education" data-section-key="education" className="mb-4 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <GraduationCap className="w-4 h-4 shrink-0" />}
@@ -106,7 +106,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="resume-break-avoid">
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="resume-card resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-black text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -135,9 +135,9 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-4 resume-break-avoid">
+          <section key="projects" data-section-key="projects" className="mb-4 resume-section">
             <h2
-              className={`${headingTextSize} ${headerStyleResult.className}`}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
@@ -145,7 +145,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id} className="resume-break-avoid">
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="resume-card resume-break-avoid">
                   <div className="flex justify-between items-center">
                     <h3 className="font-black text-slate-950 text-sm flex items-center gap-1.5">
                       <span>{proj.title}</span>
@@ -187,9 +187,9 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         return (
           <div key="custom" className="space-y-4">
             {customSections.map((section) => (
-              <section key={section.id} className="mb-4">
+              <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-4 resume-section">
                 <h2
-                  className={`${headingTextSize} ${headerStyleResult.className}`}
+                  className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
@@ -197,7 +197,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                 </h2>
                 <div className={itemGap}>
                   {section.items.map((item) => (
-                    <div key={item.id}>
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className="resume-card resume-break-avoid">
                       <div className="flex justify-between items-baseline flex-wrap">
                         <span className="font-black text-slate-950 text-sm">{item.title}</span>
                         {item.date && (
@@ -295,9 +295,9 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
 
           {/* Skills Section */}
           {skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) && (
-            <div>
+            <div data-break-id="sidebar-skills" className="resume-card resume-break-avoid">
               <h3
-                className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b flex items-center gap-1.5"
+                className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b flex items-center gap-1.5 resume-section-header"
                 style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
               >
                 {showIcons && <Code2 className="w-3.5 h-3.5" />}
@@ -329,9 +329,9 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
 
           {/* Languages Section */}
           {languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) && (
-            <div>
+            <div data-break-id="sidebar-languages" className="resume-card resume-break-avoid">
               <h3
-                className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b flex items-center gap-1.5"
+                className="text-xs font-black uppercase tracking-wider mb-2.5 pb-1 border-b flex items-center gap-1.5 resume-section-header"
                 style={{ color: primaryColor, borderColor: `${primaryColor}30` }}
               >
                 {showIcons && <Languages className="w-3.5 h-3.5" />}
