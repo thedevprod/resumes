@@ -15,6 +15,7 @@ import {
 } from '@/lib/types/resume';
 import { UILanguage } from '@/lib/i18n/translations';
 import { defaultCustomization } from '@/lib/data/sampleResumes';
+import { getSignatureStyleForTemplate } from '@/lib/data/templatePresets';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -46,6 +47,7 @@ interface ResumeState {
   setLanguage: (lang: ResumeLanguage) => void;
   setUiLanguage: (lang: UILanguage) => void;
   setTemplateId: (templateId: TemplateId | string) => void;
+  resetToTemplateDefaults: () => void;
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
 
   // Experience actions
@@ -157,7 +159,39 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
 
   setUiLanguage: (uiLanguage) => set({ uiLanguage }),
 
-  setTemplateId: (templateId) => set({ templateId, isDirty: true }),
+  setTemplateId: (templateId) => {
+    const currentLang = get().language;
+    const currentCustom = get().customization;
+    const signatureStyle = getSignatureStyleForTemplate(templateId as string, currentLang);
+    set({
+      templateId,
+      isDirty: true,
+      customization: {
+        ...currentCustom,
+        style: {
+          ...currentCustom.style,
+          ...signatureStyle,
+        },
+      },
+    });
+  },
+
+  resetToTemplateDefaults: () => {
+    const currentTmpl = get().templateId;
+    const currentLang = get().language;
+    const currentCustom = get().customization;
+    const signatureStyle = getSignatureStyleForTemplate(currentTmpl as string, currentLang);
+    set({
+      isDirty: true,
+      customization: {
+        ...currentCustom,
+        style: {
+          ...currentCustom.style,
+          ...signatureStyle,
+        },
+      },
+    });
+  },
 
   updatePersonalInfo: (info) =>
     set((state) => ({

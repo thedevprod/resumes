@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useResumeStore } from '@/lib/store/useResumeStore';
 import { translations } from '@/lib/i18n/translations';
 import {
@@ -14,55 +14,62 @@ import {
   PaperFormat,
   HeaderStyle,
   PhotoShape,
-  TemplateId,
   Alignment,
   CardStyle,
   SkillDisplay,
   HeaderLayout,
+  PaperTone,
+  AvatarSize,
 } from '@/lib/types/resume';
 import {
-  Layout,
   Palette,
   Type,
   Globe2,
   Check,
-  Sparkles,
-  Layers,
+  RotateCcw,
   Sliders,
   Eye,
   EyeOff,
   AlignLeft,
   AlignCenter,
   AlignRight,
+  Layers,
+  Sparkles,
+  Calendar,
+  User,
 } from 'lucide-react';
-import { TEMPLATES_CATALOG } from './TemplateSelector';
+import { getTemplatePreset } from '@/lib/data/templatePresets';
 
 const PRESET_COLORS = [
-  '#1e40af', // Navy Blue
-  '#0f172a', // Executive Charcoal
+  '#0f172a', // Executive Charcoal / Slate 900
+  '#1e40af', // Classic Navy Blue
+  '#1e3a8a', // Deep Wall Street Blue
   '#0f766e', // Deep Teal
-  '#047857', // Emerald Green
-  '#7c3aed', // Royal Purple
-  '#b91c1c', // Crimson Ruby
-  '#c2410c', // Amber Bronze
-  '#0284c7', // Sky Blue
+  '#047857', // Emerald Green / Terminal
+  '#7c3aed', // Royal Violet / Purple
+  '#b91c1c', // Crimson Swiss Red
+  '#c2410c', // Terracotta Amber
+  '#0284c7', // Cyan Sky
+  '#334155', // Slate Monochrome
   '#475569', // Steel Graphite
-  '#6366f1', // Indigo Cyber
+  '#6366f1', // Cyber Indigo
 ];
 
 export const ThemeCustomizer: React.FC = () => {
   const {
     templateId,
-    setTemplateId,
     language,
     setLanguage,
     customization,
     updateStyle,
+    resetToTemplateDefaults,
     uiLanguage,
   } = useResumeStore();
 
   const t = translations[uiLanguage];
   const { style } = customization;
+
+  const activePreset = getTemplatePreset(templateId as string);
 
   // Language-based font library
   const arabicFonts: { id: FontFamily; name: string; fontClass: string; badge: string }[] = [
@@ -125,27 +132,73 @@ export const ThemeCustomizer: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Active Template Indicator */}
-      <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 flex items-center justify-between gap-3">
+      {/* 2. Active Template Indicator & Quick Revert */}
+      <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs">
         <div className="space-y-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            Active Resume Model
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Current Template Configuration
           </span>
           <div className="flex items-center gap-2">
-            <h3 className="text-xs font-black text-slate-900">
-              {TEMPLATES_CATALOG.find((t) => t.id === templateId)?.name || templateId}
+            <h3 className="text-xs font-black text-white">
+              {activePreset.name}
             </h3>
-            <span className="text-[9px] px-1.5 py-0.2 rounded-md font-mono bg-blue-100 text-blue-700 font-bold">
-              {TEMPLATES_CATALOG.find((t) => t.id === templateId)?.archetype || 'Archetype'}
+            <span className="text-[9px] px-1.5 py-0.2 rounded-md font-mono bg-blue-500/30 text-blue-300 font-bold border border-blue-400/30">
+              {activePreset.archetype}
             </span>
           </div>
         </div>
-        <span className="text-[10px] text-blue-600 font-bold bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
-          Browse 48 in Templates Tab
-        </span>
+        <button
+          type="button"
+          onClick={resetToTemplateDefaults}
+          className="flex items-center gap-1.5 text-xs text-blue-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl transition-all cursor-pointer font-bold border border-white/10"
+          title="Restore this template's original designer colors, fonts, and controls"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Reset Signature</span>
+        </button>
       </div>
 
-      {/* 3. Primary & Accent Colors */}
+      {/* 3. Paper Tone / Canvas Theme */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <Layers className="w-4 h-4 text-blue-600" />
+            <span>Paper Tone & Canvas Theme</span>
+          </label>
+          <span className="text-[10px] font-bold text-slate-500 capitalize">
+            {style.paperTone || 'white'}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
+          {[
+            { id: 'white', label: 'Pure White', bg: 'bg-white', dot: 'bg-white border-slate-300' },
+            { id: 'cream', label: 'Warm Ivory', bg: 'bg-[#fdfbf7]', dot: 'bg-[#fdfbf7] border-amber-200' },
+            { id: 'linen', label: 'Linen Parchment', bg: 'bg-[#f7f5f0]', dot: 'bg-[#f7f5f0] border-stone-300' },
+            { id: 'nordic', label: 'Nordic Mint', bg: 'bg-[#f0fdf4]', dot: 'bg-[#f0fdf4] border-emerald-200' },
+            { id: 'slate', label: 'Slate Frost', bg: 'bg-[#f8fafc]', dot: 'bg-[#f8fafc] border-slate-300' },
+            { id: 'obsidian', label: 'Obsidian Dark', bg: 'bg-[#0f172a] text-white', dot: 'bg-[#0f172a] border-slate-700' },
+          ].map((pt) => {
+            const isSelected = (style.paperTone || 'white') === pt.id;
+            return (
+              <button
+                key={pt.id}
+                type="button"
+                onClick={() => updateStyle({ paperTone: pt.id as PaperTone })}
+                className={`py-2 px-1 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer flex flex-col items-center gap-1.5 ${pt.bg} ${
+                  isSelected
+                    ? 'border-blue-600 ring-2 ring-blue-500/30 shadow-xs font-black'
+                    : 'border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <span className={`w-3.5 h-3.5 rounded-full border shadow-2xs ${pt.dot}`} />
+                <span className="line-clamp-1">{pt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4. Primary & Accent Colors */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
@@ -184,7 +237,7 @@ export const ThemeCustomizer: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Section Divider Accent Style & Header Line Thickness */}
+      {/* 5. Section Divider Accent Style & Header Line Thickness */}
       <div className="space-y-3">
         <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
           {t.headerStyle}
@@ -373,7 +426,7 @@ export const ThemeCustomizer: React.FC = () => {
         </div>
       </div>
 
-      {/* 5. Typography Font Family (Language Dependent) */}
+      {/* 6. Typography Font Family (Language Dependent) */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
@@ -408,7 +461,7 @@ export const ThemeCustomizer: React.FC = () => {
         </div>
       </div>
 
-      {/* 6. Font Size Adjustments (Base Body + Section Headings) */}
+      {/* 7. Font Size Adjustments (Base Body + Section Headings) */}
       <div className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* Base Body Size */}
@@ -500,7 +553,7 @@ export const ThemeCustomizer: React.FC = () => {
               <input
                 type="range"
                 min="12"
-                max="28"
+                max="30"
                 step="1"
                 value={style.customHeadingSizePx || (style.headingSize === 'sm' ? 14 : style.headingSize === 'lg' ? 18 : style.headingSize === 'xl' ? 22 : 16)}
                 onChange={(e) => updateStyle({ customHeadingSizePx: parseFloat(e.target.value) })}
@@ -509,7 +562,7 @@ export const ThemeCustomizer: React.FC = () => {
               <input
                 type="number"
                 min="12"
-                max="28"
+                max="30"
                 step="1"
                 value={style.customHeadingSizePx || (style.headingSize === 'sm' ? 14 : style.headingSize === 'lg' ? 18 : style.headingSize === 'xl' ? 22 : 16)}
                 onChange={(e) => updateStyle({ customHeadingSizePx: parseFloat(e.target.value) || 16 })}
@@ -518,25 +571,23 @@ export const ThemeCustomizer: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* 7. Text Spacing Controls (Line Height & Letter Spacing) */}
-      <div className="space-y-3.5">
+        {/* Line Height & Letter Spacing Controls */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {/* Text Line Height */}
+          {/* Line Height */}
           <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
                 {t.lineSpacing}
               </label>
               <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                {(style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.5)).toFixed(2)}
+                {(style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.45)).toFixed(2)}x
               </span>
             </div>
             <div className="grid grid-cols-3 gap-1 text-xs mb-2.5">
               {[
                 { id: 'tight', label: 'Tight', val: 1.25 },
-                { id: 'normal', label: 'Normal', val: 1.5 },
+                { id: 'normal', label: 'Normal', val: 1.45 },
                 { id: 'relaxed', label: 'Relaxed', val: 1.75 },
               ].map((lh) => (
                 <button
@@ -557,19 +608,19 @@ export const ThemeCustomizer: React.FC = () => {
               <input
                 type="range"
                 min="1.0"
-                max="2.4"
+                max="2.5"
                 step="0.05"
-                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.5)}
+                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.45)}
                 onChange={(e) => updateStyle({ customLineHeight: parseFloat(e.target.value) })}
                 className="w-full accent-blue-600 cursor-pointer"
               />
               <input
                 type="number"
                 min="1.0"
-                max="2.4"
+                max="2.5"
                 step="0.05"
-                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.5)}
-                onChange={(e) => updateStyle({ customLineHeight: parseFloat(e.target.value) || 1.5 })}
+                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.45)}
+                onChange={(e) => updateStyle({ customLineHeight: parseFloat(e.target.value) || 1.45 })}
                 className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
               />
             </div>
@@ -582,21 +633,21 @@ export const ThemeCustomizer: React.FC = () => {
                 {t.letterSpacing}
               </label>
               <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                {(style.customLetterSpacingEm || (style.letterSpacing === 'tight' ? -0.02 : style.letterSpacing === 'wide' ? 0.05 : 0)).toFixed(2)}em
+                {(style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm : (style.letterSpacing === 'tight' ? -0.02 : style.letterSpacing === 'wide' ? 0.05 : 0)).toFixed(2)}em
               </span>
             </div>
             <div className="grid grid-cols-3 gap-1 text-xs mb-2.5">
               {[
-                { id: 'tight', label: 'Tight', val: -0.02 },
-                { id: 'normal', label: 'Normal', val: 0 },
-                { id: 'wide', label: 'Wide', val: 0.05 },
+                { id: 'tight', label: 'Tight', em: -0.02 },
+                { id: 'normal', label: 'Normal', em: 0 },
+                { id: 'wide', label: 'Wide', em: 0.05 },
               ].map((ls) => (
                 <button
                   key={ls.id}
                   type="button"
-                  onClick={() => updateStyle({ letterSpacing: ls.id as LetterSpacing, customLetterSpacingEm: ls.val })}
+                  onClick={() => updateStyle({ letterSpacing: ls.id as LetterSpacing, customLetterSpacingEm: ls.em })}
                   className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                    (style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm === ls.val : (style.letterSpacing || 'normal') === ls.id)
+                    (style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm === ls.em : (style.letterSpacing || 'normal') === ls.id)
                       ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
                       : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
                   }`}
@@ -708,10 +759,10 @@ export const ThemeCustomizer: React.FC = () => {
         </div>
       </div>
 
-      {/* 9. Profile Photo Shape */}
-      <div>
-        <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2.5 block">
-          {t.photoStyle}
+      {/* 9. Profile Photo Shape & Avatar Size */}
+      <div className="space-y-3">
+        <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
+          {t.photoStyle} & Avatar Size
         </label>
         <div className="grid grid-cols-4 gap-2 text-xs">
           {[
@@ -726,13 +777,82 @@ export const ThemeCustomizer: React.FC = () => {
               onClick={() => updateStyle({ photoShape: ps.id as PhotoShape })}
               className={`py-2 px-2 text-center rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                 (style.photoShape || 'circle') === ps.id
-                  ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
+                  ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
                   : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
               }`}
             >
               {ps.label}
             </button>
           ))}
+        </div>
+
+        {/* Avatar Size */}
+        {style.photoShape !== 'hidden' && (
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-blue-600" />
+              <span>Avatar Size</span>
+            </span>
+            <div className="flex gap-1">
+              {[
+                { id: 'sm', label: 'Small' },
+                { id: 'md', label: 'Medium' },
+                { id: 'lg', label: 'Large' },
+                { id: 'xl', label: 'XL' },
+              ].map((as) => (
+                <button
+                  key={as.id}
+                  type="button"
+                  onClick={() => updateStyle({ avatarSize: as.id as AvatarSize })}
+                  className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
+                    (style.avatarSize || 'md') === as.id
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                  }`}
+                >
+                  {as.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 10. Date Badges & Additional Toggles */}
+      <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-blue-600" />
+            <span>Timeline Date Badges</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => updateStyle({ showDateBadges: style.showDateBadges === false ? true : false })}
+            className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+              style.showDateBadges !== false
+                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                : 'bg-white text-slate-500 border-slate-200'
+            }`}
+          >
+            {style.showDateBadges !== false ? 'Pill Badges ✓' : 'Inline Plain Text'}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+          <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+            Page Numbering
+          </span>
+          <button
+            type="button"
+            onClick={() => updateStyle({ showPageNumbers: !style.showPageNumbers })}
+            className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+              style.showPageNumbers
+                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                : 'bg-white text-slate-500 border-slate-200'
+            }`}
+          >
+            {style.showPageNumbers ? 'Page Numbers On' : 'Hidden'}
+          </button>
         </div>
       </div>
     </div>

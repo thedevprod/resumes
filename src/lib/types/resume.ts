@@ -2,6 +2,43 @@ import { z } from 'zod';
 
 export type ResumeLanguage = 'ar' | 'en' | 'fr';
 export type TemplateId =
+  // 35 Master Templates
+  | 'ats_classic'
+  | 'ats_modern'
+  | 'ats_executive'
+  | 'ats_compact'
+  | 'europass_clean'
+  | 'uk_chronological'
+  | 'canadian_professional'
+  | 'corporate_director'
+  | 'wall_street'
+  | 'mckinsey_strategy'
+  | 'silicon_vp'
+  | 'legal_counsel'
+  | 'terminal_cli'
+  | 'devops_cloud'
+  | 'data_scientist'
+  | 'fullstack_code'
+  | 'cyber_matrix'
+  | 'vibrant_prism'
+  | 'neo_brutalist'
+  | 'magazine_editorial'
+  | 'art_director'
+  | 'film_cinema'
+  | 'prismatic_sunset'
+  | 'paris_couture'
+  | 'swiss_grid'
+  | 'tokyo_zen'
+  | 'nordic_glacier'
+  | 'architectural_blueprint'
+  | 'monochrome_gallery'
+  | 'terracotta_studio'
+  | 'berlin_industrial'
+  | 'oxford_scholar'
+  | 'clinical_physician'
+  | 'research_fellow'
+  | 'visual_timeline'
+  // Legacy backward-compatibility mappings
   | 'modern'
   | 'classic'
   | 'minimal'
@@ -75,6 +112,8 @@ export type PhotoShape = 'circle' | 'rounded' | 'square' | 'hidden';
 export type CardStyle = 'bordered' | 'flat' | 'filled' | 'elevated';
 export type SkillDisplay = 'pills' | 'bars' | 'dots' | 'tags';
 export type HeaderLayout = 'classic' | 'split' | 'banner' | 'centered';
+export type PaperTone = 'white' | 'cream' | 'linen' | 'slate' | 'obsidian' | 'nordic';
+export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 
 export interface ResumeStyle {
   primaryColor: string;
@@ -98,6 +137,9 @@ export interface ResumeStyle {
   cardStyle?: CardStyle;
   skillDisplay?: SkillDisplay;
   headerLayout?: HeaderLayout;
+  paperTone?: PaperTone;
+  avatarSize?: AvatarSize;
+  showDateBadges?: boolean;
   // Precise numeric controls
   customMarginMm?: number;
   customFontSizePx?: number;
@@ -312,6 +354,9 @@ export const resumeCustomizationSchema = z.object({
     cardStyle: z.enum(['bordered', 'flat', 'filled', 'elevated']).optional().default('bordered'),
     skillDisplay: z.enum(['pills', 'bars', 'dots', 'tags']).optional().default('pills'),
     headerLayout: z.enum(['classic', 'split', 'banner', 'centered']).optional().default('classic'),
+    paperTone: z.enum(['white', 'cream', 'linen', 'slate', 'obsidian', 'nordic']).optional().default('white'),
+    avatarSize: z.enum(['sm', 'md', 'lg', 'xl']).optional().default('md'),
+    showDateBadges: z.boolean().optional().default(true),
     customMarginMm: z.number().min(5).max(35).optional().default(15),
     customFontSizePx: z.number().min(9).max(20).optional().default(13),
     customHeadingSizePx: z.number().min(12).max(30).optional().default(16),

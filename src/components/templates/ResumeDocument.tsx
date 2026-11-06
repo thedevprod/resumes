@@ -96,6 +96,25 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   const customLineHeight = customization.style?.customLineHeight;
   const customLetterSpacingEm = customization.style?.customLetterSpacingEm;
 
+  const getPaperTone = (tone?: string) => {
+    switch (tone) {
+      case 'cream':
+        return { bgClass: 'bg-[#fdfbf7] text-stone-900', hex: '#fdfbf7' };
+      case 'linen':
+        return { bgClass: 'bg-[#f7f5f0] text-stone-900', hex: '#f7f5f0' };
+      case 'nordic':
+        return { bgClass: 'bg-[#f0fdf4] text-slate-900', hex: '#f0fdf4' };
+      case 'slate':
+        return { bgClass: 'bg-[#f8fafc] text-slate-900', hex: '#f8fafc' };
+      case 'obsidian':
+        return { bgClass: 'bg-[#0f172a] text-slate-100', hex: '#0f172a' };
+      case 'white':
+      default:
+        return { bgClass: 'bg-white text-slate-900', hex: '#ffffff' };
+    }
+  };
+  const paperToneInfo = getPaperTone(customization.style?.paperTone);
+
   const lineHeightClass =
     customLineHeight !== undefined
       ? ''
@@ -263,100 +282,137 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
   const renderTemplate = () => {
     switch (templateId) {
-      case 'classic':
-        return <ClassicTemplate content={content} customization={customization} language={language} />;
-      case 'minimal':
-        return <MinimalTemplate content={content} customization={customization} language={language} />;
-      case 'executive':
-        return <ExecutiveTemplate content={content} customization={customization} language={language} />;
-      case 'compact':
-        return <CompactTemplate content={content} customization={customization} language={language} />;
-      case 'creative':
-        return <CreativeTemplate content={content} customization={customization} language={language} />;
-      case 'tech':
-        return <TechTemplate content={content} customization={customization} language={language} />;
-      case 'elegant':
-        return <ElegantTemplate content={content} customization={customization} language={language} />;
-      case 'timeline':
-        return <TimelineTemplate content={content} customization={customization} language={language} />;
-      case 'startup':
-        return <StartupTemplate content={content} customization={customization} language={language} />;
-      case 'editorial':
-        return <EditorialTemplate content={content} customization={customization} language={language} />;
-      case 'swiss':
-        return <SwissTemplate content={content} customization={customization} language={language} />;
-      case 'monochrome':
-        return <MonochromeTemplate content={content} customization={customization} language={language} />;
-      case 'noir':
-        return <NoirTemplate content={content} customization={customization} language={language} />;
-      case 'academic':
-        return <AcademicTemplate content={content} customization={customization} language={language} />;
-      case 'portfolio':
-        return <PortfolioTemplate content={content} customization={customization} language={language} />;
+      // 1. Global ATS Standards
+      case 'ats_classic':
       case 'ats':
         return <AtsTemplate content={content} customization={customization} language={language} />;
-      case 'bold':
-        return <BoldTemplate content={content} customization={customization} language={language} />;
-      case 'zen':
-        return <ZenTemplate content={content} customization={customization} language={language} />;
-      case 'metrics':
-        return <MetricsTemplate content={content} customization={customization} language={language} />;
-      case 'orbit':
-        return <OrbitTemplate content={content} customization={customization} language={language} />;
-      case 'newspaper':
-        return <NewspaperTemplate content={content} customization={customization} language={language} />;
-      case 'architect':
-        return <ArchitectTemplate content={content} customization={customization} language={language} />;
-      case 'consultant':
-        return <ConsultantTemplate content={content} customization={customization} language={language} />;
-      case 'healthcare':
-        return <HealthcareTemplate content={content} customization={customization} language={language} />;
-      case 'legal':
-        return <LegalTemplate content={content} customization={customization} language={language} />;
-      case 'film':
-        return <FilmTemplate content={content} customization={customization} language={language} />;
-      case 'product':
-        return <ProductTemplate content={content} customization={customization} language={language} />;
-      case 'research':
-        return <ResearchTemplate content={content} customization={customization} language={language} />;
-      case 'quiet':
-        return <QuietTemplate content={content} customization={customization} language={language} />;
-      case 'contrast':
-        return <ContrastTemplate content={content} customization={customization} language={language} />;
-      case 'cobalt':
-        return <CobaltTemplate content={content} customization={customization} language={language} />;
-      case 'terracotta':
-        return <TerracottaTemplate content={content} customization={customization} language={language} />;
-      case 'gridline':
-        return <GridlineTemplate content={content} customization={customization} language={language} />;
-      case 'prism':
-        return <PrismTemplate content={content} customization={customization} language={language} />;
-      case 'aurora':
-        return <AuroraTemplate content={content} customization={customization} language={language} />;
-      case 'nexus':
-        return <NexusTemplate content={content} customization={customization} language={language} />;
-      case 'catalyst':
-        return <CatalystTemplate content={content} customization={customization} language={language} />;
+      case 'ats_modern':
+        return <ModernTemplate content={content} customization={customization} language={language} />;
+      case 'ats_executive':
+        return <ExecutiveTemplate content={content} customization={customization} language={language} />;
+      case 'ats_compact':
+      case 'compact':
+        return <CompactTemplate content={content} customization={customization} language={language} />;
+      case 'europass_clean':
+        return <ModernTemplate content={content} customization={customization} language={language} />;
+      case 'uk_chronological':
+        return <ClassicTemplate content={content} customization={customization} language={language} />;
+      case 'canadian_professional':
+        return <ModernTemplate content={content} customization={customization} language={language} />;
+
+      // 2. Executive & C-Suite
+      case 'corporate_director':
+      case 'executive':
+      case 'summit':
+        return <ExecutiveTemplate content={content} customization={customization} language={language} />;
+      case 'wall_street':
       case 'vanguard':
         return <VanguardTemplate content={content} customization={customization} language={language} />;
-      case 'summit':
-        return <SummitTemplate content={content} customization={customization} language={language} />;
+      case 'mckinsey_strategy':
+      case 'consultant':
+        return <ConsultantTemplate content={content} customization={customization} language={language} />;
+      case 'silicon_vp':
+      case 'product':
+      case 'catalyst':
+      case 'beacon':
+        return <ProductTemplate content={content} customization={customization} language={language} />;
+      case 'legal_counsel':
+      case 'legal':
+        return <LegalTemplate content={content} customization={customization} language={language} />;
+
+      // 3. Tech & Developer CLI
+      case 'terminal_cli':
+      case 'gridline':
+        return <MatrixTemplate content={content} customization={customization} language={language} />;
+      case 'devops_cloud':
+      case 'orbit':
+      case 'cobalt':
+      case 'nexus':
+        return <CobaltTemplate content={content} customization={customization} language={language} />;
+      case 'data_scientist':
+      case 'metrics':
+      case 'quantum':
+        return <MetricsTemplate content={content} customization={customization} language={language} />;
+      case 'fullstack_code':
+      case 'tech':
+        return <TechTemplate content={content} customization={customization} language={language} />;
+      case 'cyber_matrix':
       case 'matrix':
         return <MatrixTemplate content={content} customization={customization} language={language} />;
-      case 'harmony':
-        return <HarmonyTemplate content={content} customization={customization} language={language} />;
-      case 'glacier':
-        return <GlacierTemplate content={content} customization={customization} language={language} />;
-      case 'velvet':
-        return <VelvetTemplate content={content} customization={customization} language={language} />;
-      case 'beacon':
-        return <BeaconTemplate content={content} customization={customization} language={language} />;
+
+      // 4. Creative & Visual
+      case 'vibrant_prism':
+      case 'creative':
+      case 'prism':
+        return <PrismTemplate content={content} customization={customization} language={language} />;
+      case 'neo_brutalist':
+      case 'bold':
+      case 'contrast':
+        return <BoldTemplate content={content} customization={customization} language={language} />;
+      case 'magazine_editorial':
+      case 'newspaper':
+      case 'editorial':
+        return <NewspaperTemplate content={content} customization={customization} language={language} />;
+      case 'art_director':
+      case 'portfolio':
+        return <PortfolioTemplate content={content} customization={customization} language={language} />;
+      case 'film_cinema':
+      case 'film':
+        return <FilmTemplate content={content} customization={customization} language={language} />;
+      case 'prismatic_sunset':
       case 'ember':
         return <EmberTemplate content={content} customization={customization} language={language} />;
-      case 'quantum':
-        return <QuantumTemplate content={content} customization={customization} language={language} />;
+      case 'paris_couture':
+      case 'elegant':
+      case 'velvet':
+        return <VelvetTemplate content={content} customization={customization} language={language} />;
+
+      // 5. Modern Minimalist
+      case 'swiss_grid':
+      case 'swiss':
+        return <SwissTemplate content={content} customization={customization} language={language} />;
+      case 'tokyo_zen':
+      case 'minimal':
+      case 'zen':
+      case 'quiet':
+      case 'harmony':
+        return <ZenTemplate content={content} customization={customization} language={language} />;
+      case 'nordic_glacier':
+      case 'aurora':
+      case 'glacier':
+        return <GlacierTemplate content={content} customization={customization} language={language} />;
+      case 'architectural_blueprint':
+      case 'architect':
+        return <ArchitectTemplate content={content} customization={customization} language={language} />;
+      case 'monochrome_gallery':
+      case 'monochrome':
+      case 'noir':
+        return <MonochromeTemplate content={content} customization={customization} language={language} />;
+      case 'terracotta_studio':
+      case 'terracotta':
+        return <TerracottaTemplate content={content} customization={customization} language={language} />;
+      case 'berlin_industrial':
+        return <ContrastTemplate content={content} customization={customization} language={language} />;
+
+      // 6. Academic & Global Specialty
+      case 'oxford_scholar':
+      case 'academic':
       case 'heritage':
-        return <HeritageTemplate content={content} customization={customization} language={language} />;
+        return <AcademicTemplate content={content} customization={customization} language={language} />;
+      case 'clinical_physician':
+      case 'healthcare':
+        return <HealthcareTemplate content={content} customization={customization} language={language} />;
+      case 'research_fellow':
+      case 'research':
+        return <ResearchTemplate content={content} customization={customization} language={language} />;
+      case 'visual_timeline':
+      case 'timeline':
+        return <TimelineTemplate content={content} customization={customization} language={language} />;
+
+      case 'startup':
+        return <StartupTemplate content={content} customization={customization} language={language} />;
+      case 'classic':
+        return <ClassicTemplate content={content} customization={customization} language={language} />;
       case 'modern':
       default:
         return <ModernTemplate content={content} customization={customization} language={language} />;
@@ -414,7 +470,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       <div
         id="resume-document-root"
         dir={dir}
-        className={`resume-paper-wrapper ${fontClass} ${lineHeightClass} ${letterSpacingClass} bg-white text-slate-900`}
+        className={`resume-paper-wrapper ${fontClass} ${lineHeightClass} ${letterSpacingClass} ${paperToneInfo.bgClass}`}
         style={sharedRootStyle}
       >
         <style>{`
@@ -429,7 +485,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             min-height: auto !important;
             max-height: none !important;
             overflow: visible !important;
-            background: #ffffff !important;
+            background: ${paperToneInfo.hex} !important;
             margin: 0 !important;
             padding: 0 !important;
             -webkit-print-color-adjust: exact !important;
@@ -445,7 +501,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             overflow: visible !important;
             box-shadow: none !important;
             border: none !important;
-            background: #ffffff !important;
+            background: ${paperToneInfo.hex} !important;
             padding-top: 0 !important;
             padding-bottom: 0 !important;
           }
@@ -567,7 +623,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         // Single Page Document
         <div
           id="resume-document-root"
-          className="resume-paper-sheet bg-white shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-visible relative"
+          className={`resume-paper-sheet ${paperToneInfo.bgClass} shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-visible relative`}
           style={{
             ...sharedRootStyle,
             width: paperWidth,
@@ -582,11 +638,11 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           )}
         </div>
       ) : (
-        // Multi-page document: rendered as a continuous, elegant white paper canvas
+        // Multi-page document: rendered as a continuous, elegant paper canvas
         // with clean visual page break divider indicators to avoid cutting mid-card elements
         <div
           id="resume-document-root"
-          className="resume-preview-sheets bg-white shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-visible relative select-text pb-16"
+          className={`resume-preview-sheets ${paperToneInfo.bgClass} shadow-2xl rounded-xs ring-1 ring-slate-900/10 overflow-visible relative select-text pb-16`}
           style={{
             ...sharedRootStyle,
             width: paperWidth,
