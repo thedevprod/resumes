@@ -61,7 +61,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-5">
+          <section key="experience" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -73,7 +73,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
               {workExperience.map((exp) => (
                 <div
                   key={exp.id}
-                  className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-slate-300 transition-all"
+                  className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-slate-300 transition-all resume-break-avoid"
                 >
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-black text-slate-950 text-sm">{exp.position}</h3>
@@ -104,7 +104,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-5">
+          <section key="education" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -114,7 +114,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="p-3 rounded-xl border border-slate-200 bg-white shadow-2xs">
+                <div key={edu.id} className="p-3 rounded-xl border border-slate-200 bg-white shadow-2xs resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
                     <h3 className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -136,7 +136,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-5">
+          <section key="projects" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}

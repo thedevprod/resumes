@@ -60,7 +60,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-5">
+          <section key="experience" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -70,7 +70,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="relative border-s-2 ps-3.5" style={{ borderColor: `${primaryColor}25` }}>
+                <div key={exp.id} className="relative border-s-2 ps-3.5 resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-bold text-slate-950 text-sm tracking-tight">{exp.position}</h3>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
@@ -100,7 +100,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-5">
+          <section key="education" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -110,7 +110,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} className="relative border-s-2 ps-3.5" style={{ borderColor: `${primaryColor}25` }}>
+                <div key={edu.id} className="relative border-s-2 ps-3.5 resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -134,7 +134,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-5">
+          <section key="skills" className="mb-5 resume-break-avoid">
             <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               {showIcons && <Award className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('skills', language, customSectionTitles)}</span>

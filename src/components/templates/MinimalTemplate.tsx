@@ -48,7 +48,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-5">
+          <section key="experience" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -57,7 +57,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id}>
+                <div key={exp.id} className="resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
                     <span className="font-bold text-slate-950 text-sm">{exp.position}</span>
                     <span className="text-xs text-slate-700 font-mono font-semibold">
@@ -82,7 +82,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-5">
+          <section key="education" className="mb-5 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -91,7 +91,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id}>
+                <div key={edu.id} className="resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap">
                     <span className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -113,7 +113,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'skills':
         if (!skills || skills.length === 0) return null;
         return (
-          <section key="skills" className="mb-5">
+          <section key="skills" className="mb-5 resume-break-avoid">
             <h2 className={`${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
               <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
             </h2>

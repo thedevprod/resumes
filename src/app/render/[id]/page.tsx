@@ -88,7 +88,6 @@ export default async function RenderPage({ params, searchParams }: Props) {
           }
           .resume-paper {
             width: 100% !important;
-            min-height: 100vh !important;
             box-shadow: none !important;
             border: none !important;
           }

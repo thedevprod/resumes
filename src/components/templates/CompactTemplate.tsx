@@ -58,7 +58,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-3">
+          <section key="experience" className="mb-3 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -68,7 +68,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className="space-y-2">
               {workExperience.map((exp) => (
-                <div key={exp.id}>
+                <div key={exp.id} className="resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <span className="font-bold text-slate-950 text-xs">
                       {exp.position} <span className="font-bold" style={{ color: primaryColor }}>• {exp.company}</span>
@@ -95,7 +95,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-3">
+          <section key="education" className="mb-3 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className} mb-1.5 pb-0.5`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -105,7 +105,7 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className="space-y-1.5">
               {education.map((edu) => (
-                <div key={edu.id} className="flex justify-between items-baseline flex-wrap gap-1">
+                <div key={edu.id} className="flex justify-between items-baseline flex-wrap gap-1 resume-break-avoid">
                   <div>
                     <span className="font-bold text-slate-950 text-xs">
                       {edu.degree} {edu.field && `in ${edu.field}`}

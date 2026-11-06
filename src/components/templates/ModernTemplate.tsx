@@ -58,7 +58,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       case 'experience':
         if (!workExperience || workExperience.length === 0) return null;
         return (
-          <section key="experience" className="mb-4">
+          <section key="experience" className="mb-4 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -68,7 +68,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} className="relative">
+                <div key={exp.id} className="relative resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-black text-slate-950 text-sm">{exp.position}</h3>
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
@@ -96,7 +96,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       case 'education':
         if (!education || education.length === 0) return null;
         return (
-          <section key="education" className="mb-4">
+          <section key="education" className="mb-4 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -106,7 +106,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id}>
+                <div key={edu.id} className="resume-break-avoid">
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-black text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -135,7 +135,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       case 'projects':
         if (!projects || projects.length === 0) return null;
         return (
-          <section key="projects" className="mb-4">
+          <section key="projects" className="mb-4 resume-break-avoid">
             <h2
               className={`${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -145,7 +145,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id}>
+                <div key={proj.id} className="resume-break-avoid">
                   <div className="flex justify-between items-center">
                     <h3 className="font-black text-slate-950 text-sm flex items-center gap-1.5">
                       <span>{proj.title}</span>
