@@ -128,6 +128,7 @@
   .resume-break-avoid,
   .resume-card,
   [data-break-id],
+  .resume-section.resume-card,
   article,
   li,
   tr {

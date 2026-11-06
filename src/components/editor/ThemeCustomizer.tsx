@@ -133,6 +133,18 @@ export const ThemeCustomizer: React.FC = () => {
       desc: 'High-Impact Header & Metric Badges',
       previewClass: 'bg-slate-900 border-t-4 border-t-orange-500',
     },
+    { id: 'editorial', category: 'creative', name: 'Editorial', desc: 'Magazine-inspired serif hierarchy', previewClass: 'border-y-4 border-double border-stone-800 bg-stone-50' },
+    { id: 'swiss', category: 'corporate', name: 'Swiss Grid', desc: 'Precise red-accent information grid', previewClass: 'border-t-2 border-slate-950' },
+    { id: 'monochrome', category: 'creative', name: 'Monochrome', desc: 'High-contrast art direction', previewClass: 'border-y-2 border-black' },
+    { id: 'noir', category: 'creative', name: 'Noir', desc: 'Dark leadership profile with gold accents', previewClass: 'bg-slate-950 border-s-4 border-amber-400' },
+    { id: 'academic', category: 'corporate', name: 'Academic', desc: 'Formal research and education layout', previewClass: 'border-y border-slate-500 bg-stone-50' },
+    { id: 'portfolio', category: 'creative', name: 'Portfolio', desc: 'Cyan studio profile with framed projects', previewClass: 'bg-slate-900 border-b-4 border-cyan-400' },
+    { id: 'ats', category: 'corporate', name: 'ATS Focus', desc: 'Plain, searchable, hiring-system friendly', previewClass: 'border-b border-black' },
+    { id: 'bold', category: 'creative', name: 'Bold Signal', desc: 'Orange editorial blocks and strong type', previewClass: 'border-s-4 border-orange-500 bg-orange-50' },
+    { id: 'zen', category: 'creative', name: 'Zen', desc: 'Quiet whitespace and green details', previewClass: 'border-s-2 border-emerald-500 bg-stone-50' },
+    { id: 'metrics', category: 'tech', name: 'Metrics', desc: 'Indigo product profile with skill meters', previewClass: 'bg-indigo-950 border-b-4 border-indigo-400' },
+    { id: 'orbit', category: 'tech', name: 'Orbit', desc: 'Violet systems layout with modular cards', previewClass: 'border-s-4 border-violet-500' },
+    { id: 'newspaper', category: 'creative', name: 'Newspaper', desc: 'Classic newsroom columns and rules', previewClass: 'border-y-4 border-stone-900 bg-stone-50' },
   ];
 
   const filteredModels =

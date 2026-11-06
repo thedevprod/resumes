@@ -12,6 +12,20 @@ import { TechTemplate } from './TechTemplate';
 import { ElegantTemplate } from './ElegantTemplate';
 import { TimelineTemplate } from './TimelineTemplate';
 import { StartupTemplate } from './StartupTemplate';
+import {
+  AcademicTemplate,
+  AtsTemplate,
+  BoldTemplate,
+  EditorialTemplate,
+  MetricsTemplate,
+  MonochromeTemplate,
+  NewspaperTemplate,
+  NoirTemplate,
+  OrbitTemplate,
+  PortfolioTemplate,
+  SwissTemplate,
+  ZenTemplate,
+} from './AdditionalTemplates';
 import { getFontFamilyClass, getFontFamilyCss, getDir } from '@/lib/utils/fonts';
 
 interface ResumeDocumentProps {
@@ -106,12 +120,13 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         )
       );
 
-      // Keep only leaf units or section headers
+      const explicitBreakNodes = allCandidateNodes.filter((el) => el.hasAttribute('data-break-id'));
       const leafCandidates = allCandidateNodes.filter((el) => {
-        const hasChildCandidate = allCandidateNodes.some(
-          (other) => other !== el && el.contains(other)
-        );
-        return !hasChildCandidate;
+        if (el.hasAttribute('data-break-id')) {
+          return !explicitBreakNodes.some((other) => other !== el && other.contains(el));
+        }
+
+        return !explicitBreakNodes.some((parent) => parent.contains(el));
       });
 
       const candidateItems = leafCandidates.map((el, idx) => {
@@ -233,6 +248,30 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         return <TimelineTemplate content={content} customization={customization} language={language} />;
       case 'startup':
         return <StartupTemplate content={content} customization={customization} language={language} />;
+      case 'editorial':
+        return <EditorialTemplate content={content} customization={customization} language={language} />;
+      case 'swiss':
+        return <SwissTemplate content={content} customization={customization} language={language} />;
+      case 'monochrome':
+        return <MonochromeTemplate content={content} customization={customization} language={language} />;
+      case 'noir':
+        return <NoirTemplate content={content} customization={customization} language={language} />;
+      case 'academic':
+        return <AcademicTemplate content={content} customization={customization} language={language} />;
+      case 'portfolio':
+        return <PortfolioTemplate content={content} customization={customization} language={language} />;
+      case 'ats':
+        return <AtsTemplate content={content} customization={customization} language={language} />;
+      case 'bold':
+        return <BoldTemplate content={content} customization={customization} language={language} />;
+      case 'zen':
+        return <ZenTemplate content={content} customization={customization} language={language} />;
+      case 'metrics':
+        return <MetricsTemplate content={content} customization={customization} language={language} />;
+      case 'orbit':
+        return <OrbitTemplate content={content} customization={customization} language={language} />;
+      case 'newspaper':
+        return <NewspaperTemplate content={content} customization={customization} language={language} />;
       case 'modern':
       default:
         return <ModernTemplate content={content} customization={customization} language={language} />;
@@ -317,6 +356,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           .resume-break-avoid,
           .resume-card,
           [data-break-id],
+          .resume-section.resume-card,
           article,
           li,
           tr {

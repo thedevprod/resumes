@@ -11,7 +11,19 @@ export type TemplateId =
   | 'tech'
   | 'elegant'
   | 'timeline'
-  | 'startup';
+  | 'startup'
+  | 'editorial'
+  | 'swiss'
+  | 'monochrome'
+  | 'noir'
+  | 'academic'
+  | 'portfolio'
+  | 'ats'
+  | 'bold'
+  | 'zen'
+  | 'metrics'
+  | 'orbit'
+  | 'newspaper';
 export type Density = 'compact' | 'normal' | 'spacious';
 export type Alignment = 'left' | 'center' | 'right';
 export type FontFamily =
