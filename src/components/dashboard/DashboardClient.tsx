@@ -345,7 +345,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
   };
 
   return (
-    <div dir={uiDir} className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col antialiased">
+    <div dir={uiDir} className="dashboard-shell min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col antialiased">
       {/* Top Navbar */}
       <header className="h-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         <div className="flex items-center gap-3.5">

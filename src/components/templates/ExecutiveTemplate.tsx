@@ -23,6 +23,8 @@ import {
   getHeaderStyles,
   getMarginStyle,
   getLanguageFillPercentage,
+  getCardClasses,
+  renderSkillItems,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -52,6 +54,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
 
   const showIcons = style?.showIcons !== false;
   const headerStyleResult = getHeaderStyles(style, primaryColor);
+  const cardClassName = getCardClasses(style?.cardStyle, 'relative border-s-2 ps-3.5 resume-card resume-break-avoid');
 
   const renderSection = (sectionKey: string) => {
     if (isSectionHidden(sectionKey, hiddenSections)) return null;
@@ -62,6 +65,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         return (
           <section key="experience" data-section-key="experience" className="mb-5 resume-section">
             <h2
+              data-break-id="header-experience"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -70,7 +74,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="relative border-s-2 ps-3.5 resume-card resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className={cardClassName} style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-bold text-slate-950 text-sm tracking-tight">{exp.position}</h3>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
@@ -102,6 +106,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         return (
           <section key="education" data-section-key="education" className="mb-5 resume-section">
             <h2
+              data-break-id="header-education"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -110,7 +115,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="relative border-s-2 ps-3.5 resume-card resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className={cardClassName} style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-bold text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -135,30 +140,16 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         if (!skills || skills.length === 0) return null;
         return (
           <section key="skills" data-section-key="skills" data-break-id="section-skills" className="mb-5 resume-section resume-card resume-break-avoid">
-            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              data-break-id="header-skills"
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
+              style={headerStyleResult.inlineStyle}
+            >
               {showIcons && <Award className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {skills.map((skill) => (
-                <div
-                  key={skill.id}
-                  className="p-2 rounded-lg border border-slate-200/90 bg-slate-50/50 flex flex-col justify-between"
-                >
-                  <div className="flex justify-between items-center text-xs font-bold text-slate-800">
-                    <span>{skill.name}</span>
-                    {skill.level && <span className="text-[10px] text-slate-500 font-normal">{skill.level}/5</span>}
-                  </div>
-                  {skill.level && (
-                    <div className="w-full bg-slate-200 rounded-full h-1 mt-1.5 overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${(skill.level / 5) * 100}%`, backgroundColor: primaryColor }}
-                      />
-                    </div>
-                  )}
-                </div>
-              ))}
+            <div className="mt-2">
+              {renderSkillItems(skills, style?.skillDisplay, primaryColor)}
             </div>
           </section>
         );
@@ -167,7 +158,11 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         if (!languages || languages.length === 0) return null;
         return (
           <section key="languages" data-section-key="languages" className="mb-5 resume-section">
-            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              data-break-id="header-languages"
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
+              style={headerStyleResult.inlineStyle}
+            >
               {showIcons && <Languages className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
@@ -175,7 +170,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
               {languages.map((lang) => {
                 const percent = getLanguageFillPercentage(lang);
                 return (
-                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1 resume-card resume-break-avoid">
+                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className={`p-2.5 rounded-lg border border-slate-200 bg-white space-y-1 resume-card resume-break-avoid ${cardClassName}`}>
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-slate-800">{lang.name}</span>
                       <span className="text-slate-500 text-[11px] font-semibold">{lang.proficiency}</span>
@@ -194,13 +189,17 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         if (!projects || projects.length === 0) return null;
         return (
           <section key="projects" data-section-key="projects" className="mb-5 resume-section">
-            <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+            <h2
+              data-break-id="header-projects"
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
+              style={headerStyleResult.inlineStyle}
+            >
               {showIcons && <FolderGit2 className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="border-s-2 ps-3.5 resume-card resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className={cardClassName} style={{ borderColor: `${primaryColor}25` }}>
                   <div className="flex justify-between items-center">
                     <h3 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
                       <span>{proj.title}</span>
@@ -238,13 +237,17 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
           <div key="custom" className="space-y-4">
             {customSections.map((section) => (
               <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-5 resume-section">
-                <h2 className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`} style={headerStyleResult.inlineStyle}>
+                <h2
+                  data-break-id={`header-custom-${section.id}`}
+                  className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
+                  style={headerStyleResult.inlineStyle}
+                >
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
                   <span>{section.title}</span>
                 </h2>
                 <div className={itemGap}>
                   {section.items.map((item) => (
-                    <div key={item.id} data-break-id={`custom-${item.id}`} className="border-s-2 ps-3.5 resume-card resume-break-avoid" style={{ borderColor: `${primaryColor}25` }}>
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className={cardClassName} style={{ borderColor: `${primaryColor}25` }}>
                       <div className="flex justify-between items-baseline flex-wrap">
                         <span className="font-bold text-slate-950 text-sm">{item.title}</span>
                         {item.date && (
@@ -276,7 +279,12 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
     <div dir={dir} className="resume-paper w-full min-h-[297mm] bg-white text-slate-800 shadow-md">
       {/* Executive Header Banner */}
       <header
-        className="px-8 py-7 border-b"
+        data-break-id="header-main"
+        className={`px-8 py-7 border-b ${
+          style?.headerLayout === 'centered'
+            ? 'text-center'
+            : ''
+        }`}
         style={{
           backgroundColor: '#0f172a',
           color: '#ffffff',

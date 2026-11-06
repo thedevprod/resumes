@@ -13,23 +13,20 @@ import {
   MapPin,
   Phone,
   Sparkles,
-  Zap,
   Globe,
   Terminal,
   Cpu,
-  Layers,
-  Compass,
   Building2,
   Stethoscope,
   Scale,
   Film as FilmIcon,
   Atom,
-  Feather,
   Flame,
   Activity,
   FolderGit2,
+  CheckCircle2,
 } from 'lucide-react';
-import { ResumeContent, ResumeCustomization, ResumeLanguage, TemplateId } from '@/lib/types/resume';
+import { ResumeContent, ResumeCustomization, ResumeLanguage } from '@/lib/types/resume';
 import { getDir } from '@/lib/utils/fonts';
 import {
   getLanguageFillPercentage,
@@ -39,6 +36,7 @@ import {
   getMarginStyle,
   getDensityGap,
   getSectionTitleAlignment,
+  getCardClasses,
   isSectionHidden,
 } from '@/lib/utils/templateHelpers';
 
@@ -89,6 +87,7 @@ interface TemplateProps {
 }
 
 interface VariantConfig {
+  archetype: 'newspaper' | 'swiss' | 'matrix' | 'academic' | 'legal' | 'prism' | 'noir' | 'standard';
   shell: string;
   header: string;
   headerName: string;
@@ -99,11 +98,115 @@ interface VariantConfig {
   twoColumn: boolean;
   sidebar: string;
   defaultColor: string;
-  icon?: React.ComponentType<{ className?: string }>;
 }
 
 const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
+  newspaper: {
+    archetype: 'newspaper',
+    shell: 'bg-[#faf8f5] text-stone-950 font-serif',
+    header: 'border-y-4 border-double border-stone-900 py-4 mb-6 text-center',
+    headerName: 'text-4xl font-black uppercase tracking-tight',
+    headerTitle: 'mt-1 text-sm italic text-stone-700',
+    section: 'mb-5',
+    card: 'border-b border-stone-300 pb-3 mb-3 last:border-0',
+    muted: 'text-stone-700',
+    twoColumn: false,
+    sidebar: '',
+    defaultColor: '#1c1917',
+  },
+  swiss: {
+    archetype: 'swiss',
+    shell: 'bg-white text-slate-950 font-sans',
+    header: 'grid grid-cols-12 gap-5 border-b-2 border-slate-950 pb-6 mb-6',
+    headerName: 'col-span-8 text-4xl font-black leading-none tracking-tight',
+    headerTitle: 'col-span-4 self-end text-end text-sm font-bold uppercase tracking-widest',
+    section: 'mb-6',
+    card: 'border-t border-slate-200 py-3.5',
+    muted: 'text-slate-600',
+    twoColumn: false,
+    sidebar: '',
+    defaultColor: '#dc2626',
+  },
+  matrix: {
+    archetype: 'matrix',
+    shell: 'bg-[#0d1117] text-slate-100 font-mono',
+    header: 'mb-6 border border-emerald-500/30 p-5 rounded-lg bg-[#161b22] shadow-sm',
+    headerName: 'text-3xl font-bold tracking-tight text-emerald-400',
+    headerTitle: 'mt-1 text-xs font-bold text-slate-400 uppercase tracking-widest',
+    section: 'mb-6',
+    card: 'border-s-2 border-emerald-500 bg-[#161b22]/70 p-3.5 rounded-r-lg border-y border-e border-slate-800',
+    muted: 'text-slate-400',
+    twoColumn: true,
+    sidebar: 'border-e border-slate-800 p-5 bg-[#161b22]/40',
+    defaultColor: '#10b981',
+  },
+  noir: {
+    archetype: 'noir',
+    shell: 'bg-slate-950 text-slate-100 font-sans',
+    header: 'mb-6 border-b border-slate-800 pb-6',
+    headerName: 'text-4xl font-black tracking-tight text-white',
+    headerTitle: 'mt-1 text-sm font-semibold uppercase tracking-[0.2em] text-amber-400',
+    section: 'mb-6',
+    card: 'rounded-lg border border-slate-800 bg-slate-900/90 p-3.5 shadow-sm',
+    muted: 'text-slate-400',
+    twoColumn: true,
+    sidebar: 'border-e border-slate-800 bg-slate-900/50 p-6',
+    defaultColor: '#f59e0b',
+  },
+  academic: {
+    archetype: 'academic',
+    shell: 'bg-[#fcfbf9] text-slate-900 font-serif',
+    header: 'mb-6 text-center border-b border-slate-300 pb-4',
+    headerName: 'text-3xl font-bold tracking-tight',
+    headerTitle: 'mt-1 text-base italic text-slate-600',
+    section: 'mb-5',
+    card: 'mb-3.5 border-b border-slate-200/60 pb-3 last:border-0',
+    muted: 'text-slate-600',
+    twoColumn: false,
+    sidebar: '',
+    defaultColor: '#1e3a8a',
+  },
+  research: {
+    archetype: 'academic',
+    shell: 'bg-white text-slate-900 font-serif',
+    header: 'mb-6 border-b border-slate-300 pb-4 text-center',
+    headerName: 'text-3xl font-bold tracking-tight',
+    headerTitle: 'mt-1 text-sm italic text-slate-600',
+    section: 'mb-5',
+    card: 'mb-3.5 border-b border-slate-200/60 pb-3 last:border-0',
+    muted: 'text-slate-600',
+    twoColumn: false,
+    sidebar: '',
+    defaultColor: '#334155',
+  },
+  legal: {
+    archetype: 'legal',
+    shell: 'bg-[#fafafa] text-slate-900 font-serif',
+    header: 'mb-6 border-2 border-slate-900 p-5 text-center',
+    headerName: 'text-3xl font-black uppercase tracking-wider',
+    headerTitle: 'mt-1 text-sm italic text-slate-700',
+    section: 'mb-6',
+    card: 'border-b border-slate-300 pb-3 mb-3 last:border-0',
+    muted: 'text-slate-600',
+    twoColumn: false,
+    sidebar: '',
+    defaultColor: '#0f172a',
+  },
+  prism: {
+    archetype: 'prism',
+    shell: 'bg-white text-slate-900 font-sans',
+    header: 'mb-6 p-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white shadow-md',
+    headerName: 'text-3xl font-black tracking-tight',
+    headerTitle: 'mt-1 text-sm font-bold uppercase tracking-widest text-indigo-100',
+    section: 'mb-6',
+    card: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs hover:shadow-xs transition-shadow',
+    muted: 'text-slate-600',
+    twoColumn: true,
+    sidebar: 'border-e border-slate-200 p-5 bg-indigo-50/30',
+    defaultColor: '#6366f1',
+  },
   editorial: {
+    archetype: 'standard',
     shell: 'bg-stone-50 text-stone-900 font-serif',
     header: 'border-b-4 border-double border-stone-800 pb-6 mb-6',
     headerName: 'text-4xl font-black tracking-tight',
@@ -115,19 +218,8 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     sidebar: '',
     defaultColor: '#292524',
   },
-  swiss: {
-    shell: 'bg-white text-slate-950 font-sans',
-    header: 'grid grid-cols-12 gap-5 border-b-2 border-slate-950 pb-6 mb-6',
-    headerName: 'col-span-8 text-4xl font-black leading-none tracking-tight',
-    headerTitle: 'col-span-4 self-end text-end text-sm font-bold uppercase tracking-widest',
-    section: 'mb-6',
-    card: 'border-t border-slate-200 py-3',
-    muted: 'text-slate-600',
-    twoColumn: false,
-    sidebar: '',
-    defaultColor: '#dc2626',
-  },
   monochrome: {
+    archetype: 'standard',
     shell: 'bg-white text-black font-sans',
     header: 'mb-6 border-y-2 border-black py-5 text-center',
     headerName: 'text-4xl font-black uppercase tracking-[0.12em]',
@@ -139,31 +231,8 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     sidebar: '',
     defaultColor: '#000000',
   },
-  noir: {
-    shell: 'bg-slate-950 text-slate-100 font-sans',
-    header: 'mb-6 border-b border-slate-700 pb-6',
-    headerName: 'text-4xl font-black tracking-tight text-white',
-    headerTitle: 'mt-1 text-sm font-semibold uppercase tracking-[0.2em]',
-    section: 'mb-6',
-    card: 'rounded-lg border border-slate-700 bg-slate-900/90 p-3.5',
-    muted: 'text-slate-300',
-    twoColumn: true,
-    sidebar: 'border-e border-slate-800 bg-slate-900/50 p-6',
-    defaultColor: '#f59e0b',
-  },
-  academic: {
-    shell: 'bg-[#fcfbf9] text-slate-900 font-serif',
-    header: 'mb-6 text-center border-b border-slate-300 pb-4',
-    headerName: 'text-3xl font-bold tracking-tight',
-    headerTitle: 'mt-1 text-base italic text-slate-600',
-    section: 'mb-5',
-    card: 'mb-3.5',
-    muted: 'text-slate-600',
-    twoColumn: false,
-    sidebar: '',
-    defaultColor: '#1e3a8a',
-  },
   portfolio: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 rounded-2xl bg-slate-900 p-6 text-white shadow-sm',
     headerName: 'text-3xl font-black tracking-tight',
@@ -176,6 +245,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#0891b2',
   },
   ats: {
+    archetype: 'standard',
     shell: 'bg-white text-black font-sans',
     header: 'mb-5 pb-3 border-b-2 border-slate-900',
     headerName: 'text-3xl font-black uppercase tracking-wide',
@@ -188,6 +258,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#0f172a',
   },
   bold: {
+    archetype: 'standard',
     shell: 'bg-orange-50/30 text-slate-950 font-sans',
     header: 'mb-6 border-s-6 ps-4 py-1',
     headerName: 'text-4xl font-black tracking-tight',
@@ -200,6 +271,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#ea580c',
   },
   zen: {
+    archetype: 'standard',
     shell: 'bg-stone-50/60 text-stone-900 font-sans',
     header: 'mb-6 pb-4 border-b border-stone-200',
     headerName: 'text-3xl font-light tracking-wide',
@@ -212,6 +284,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#059669',
   },
   metrics: {
+    archetype: 'standard',
     shell: 'bg-slate-50 text-slate-900 font-sans',
     header: 'mb-6 rounded-xl bg-slate-900 text-white p-5',
     headerName: 'text-3xl font-black',
@@ -224,6 +297,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#4f46e5',
   },
   orbit: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 pb-4 border-b-2',
     headerName: 'text-3xl font-black tracking-tight',
@@ -235,19 +309,8 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     sidebar: 'border-e border-slate-200 p-5 bg-slate-50/50',
     defaultColor: '#8b5cf6',
   },
-  newspaper: {
-    shell: 'bg-[#faf8f5] text-stone-950 font-serif',
-    header: 'mb-6 border-y-4 border-double border-stone-900 py-4 text-center',
-    headerName: 'text-4xl font-black uppercase tracking-tight',
-    headerTitle: 'mt-1 text-sm italic text-stone-700',
-    section: 'mb-5',
-    card: 'border-b border-stone-300 pb-3 mb-3 last:border-0',
-    muted: 'text-stone-700',
-    twoColumn: false,
-    sidebar: '',
-    defaultColor: '#1c1917',
-  },
   architect: {
+    archetype: 'standard',
     shell: 'bg-[#faf9f6] text-stone-900 font-sans',
     header: 'mb-6 border-s-8 border-stone-900 ps-5 py-2',
     headerName: 'text-4xl font-black tracking-tight',
@@ -260,6 +323,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#1c1917',
   },
   consultant: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 border-b-4 pb-4',
     headerName: 'text-3xl font-black tracking-tight',
@@ -272,6 +336,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#0f766e',
   },
   healthcare: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 rounded-xl p-5 border text-slate-900 shadow-2xs',
     headerName: 'text-3xl font-black',
@@ -283,19 +348,8 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     sidebar: '',
     defaultColor: '#0d9488',
   },
-  legal: {
-    shell: 'bg-[#fafafa] text-slate-900 font-serif',
-    header: 'mb-6 border-b-2 border-slate-900 pb-4 text-center',
-    headerName: 'text-3xl font-black uppercase tracking-wider',
-    headerTitle: 'mt-1 text-sm italic text-slate-700',
-    section: 'mb-6',
-    card: 'border-b border-slate-300 pb-3 last:border-0',
-    muted: 'text-slate-600',
-    twoColumn: false,
-    sidebar: '',
-    defaultColor: '#0f172a',
-  },
   film: {
+    archetype: 'standard',
     shell: 'bg-zinc-950 text-zinc-100 font-sans',
     header: 'mb-6 border-b border-zinc-800 pb-5',
     headerName: 'text-4xl font-black tracking-tight text-white',
@@ -308,6 +362,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#dc2626',
   },
   product: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 p-5 rounded-2xl border border-slate-200 bg-slate-50/80 shadow-2xs',
     headerName: 'text-3xl font-black tracking-tight',
@@ -319,19 +374,8 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     sidebar: 'border-e border-slate-200 p-5 bg-slate-50/50',
     defaultColor: '#2563eb',
   },
-  research: {
-    shell: 'bg-white text-slate-900 font-serif',
-    header: 'mb-6 border-b border-slate-300 pb-4',
-    headerName: 'text-3xl font-bold tracking-tight',
-    headerTitle: 'mt-1 text-sm italic text-slate-600',
-    section: 'mb-5',
-    card: 'mb-3',
-    muted: 'text-slate-600',
-    twoColumn: false,
-    sidebar: '',
-    defaultColor: '#334155',
-  },
   quiet: {
+    archetype: 'standard',
     shell: 'bg-[#faf9f7] text-stone-900 font-sans',
     header: 'mb-6 pb-4 border-b border-stone-200',
     headerName: 'text-3xl font-normal tracking-wide',
@@ -344,6 +388,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#475569',
   },
   contrast: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-950 font-sans',
     header: 'mb-6 bg-slate-950 text-white p-6 rounded-xl shadow-xs',
     headerName: 'text-4xl font-black uppercase tracking-tight',
@@ -356,6 +401,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#84cc16',
   },
   cobalt: {
+    archetype: 'standard',
     shell: 'bg-[#f8faff] text-slate-900 font-sans',
     header: 'mb-6 border-b-6 border-blue-700 pb-5',
     headerName: 'text-4xl font-black text-blue-950',
@@ -368,6 +414,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#1d4ed8',
   },
   terracotta: {
+    archetype: 'standard',
     shell: 'bg-[#fffaf7] text-stone-900 font-sans',
     header: 'mb-6 border-s-8 border-orange-700 ps-5 py-2',
     headerName: 'text-4xl font-black tracking-tight',
@@ -380,6 +427,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#c2410c',
   },
   gridline: {
+    archetype: 'matrix',
     shell: 'bg-white text-slate-900 font-mono',
     header: 'mb-6 border border-slate-300 p-5 bg-slate-50/50',
     headerName: 'text-3xl font-bold tracking-tight',
@@ -391,21 +439,8 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     sidebar: 'border-e border-slate-300 p-5 bg-slate-50/30',
     defaultColor: '#0e7490',
   },
-
-  // 14 Brand-New Templates
-  prism: {
-    shell: 'bg-white text-slate-900 font-sans',
-    header: 'mb-6 p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 text-white shadow-sm',
-    headerName: 'text-3xl font-black tracking-tight',
-    headerTitle: 'mt-1 text-sm font-bold uppercase tracking-widest text-indigo-300',
-    section: 'mb-6',
-    card: 'rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs hover:shadow-xs transition-shadow',
-    muted: 'text-slate-600',
-    twoColumn: true,
-    sidebar: 'border-e border-slate-200 p-5 bg-indigo-50/30',
-    defaultColor: '#6366f1',
-  },
   aurora: {
+    archetype: 'standard',
     shell: 'bg-[#f7faf9] text-slate-900 font-sans',
     header: 'mb-6 pb-4 border-b-2',
     headerName: 'text-3xl font-black tracking-tight text-slate-950',
@@ -418,6 +453,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#0d9488',
   },
   nexus: {
+    archetype: 'matrix',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 p-5 rounded-xl border border-slate-300/80 bg-slate-50 shadow-2xs',
     headerName: 'text-3xl font-black font-mono',
@@ -430,6 +466,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#0284c7',
   },
   catalyst: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-950 font-sans',
     header: 'mb-6 border-b-4 pb-4',
     headerName: 'text-4xl font-black tracking-tight leading-none',
@@ -442,6 +479,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#f97316',
   },
   vanguard: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 pb-4 border-b-2 border-slate-900',
     headerName: 'text-4xl font-black tracking-tight text-slate-950',
@@ -454,6 +492,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#1e3a8a',
   },
   summit: {
+    archetype: 'academic',
     shell: 'bg-[#faf8f5] text-stone-900 font-serif',
     header: 'mb-6 text-center border-b border-stone-400 pb-5',
     headerName: 'text-3xl font-black tracking-tight',
@@ -465,19 +504,8 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     sidebar: '',
     defaultColor: '#1c1917',
   },
-  matrix: {
-    shell: 'bg-slate-950 text-slate-100 font-mono',
-    header: 'mb-6 border border-emerald-500/40 p-5 rounded-lg bg-slate-900/90 shadow-sm',
-    headerName: 'text-3xl font-bold tracking-tight text-white',
-    headerTitle: 'mt-1 text-xs font-bold text-emerald-400 uppercase tracking-widest',
-    section: 'mb-6',
-    card: 'border border-slate-800 bg-slate-900/60 p-3.5 rounded-lg',
-    muted: 'text-slate-400',
-    twoColumn: true,
-    sidebar: 'border-e border-slate-800 p-5 bg-slate-900/30',
-    defaultColor: '#10b981',
-  },
   harmony: {
+    archetype: 'standard',
     shell: 'bg-[#fcfaf7] text-stone-900 font-sans',
     header: 'mb-6 pb-4 border-b border-stone-200',
     headerName: 'text-3xl font-semibold tracking-normal text-stone-900',
@@ -490,6 +518,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#059669',
   },
   glacier: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 pb-5 border-b-2 border-sky-200',
     headerName: 'text-4xl font-extralight tracking-tight text-slate-900',
@@ -502,6 +531,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#0284c7',
   },
   velvet: {
+    archetype: 'standard',
     shell: 'bg-[#faf9fa] text-zinc-900 font-serif',
     header: 'mb-6 border-s-4 border-fuchsia-800 ps-5 py-2',
     headerName: 'text-4xl font-black tracking-tight text-zinc-950',
@@ -514,6 +544,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#86198f',
   },
   beacon: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 rounded-2xl border-2 p-5 bg-slate-50 shadow-2xs',
     headerName: 'text-3xl font-black tracking-tight',
@@ -526,6 +557,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#2563eb',
   },
   ember: {
+    archetype: 'prism',
     shell: 'bg-[#fffaf5] text-stone-900 font-sans',
     header: 'mb-6 p-6 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-sm',
     headerName: 'text-3xl font-black tracking-tight',
@@ -538,6 +570,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#ea580c',
   },
   quantum: {
+    archetype: 'standard',
     shell: 'bg-white text-slate-900 font-sans',
     header: 'mb-6 border-b-2 border-violet-600 pb-4',
     headerName: 'text-3xl font-black tracking-tight',
@@ -550,6 +583,7 @@ const variants: Record<AdditionalTemplateVariant, VariantConfig> = {
     defaultColor: '#7c3aed',
   },
   heritage: {
+    archetype: 'academic',
     shell: 'bg-[#faf8f2] text-stone-900 font-serif',
     header: 'mb-6 border-y-2 border-stone-800 py-4 text-center',
     headerName: 'text-4xl font-bold tracking-tight text-stone-950',
@@ -580,6 +614,7 @@ export function AdditionalTemplate({
   const marginStyle = getMarginStyle(style);
   const headerStyleResult = getHeaderStyles(style, primaryColor);
   const alignClass = getSectionTitleAlignment(style?.sectionTitleAlign);
+  const cardClassName = getCardClasses(style?.cardStyle, config.card);
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const photoBorderRadius =
@@ -590,6 +625,7 @@ export function AdditionalTemplate({
       : 'rounded-full';
 
   const showIcons = style?.showIcons !== false;
+  const skillDisplay = style?.skillDisplay || 'pills';
 
   const orderedSections = (sectionOrder || [
     'experience',
@@ -603,6 +639,7 @@ export function AdditionalTemplate({
   const name = personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name');
   const title = personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title');
 
+  // Contact Element
   const contact = (
     <div className={`flex flex-wrap gap-x-4 gap-y-2 text-xs ${config.muted}`}>
       {personalInfo.email && (
@@ -626,7 +663,13 @@ export function AdditionalTemplate({
       {personalInfo.website && (
         <div className="flex items-center gap-1.5 break-all">
           {showIcons && <Globe className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
-          <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline font-semibold" style={{ color: primaryColor }}>
+          <a
+            href={personalInfo.website}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:underline font-semibold"
+            style={{ color: primaryColor }}
+          >
             {personalInfo.website.replace(/^https?:\/\//, '')}
           </a>
         </div>
@@ -634,6 +677,7 @@ export function AdditionalTemplate({
     </div>
   );
 
+  // Skills Block with skillDisplay support (pills, bars, dots, tags)
   const skillsBlock =
     skills.length > 0 && !isSectionHidden('skills', hiddenSections) ? (
       <section className="mb-6 resume-section" data-break-id="additional-skills" data-section-key="skills">
@@ -644,20 +688,67 @@ export function AdditionalTemplate({
           {showIcons && <Code2 className="h-4 w-4 shrink-0" />}
           <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
         </h2>
-        <div className="flex flex-wrap gap-2">
-          {skills.map((skill) => (
-            <span
-              key={skill.id}
-              className={`resume-card rounded-lg border px-3 py-1 text-xs font-semibold shadow-2xs ${config.muted}`}
-              style={{ borderColor: `${primaryColor}30`, backgroundColor: `${primaryColor}08` }}
-            >
-              {skill.name}
-            </span>
-          ))}
-        </div>
+        {skillDisplay === 'bars' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {skills.map((skill) => {
+              const levelPct = skill.level ? Math.round((skill.level / 5) * 100) : 80;
+              return (
+                <div key={skill.id} className="space-y-1 text-xs">
+                  <div className="flex justify-between font-bold">
+                    <span>{skill.name}</span>
+                    <span className="text-[10px] text-slate-500">{skill.level ? `${skill.level}/5` : ''}</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${levelPct}%`, backgroundColor: primaryColor }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : skillDisplay === 'dots' ? (
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {skills.map((skill) => {
+              const lvl = skill.level || 4;
+              return (
+                <div key={skill.id} className="flex justify-between items-center py-0.5">
+                  <span className="font-semibold">{skill.name}</span>
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((d) => (
+                      <span
+                        key={d}
+                        className={`w-2 h-2 rounded-full ${d <= lvl ? '' : 'bg-slate-200'}`}
+                        style={d <= lvl ? { backgroundColor: primaryColor } : {}}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : skillDisplay === 'tags' ? (
+          <div className={`text-xs font-medium ${config.muted}`}>
+            {skills.map((s) => s.name).join(' · ')}
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {skills.map((skill) => (
+              <span
+                key={skill.id}
+                className={`resume-card rounded-lg border px-3 py-1 text-xs font-semibold shadow-2xs ${config.muted}`}
+                style={{ borderColor: `${primaryColor}30`, backgroundColor: `${primaryColor}08` }}
+              >
+                {skill.name}
+              </span>
+            ))}
+          </div>
+        )}
       </section>
     ) : null;
 
+  // Languages Block
   const languagesBlock =
     languages.length > 0 && !isSectionHidden('languages', hiddenSections) ? (
       <section className="mb-6 resume-section" data-break-id="additional-languages" data-section-key="languages">
@@ -697,6 +788,7 @@ export function AdditionalTemplate({
       </section>
     ) : null;
 
+  // Section Item Renderer
   const renderSection = (sectionKey: string) => {
     if (isSectionHidden(sectionKey, hiddenSections)) return null;
     if (sectionKey === 'skills') return skillsBlock;
@@ -726,7 +818,7 @@ export function AdditionalTemplate({
               <article
                 key={item.id}
                 data-break-id={`additional-custom-${item.id}`}
-                className={`resume-card ${config.card}`}
+                className={`resume-card ${cardClassName}`}
               >
                 <div className="flex flex-wrap justify-between items-baseline gap-1">
                   <strong className="text-sm font-bold text-slate-950">{item.title}</strong>
@@ -756,6 +848,30 @@ export function AdditionalTemplate({
         <FolderGit2 className="h-4 w-4 shrink-0" />
       );
 
+    // Section title prefix for Academic/Legal
+    let titlePrefix = '';
+    if (config.archetype === 'academic') {
+      titlePrefix =
+        sectionKey === 'experience'
+          ? 'I. '
+          : sectionKey === 'education'
+          ? 'II. '
+          : sectionKey === 'projects'
+          ? 'III. '
+          : '';
+    } else if (config.archetype === 'legal') {
+      titlePrefix =
+        sectionKey === 'experience'
+          ? '§ 1.0 '
+          : sectionKey === 'education'
+          ? '§ 2.0 '
+          : sectionKey === 'projects'
+          ? '§ 3.0 '
+          : '';
+    } else if (config.archetype === 'matrix') {
+      titlePrefix = '> cat ';
+    }
+
     return (
       <section key={sectionKey} className="mb-6 resume-section" data-section-key={sectionKey}>
         <h2
@@ -763,16 +879,46 @@ export function AdditionalTemplate({
           style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
         >
           {showIcons && sectionIcon}
-          <span>{getSectionTitle(sectionKey, language, customSectionTitles)}</span>
+          <span>{titlePrefix}{getSectionTitle(sectionKey, language, customSectionTitles)}</span>
         </h2>
         <div className={itemGap}>
           {sectionData.map((item: any) => {
+            // Swiss Modernist 12-Column Gutter
+            if (config.archetype === 'swiss') {
+              return (
+                <article
+                  key={item.id}
+                  data-break-id={`additional-${sectionKey}-${item.id}`}
+                  className="resume-card grid grid-cols-12 gap-4 border-t border-slate-200 py-3.5"
+                >
+                  <div className="col-span-3 text-xs font-mono font-bold text-slate-500">
+                    {item.startDate ? `${item.startDate} — ${item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}` : item.date || ''}
+                    {item.location && <div className="text-[10px] text-slate-400 font-sans mt-0.5">{item.location}</div>}
+                  </div>
+                  <div className="col-span-9">
+                    <h3 className="font-black text-slate-950 text-sm flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-xs inline-block shrink-0" style={{ backgroundColor: primaryColor }} />
+                      <span>{item.position || item.degree || item.title}</span>
+                    </h3>
+                    <div className="text-xs font-bold mt-0.5" style={{ color: primaryColor }}>
+                      {item.company || item.institution || (item.url && item.url.replace(/^https?:\/\//, ''))}
+                    </div>
+                    {item.description && (
+                      <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} text-slate-700`} style={baseInlineStyle}>
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              );
+            }
+
             if (sectionKey === 'experience') {
               return (
                 <article
                   key={item.id}
                   data-break-id={`additional-exp-${item.id}`}
-                  className={`resume-card ${config.card}`}
+                  className={`resume-card ${cardClassName}`}
                 >
                   <div className="flex flex-wrap justify-between items-baseline gap-1">
                     <h3 className="font-extrabold text-sm text-slate-950">{item.position}</h3>
@@ -798,7 +944,7 @@ export function AdditionalTemplate({
                 <article
                   key={item.id}
                   data-break-id={`additional-edu-${item.id}`}
-                  className={`resume-card ${config.card}`}
+                  className={`resume-card ${cardClassName}`}
                 >
                   <div className="flex flex-wrap justify-between items-baseline gap-1">
                     <h3 className="font-extrabold text-sm text-slate-950">
@@ -825,7 +971,7 @@ export function AdditionalTemplate({
               <article
                 key={item.id}
                 data-break-id={`additional-project-${item.id}`}
-                className={`resume-card ${config.card}`}
+                className={`resume-card ${cardClassName}`}
               >
                 <div className="flex flex-wrap justify-between items-center gap-1">
                   <h3 className="font-extrabold text-sm text-slate-950">{item.title}</h3>
@@ -853,7 +999,11 @@ export function AdditionalTemplate({
                       <span
                         key={idx}
                         className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-                        style={{ borderColor: `${primaryColor}30`, color: primaryColor, backgroundColor: `${primaryColor}08` }}
+                        style={{
+                          borderColor: `${primaryColor}30`,
+                          color: primaryColor,
+                          backgroundColor: `${primaryColor}08`,
+                        }}
                       >
                         {tech}
                       </span>
@@ -881,34 +1031,93 @@ export function AdditionalTemplate({
       className={`resume-paper w-full min-h-[297mm] box-border ${config.shell}`}
       style={{ ...marginStyle, ...baseInlineStyle }}
     >
-      <header className={config.header}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex-1">
-            <h1 className={config.headerName}>{name}</h1>
-            <p className={config.headerTitle} style={{ color: primaryColor }}>
-              {title}
-            </p>
+      {/* 1. Terminal Window Bar (Matrix & Gridline Archetypes) */}
+      {config.archetype === 'matrix' && (
+        <div className="rounded-t-lg bg-slate-900 border border-slate-700 px-3 py-2 flex items-center justify-between mb-5 font-mono text-[11px] text-slate-400">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-green-500 inline-block" />
+            <span className="ms-2 font-bold text-slate-300">cvlyom@kernel:~ (x86_64)</span>
           </div>
-          {showPhoto && (
-            <img
-              src={personalInfo.avatarUrl}
-              alt={name}
-              className={`h-24 w-24 object-cover border-2 shadow-sm ${photoBorderRadius}`}
-              style={{ borderColor: primaryColor }}
-            />
+          <span className="text-emerald-400 font-bold">[ONLINE]</span>
+        </div>
+      )}
+
+      {/* 2. Newspaper Masthead (Newspaper Archetype) */}
+      {config.archetype === 'newspaper' && (
+        <div className="text-center border-b-4 border-double border-stone-900 pb-4 mb-6">
+          <div className="flex justify-between text-[10px] uppercase tracking-widest font-serif border-b border-stone-800 pb-1 mb-3 text-stone-600">
+            <span>VOL. XXVI · ISSUE NO. 14</span>
+            <span className="font-bold text-stone-900">THE CURRICULUM VITAE</span>
+            <span>WORLD PROFESSIONAL EDITION</span>
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-black font-serif uppercase tracking-tight text-stone-950">
+            {name}
+          </h1>
+          <p className="text-base font-serif italic text-stone-700 mt-1" style={{ color: primaryColor }}>
+            {title}
+          </p>
+        </div>
+      )}
+
+      {/* 3. Legal Memorandum Header (Legal Archetype) */}
+      {config.archetype === 'legal' && (
+        <div className="border-2 border-slate-900 p-5 mb-6 text-center">
+          <div className="text-[10px] font-bold uppercase tracking-widest text-slate-600 mb-1">
+            CURRICULUM VITAE ET STUDIORUM
+          </div>
+          <h1 className="text-3xl font-black uppercase tracking-wider text-slate-950">{name}</h1>
+          <p className="text-sm font-semibold italic text-slate-700 mt-1" style={{ color: primaryColor }}>
+            {title}
+          </p>
+        </div>
+      )}
+
+      {/* 4. Default / Standard Header (Prism, Noir, Swiss, and Standard Models) */}
+      {config.archetype !== 'newspaper' && config.archetype !== 'legal' && (
+        <header className={config.header}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex-1">
+              <h1 className={config.headerName}>{name}</h1>
+              <p className={config.headerTitle} style={{ color: primaryColor }}>
+                {title}
+              </p>
+            </div>
+            {showPhoto && (
+              <img
+                src={personalInfo.avatarUrl}
+                alt={name}
+                className={`h-24 w-24 object-cover border-2 shadow-sm ${photoBorderRadius}`}
+                style={{ borderColor: primaryColor }}
+              />
+            )}
+          </div>
+          <div className="mt-3.5">{contact}</div>
+          {personalInfo.summary && (
+            <p
+              className={`mt-3.5 max-w-3xl whitespace-pre-line ${baseTextSize} ${config.muted}`}
+              style={baseInlineStyle}
+            >
+              {personalInfo.summary}
+            </p>
+          )}
+        </header>
+      )}
+
+      {/* Contact & Summary for Newspaper & Legal */}
+      {(config.archetype === 'newspaper' || config.archetype === 'legal') && (
+        <div className="mb-6">
+          <div className="border-b border-stone-300 pb-3 mb-3">{contact}</div>
+          {personalInfo.summary && (
+            <p className={`whitespace-pre-line italic ${baseTextSize} ${config.muted}`} style={baseInlineStyle}>
+              {personalInfo.summary}
+            </p>
           )}
         </div>
-        <div className="mt-3.5">{contact}</div>
-        {personalInfo.summary && (
-          <p
-            className={`mt-3.5 max-w-3xl whitespace-pre-line ${baseTextSize} ${config.muted}`}
-            style={baseInlineStyle}
-          >
-            {personalInfo.summary}
-          </p>
-        )}
-      </header>
+      )}
 
+      {/* Layout Columns */}
       {config.twoColumn ? (
         <div className="grid grid-cols-12 gap-6">
           <aside className={`col-span-4 ${config.sidebar}`}>
@@ -927,7 +1136,7 @@ export function AdditionalTemplate({
   );
 }
 
-// Existing 24 Additional Templates
+// 38 Distinct High-Fidelity Templates
 export const EditorialTemplate: React.FC<TemplateProps> = (props) => <AdditionalTemplate {...props} variant="editorial" />;
 export const SwissTemplate: React.FC<TemplateProps> = (props) => <AdditionalTemplate {...props} variant="swiss" />;
 export const MonochromeTemplate: React.FC<TemplateProps> = (props) => <AdditionalTemplate {...props} variant="monochrome" />;
@@ -953,7 +1162,6 @@ export const CobaltTemplate: React.FC<TemplateProps> = (props) => <AdditionalTem
 export const TerracottaTemplate: React.FC<TemplateProps> = (props) => <AdditionalTemplate {...props} variant="terracotta" />;
 export const GridlineTemplate: React.FC<TemplateProps> = (props) => <AdditionalTemplate {...props} variant="gridline" />;
 
-// 14 Brand-New Templates
 export const PrismTemplate: React.FC<TemplateProps> = (props) => <AdditionalTemplate {...props} variant="prism" />;
 export const AuroraTemplate: React.FC<TemplateProps> = (props) => <AdditionalTemplate {...props} variant="aurora" />;
 export const NexusTemplate: React.FC<TemplateProps> = (props) => <AdditionalTemplate {...props} variant="nexus" />;

@@ -74,10 +74,13 @@
 }
 
 @media print {
-  html, body {
+  html, body, body.app-body {
+    display: block !important;
     width: 100% !important;
     height: auto !important;
     min-height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -119,6 +122,51 @@
     padding-bottom: 0 !important;
   }
 
+  /* Multi-column float fallback in print so Chromium respects break-inside: avoid */
+  .resume-paper .grid.grid-cols-12,
+  .resume-paper-wrapper .grid.grid-cols-12,
+  #resume-document-root .grid.grid-cols-12 {
+    display: block !important;
+  }
+
+  .resume-paper .col-span-8,
+  .resume-paper-wrapper .col-span-8,
+  #resume-document-root .col-span-8 {
+    display: block !important;
+    float: left !important;
+    width: 65% !important;
+    box-sizing: border-box !important;
+  }
+
+  .resume-paper .col-span-4,
+  .resume-paper-wrapper .col-span-4,
+  #resume-document-root .col-span-4 {
+    display: block !important;
+    float: right !important;
+    width: 32% !important;
+    box-sizing: border-box !important;
+  }
+
+  [dir="rtl"] .resume-paper .col-span-8,
+  [dir="rtl"] .resume-paper-wrapper .col-span-8,
+  [dir="rtl"] #resume-document-root .col-span-8 {
+    float: right !important;
+  }
+
+  [dir="rtl"] .resume-paper .col-span-4,
+  [dir="rtl"] .resume-paper-wrapper .col-span-4,
+  [dir="rtl"] #resume-document-root .col-span-4 {
+    float: left !important;
+  }
+
+  .resume-paper .grid::after,
+  .resume-paper-wrapper .grid::after,
+  #resume-document-root .grid::after {
+    content: "" !important;
+    display: table !important;
+    clear: both !important;
+  }
+
   .resume-section,
   section {
     break-inside: auto !important;
@@ -134,6 +182,7 @@
   tr {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    display: block !important;
   }
 
   .resume-section-header,
@@ -169,4 +218,245 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+/* cvlyom studio visual system */
+:root {
+  --studio-ink: #17212b;
+  --studio-ink-soft: #44515a;
+  --studio-paper: #f5f2ea;
+  --studio-panel: #fffdf8;
+  --studio-mist: #e4eee9;
+  --studio-line: #d3ddd8;
+  --studio-coral: #d86f55;
+  --studio-coral-dark: #ad4f3d;
+  --studio-cobalt: #315b77;
+  --studio-focus: #e6a14a;
+}
+
+html {
+  background: var(--studio-paper);
+}
+
+body.app-body {
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  font-family: 'Outfit', 'Almarai', sans-serif;
+}
+
+body.app-body ::selection {
+  background: var(--studio-coral);
+  color: #fffdf8;
+}
+
+body.app-body button,
+body.app-body a,
+body.app-body input,
+body.app-body textarea,
+body.app-body select {
+  transition-duration: 180ms;
+}
+
+body.app-body :focus-visible {
+  outline: 3px solid var(--studio-focus);
+  outline-offset: 3px;
+}
+
+/* Persuade surface: a paper-and-ink studio rather than a generic SaaS hero. */
+.landing-shell {
+  background-color: var(--studio-paper) !important;
+  color: var(--studio-ink) !important;
+}
+
+.landing-shell > header {
+  background: rgb(245 242 234 / 0.94) !important;
+  border-color: var(--studio-line) !important;
+  box-shadow: 0 1px 0 rgb(23 33 43 / 0.08) !important;
+}
+
+.landing-shell > section:first-of-type {
+  background: var(--studio-paper) !important;
+  border-color: var(--studio-line) !important;
+}
+
+.landing-shell h1 .text-transparent {
+  color: var(--studio-coral) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--studio-coral) !important;
+}
+
+.landing-shell .bg-slate-50\/50,
+.landing-shell .bg-slate-50\/70,
+.landing-shell .bg-slate-50\/80 {
+  background: rgb(228 238 233 / 0.7) !important;
+}
+
+.landing-shell .border-blue-200,
+.landing-shell .border-indigo-200,
+.landing-shell .border-slate-200 {
+  border-color: var(--studio-line) !important;
+}
+
+.landing-shell > header a:first-child span:first-child,
+.dashboard-shell > header a:first-child span:first-child {
+  color: var(--studio-ink) !important;
+  letter-spacing: -0.04em;
+}
+
+.landing-shell nav a,
+.landing-shell .text-slate-600,
+.landing-shell .text-slate-500 {
+  color: var(--studio-ink-soft) !important;
+}
+
+.landing-shell .text-blue-600,
+.landing-shell .text-indigo-600,
+.landing-shell .text-purple-600 {
+  color: var(--studio-cobalt) !important;
+}
+
+.landing-shell .bg-blue-600,
+.landing-shell .bg-indigo-600,
+.landing-shell .bg-purple-600,
+.landing-shell .bg-linear-to-r {
+  background: var(--studio-coral) !important;
+}
+
+.landing-shell .hover\:bg-blue-700:hover,
+.landing-shell .hover\:bg-indigo-700:hover,
+.landing-shell .hover\:from-blue-500:hover {
+  background: var(--studio-coral-dark) !important;
+}
+
+.landing-shell .rounded-2xl,
+.landing-shell .rounded-xl,
+.landing-shell .rounded-lg {
+  border-radius: 6px;
+}
+
+.landing-shell .shadow-2xl,
+.landing-shell .shadow-xl,
+.landing-shell .shadow-lg,
+.landing-shell .shadow-md {
+  box-shadow: 0 18px 36px rgb(23 33 43 / 0.1) !important;
+}
+
+.landing-shell section {
+  position: relative;
+}
+
+/* Operate surfaces: quieter density, visible structure, restrained accents. */
+.dashboard-shell,
+.studio-shell {
+  background: var(--studio-paper) !important;
+  color: var(--studio-ink) !important;
+}
+
+.dashboard-shell > header,
+.studio-header {
+  background: var(--studio-panel) !important;
+  border-color: var(--studio-line) !important;
+  box-shadow: 0 1px 0 rgb(23 33 43 / 0.08) !important;
+}
+
+.dashboard-shell main {
+  max-width: 1280px;
+}
+
+.dashboard-shell .bg-white,
+.studio-shell .bg-white,
+.studio-customizer .bg-white {
+  background: var(--studio-panel) !important;
+}
+
+.dashboard-shell .bg-slate-50,
+.dashboard-shell .bg-slate-100,
+.studio-shell .bg-slate-50,
+.studio-shell .bg-slate-100,
+.studio-customizer .bg-slate-50 {
+  background: var(--studio-mist) !important;
+}
+
+.dashboard-shell .border-slate-200,
+.dashboard-shell .border-slate-200\/80,
+.studio-shell .border-slate-200,
+.studio-shell .border-slate-200\/80,
+.studio-customizer .border-slate-200 {
+  border-color: var(--studio-line) !important;
+}
+
+.dashboard-shell .text-blue-600,
+.dashboard-shell .text-indigo-600,
+.studio-shell .text-blue-600,
+.studio-shell .text-indigo-600,
+.studio-customizer .text-blue-600,
+.studio-customizer .text-indigo-600 {
+  color: var(--studio-cobalt) !important;
+}
+
+.dashboard-shell .bg-blue-600,
+.dashboard-shell .bg-indigo-600,
+.studio-shell .bg-blue-600,
+.studio-shell .bg-indigo-600,
+.studio-customizer .bg-blue-600,
+.studio-customizer .bg-indigo-600 {
+  background: var(--studio-coral) !important;
+}
+
+.dashboard-shell .rounded-2xl,
+.dashboard-shell .rounded-xl,
+.dashboard-shell .rounded-lg,
+.studio-shell .rounded-2xl,
+.studio-shell .rounded-xl,
+.studio-shell .rounded-lg,
+.studio-customizer .rounded-2xl,
+.studio-customizer .rounded-xl,
+.studio-customizer .rounded-lg {
+  border-radius: 7px;
+}
+
+.dashboard-shell .shadow-xl,
+.dashboard-shell .shadow-lg,
+.dashboard-shell .shadow-md,
+.studio-shell .shadow-xl,
+.studio-shell .shadow-lg,
+.studio-shell .shadow-md {
+  box-shadow: 0 14px 28px rgb(23 33 43 / 0.09) !important;
+}
+
+.studio-header input {
+  color: var(--studio-ink) !important;
+}
+
+.studio-header button,
+.studio-header a {
+  border-radius: 5px !important;
+}
+
+.studio-preview {
+  background: #dfe8e3 !important;
+}
+
+.studio-customizer {
+  color: var(--studio-ink);
+}
+
+.studio-customizer > div {
+  border-radius: 7px !important;
+}
+
+.studio-customizer .hover\:border-slate-300:hover {
+  border-color: var(--studio-coral) !important;
+}
+
+@media (max-width: 768px) {
+  .landing-shell > header,
+  .dashboard-shell > header,
+  .studio-header {
+    padding-inline: 1rem;
+  }
+
+  .studio-header {
+    min-height: 4rem;
+  }
 }

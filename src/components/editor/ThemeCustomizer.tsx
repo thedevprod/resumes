@@ -16,6 +16,9 @@ import {
   PhotoShape,
   TemplateId,
   Alignment,
+  CardStyle,
+  SkillDisplay,
+  HeaderLayout,
 } from '@/lib/types/resume';
 import {
   Layout,
@@ -200,7 +203,7 @@ export const ThemeCustomizer: React.FC = () => {
   const currentFonts = language === 'ar' ? arabicFonts : latinFonts;
 
   return (
-    <div className="space-y-7 pb-8 text-slate-800">
+    <div className="studio-customizer space-y-7 pb-8 text-slate-800">
       {/* 1. Document Language & Direction */}
       <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between">
@@ -425,6 +428,93 @@ export const ThemeCustomizer: React.FC = () => {
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{align.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Header Layout Architecture */}
+        <div className="pt-2 border-t border-slate-100 space-y-1.5">
+          <span className="text-[11px] font-bold text-slate-700 block">Header Layout</span>
+          <div className="grid grid-cols-4 gap-1.5 text-xs">
+            {[
+              { id: 'classic', label: 'Classic' },
+              { id: 'split', label: 'Split' },
+              { id: 'banner', label: 'Banner' },
+              { id: 'centered', label: 'Centered' },
+            ].map((hl) => {
+              const isSelected = (style.headerLayout || 'classic') === hl.id;
+              return (
+                <button
+                  key={hl.id}
+                  type="button"
+                  onClick={() => updateStyle({ headerLayout: hl.id as HeaderLayout })}
+                  className={`py-1.5 px-1 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center ${
+                    isSelected
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {hl.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Card Container Architecture */}
+        <div className="pt-2 border-t border-slate-100 space-y-1.5">
+          <span className="text-[11px] font-bold text-slate-700 block">Card Container Style</span>
+          <div className="grid grid-cols-4 gap-1.5 text-xs">
+            {[
+              { id: 'bordered', label: 'Bordered' },
+              { id: 'flat', label: 'Flat' },
+              { id: 'filled', label: 'Filled' },
+              { id: 'elevated', label: 'Elevated' },
+            ].map((cs) => {
+              const isSelected = (style.cardStyle || 'bordered') === cs.id;
+              return (
+                <button
+                  key={cs.id}
+                  type="button"
+                  onClick={() => updateStyle({ cardStyle: cs.id as CardStyle })}
+                  className={`py-1.5 px-1 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center ${
+                    isSelected
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {cs.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Skill Presentation Format */}
+        <div className="pt-2 border-t border-slate-100 space-y-1.5">
+          <span className="text-[11px] font-bold text-slate-700 block">Skills Presentation</span>
+          <div className="grid grid-cols-4 gap-1.5 text-xs">
+            {[
+              { id: 'pills', label: 'Pill Badges' },
+              { id: 'bars', label: 'Progress Bars' },
+              { id: 'dots', label: '5-Dot Rating' },
+              { id: 'tags', label: 'Compact Tags' },
+            ].map((sk) => {
+              const isSelected = (style.skillDisplay || 'pills') === sk.id;
+              return (
+                <button
+                  key={sk.id}
+                  type="button"
+                  onClick={() => updateStyle({ skillDisplay: sk.id as SkillDisplay })}
+                  className={`py-1.5 px-1 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center ${
+                    isSelected
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {sk.label}
                 </button>
               );
             })}

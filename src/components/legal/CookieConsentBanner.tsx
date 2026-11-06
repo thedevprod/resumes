@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Cookie, Shield, Check, X, SlidersHorizontal, Info } from 'lucide-react';
 
 interface CookiePreferences {
@@ -14,6 +15,7 @@ interface CookiePreferences {
 const STORAGE_KEY = 'cvlyom_cookie_consent_v1';
 
 export const CookieConsentBanner: React.FC = () => {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
   const [prefs, setPrefs] = useState<CookiePreferences>({
@@ -24,6 +26,7 @@ export const CookieConsentBanner: React.FC = () => {
   });
 
   useEffect(() => {
+    if (pathname?.startsWith('/render')) return;
     // Check if user already gave consent
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) {
@@ -82,13 +85,13 @@ export const CookieConsentBanner: React.FC = () => {
     });
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || pathname?.startsWith('/render')) return null;
 
   return (
     <div
       role="region"
       aria-label="Cookie consent banner"
-      className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 sm:max-w-xl z-50 bg-white/95 backdrop-blur-md border border-slate-300/90 shadow-2xl rounded-2xl p-5 text-slate-900 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
+      className="print:hidden fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 sm:max-w-xl z-50 bg-white/95 backdrop-blur-md border border-slate-300/90 shadow-2xl rounded-2xl p-5 text-slate-900 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
     >
       {!showPreferences ? (
         /* Simple Banner */

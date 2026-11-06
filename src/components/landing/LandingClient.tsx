@@ -167,7 +167,7 @@ export const LandingClient: React.FC = () => {
     : resumeModels.filter((m) => m.category === activeCategory);
 
   return (
-    <div dir={uiDir} className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col selection:bg-blue-600 selection:text-white antialiased">
+    <div dir={uiDir} className="landing-shell min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col selection:bg-blue-600 selection:text-white antialiased">
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
@@ -248,7 +248,7 @@ export const LandingClient: React.FC = () => {
             {uiLanguage === 'ar' ? (
               <>
                 ابنِ سيرتك الذاتية الاحترافية بـ{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600">
+                <span className="font-black text-[#d86f55]">
                   العربية والإنجليزية والفرنسية
                 </span>{' '}
                 بدقة متناهية
@@ -256,7 +256,7 @@ export const LandingClient: React.FC = () => {
             ) : uiLanguage === 'fr' ? (
               <>
                 Créez des CV percutants avec{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
+                <span className="font-black text-[#d86f55]">
                   mise en page intelligente
                 </span>{' '}
                 et export vectoriel instantané
@@ -264,7 +264,7 @@ export const LandingClient: React.FC = () => {
             ) : (
               <>
                 Build Recruiter-Approved Resumes in{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700">
+                <span className="font-black text-[#d86f55]">
                   Any Language
                 </span>
                 , in Seconds.

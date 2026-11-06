@@ -22,6 +22,8 @@ import {
   getHeaderStyles,
   getMarginStyle,
   getLanguageFillPercentage,
+  getCardClasses,
+  renderSkillItems,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -50,6 +52,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
   const headerStyleResult = getHeaderStyles(style, primaryColor);
+  const cardClassName = getCardClasses(style?.cardStyle, 'p-3 rounded-xl border border-slate-200/90 bg-white shadow-2xs');
 
   const renderSection = (sectionKey: string) => {
     if (isSectionHidden(sectionKey, hiddenSections)) return null;
@@ -60,6 +63,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         return (
           <section key="experience" data-section-key="experience" className="mb-4 resume-section">
             <h2
+              data-break-id="header-experience"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -68,7 +72,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="relative resume-card resume-break-avoid">
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className={`relative resume-card resume-break-avoid ${cardClassName}`}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-black text-slate-950 text-sm">{exp.position}</h3>
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-800">
@@ -98,6 +102,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         return (
           <section key="education" data-section-key="education" className="mb-4 resume-section">
             <h2
+              data-break-id="header-education"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -106,7 +111,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="resume-card resume-break-avoid">
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className={`resume-card resume-break-avoid ${cardClassName}`}>
                   <div className="flex justify-between items-baseline flex-wrap gap-1">
                     <h3 className="font-black text-slate-950 text-sm">
                       {edu.degree} {edu.field && `• ${edu.field}`}
@@ -137,6 +142,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         return (
           <section key="projects" data-section-key="projects" className="mb-4 resume-section">
             <h2
+              data-break-id="header-projects"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -145,7 +151,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="resume-card resume-break-avoid">
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className={`resume-card resume-break-avoid ${cardClassName}`}>
                   <div className="flex justify-between items-center">
                     <h3 className="font-black text-slate-950 text-sm flex items-center gap-1.5">
                       <span>{proj.title}</span>
@@ -189,6 +195,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             {customSections.map((section) => (
               <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-4 resume-section">
                 <h2
+                  data-break-id={`header-custom-${section.id}`}
                   className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
@@ -197,7 +204,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                 </h2>
                 <div className={itemGap}>
                   {section.items.map((item) => (
-                    <div key={item.id} data-break-id={`custom-${item.id}`} className="resume-card resume-break-avoid">
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className={`resume-card resume-break-avoid ${cardClassName}`}>
                       <div className="flex justify-between items-baseline flex-wrap">
                         <span className="font-black text-slate-950 text-sm">{item.title}</span>
                         {item.date && (
@@ -297,32 +304,15 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           {skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) && (
             <div data-break-id="sidebar-skills" className="resume-card resume-break-avoid">
               <h3
+                data-break-id="header-skills"
                 className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className}`}
                 style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
               >
                 {showIcons && <Code2 className="w-3.5 h-3.5" />}
                 <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
               </h3>
-              <div className="space-y-2">
-                {skills.map((skill) => (
-                  <div key={skill.id} className="text-xs">
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="font-bold text-slate-800">{skill.name}</span>
-                      {skill.level && <span className="text-[10px] text-slate-500">{skill.level}/5</span>}
-                    </div>
-                    {skill.level && (
-                      <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all duration-300"
-                          style={{
-                            width: `${(skill.level / 5) * 100}%`,
-                            backgroundColor: primaryColor,
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
+              <div className="mt-2">
+                {renderSkillItems(skills, style?.skillDisplay, primaryColor, 'text-slate-700')}
               </div>
             </div>
           )}
@@ -331,17 +321,18 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           {languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) && (
             <div data-break-id="sidebar-languages" className="resume-card resume-break-avoid">
               <h3
+                data-break-id="header-languages"
                 className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className}`}
                 style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
               >
                 {showIcons && <Languages className="w-3.5 h-3.5" />}
                 <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
               </h3>
-              <div className="space-y-2 text-xs">
+              <div className="space-y-2 text-xs mt-2">
                 {languages.map((lang) => {
                   const percent = getLanguageFillPercentage(lang);
                   return (
-                    <div key={lang.id} className="space-y-1">
+                    <div key={lang.id} data-break-id={`lang-${lang.id}`} className="space-y-1 resume-card resume-break-avoid">
                       <div className="flex justify-between items-center">
                         <span className="font-bold text-slate-800">{lang.name}</span>
                         <span className="text-slate-600 text-[10px] font-semibold">{lang.proficiency}</span>
@@ -367,15 +358,54 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       {/* Main Content - 8 columns */}
       <main className="col-span-8 flex flex-col justify-start" style={marginStyle}>
         {/* Header: Name, Title, Summary */}
-        <header className="mb-5 pb-4 border-b border-slate-300">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 leading-tight">
-            {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
-          </h1>
-          <p className="text-sm sm:text-base font-bold mt-1" style={{ color: primaryColor }}>
-            {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
-          </p>
+        <header
+          data-break-id="header-main"
+          className={`mb-5 pb-4 border-b border-slate-300 ${
+            style?.headerLayout === 'centered'
+              ? 'text-center'
+              : style?.headerLayout === 'banner'
+              ? 'p-4 rounded-xl text-white shadow-sm'
+              : ''
+          }`}
+          style={
+            style?.headerLayout === 'banner'
+              ? { backgroundColor: primaryColor }
+              : undefined
+          }
+        >
+          {style?.headerLayout === 'split' ? (
+            <div className="flex flex-wrap justify-between items-baseline gap-2">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 leading-tight">
+                {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
+              </h1>
+              <p className="text-sm sm:text-base font-bold" style={{ color: primaryColor }}>
+                {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
+              </p>
+            </div>
+          ) : (
+            <>
+              <h1
+                className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight ${
+                  style?.headerLayout === 'banner' ? 'text-white' : 'text-slate-950'
+                }`}
+              >
+                {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
+              </h1>
+              <p
+                className={`text-sm sm:text-base font-bold mt-1 ${
+                  style?.headerLayout === 'banner' ? 'text-white/90' : ''
+                }`}
+                style={style?.headerLayout === 'banner' ? undefined : { color: primaryColor }}
+              >
+                {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
+              </p>
+            </>
+          )}
           {personalInfo.summary && (
-            <p className={`mt-3 text-slate-800 ${baseTextSize}`} style={baseInlineStyle}>
+            <p
+              className={`mt-3 ${style?.headerLayout === 'banner' ? 'text-white/90' : 'text-slate-800'} ${baseTextSize}`}
+              style={baseInlineStyle}
+            >
               {personalInfo.summary}
             </p>
           )}

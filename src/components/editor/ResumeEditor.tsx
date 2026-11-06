@@ -197,7 +197,7 @@ export const ResumeEditor: React.FC = () => {
   ];
 
   return (
-    <div dir={uiDir} className="h-screen max-h-screen flex flex-col bg-slate-50 font-sans overflow-hidden">
+    <div dir={uiDir} className="studio-shell h-screen max-h-screen flex flex-col bg-slate-50 font-sans overflow-hidden">
       <EditorHeader />
 
       {/* Mobile Toggle: Editor vs Preview */}

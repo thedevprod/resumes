@@ -72,6 +72,9 @@ export type PageMargin = 'compact' | 'normal' | 'spacious';
 export type PaperFormat = 'a4' | 'letter';
 export type HeaderStyle = 'underlined' | 'double-underline' | 'left-accent' | 'filled' | 'minimal' | 'badge';
 export type PhotoShape = 'circle' | 'rounded' | 'square' | 'hidden';
+export type CardStyle = 'bordered' | 'flat' | 'filled' | 'elevated';
+export type SkillDisplay = 'pills' | 'bars' | 'dots' | 'tags';
+export type HeaderLayout = 'classic' | 'split' | 'banner' | 'centered';
 
 export interface ResumeStyle {
   primaryColor: string;
@@ -92,6 +95,9 @@ export interface ResumeStyle {
   sectionTitleAlign?: Alignment;
   headerAlign?: Alignment;
   showLanguageBars?: boolean;
+  cardStyle?: CardStyle;
+  skillDisplay?: SkillDisplay;
+  headerLayout?: HeaderLayout;
   // Precise numeric controls
   customMarginMm?: number;
   customFontSizePx?: number;
@@ -303,6 +309,9 @@ export const resumeCustomizationSchema = z.object({
     sectionTitleAlign: z.enum(['left', 'center', 'right']).optional().default('left'),
     headerAlign: z.enum(['left', 'center', 'right']).optional().default('left'),
     showLanguageBars: z.boolean().optional().default(true),
+    cardStyle: z.enum(['bordered', 'flat', 'filled', 'elevated']).optional().default('bordered'),
+    skillDisplay: z.enum(['pills', 'bars', 'dots', 'tags']).optional().default('pills'),
+    headerLayout: z.enum(['classic', 'split', 'banner', 'centered']).optional().default('classic'),
     customMarginMm: z.number().min(5).max(35).optional().default(15),
     customFontSizePx: z.number().min(9).max(20).optional().default(13),
     customHeadingSizePx: z.number().min(12).max(30).optional().default(16),

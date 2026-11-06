@@ -94,7 +94,7 @@ export const EditorPreview: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="flex-1 flex flex-col h-full bg-slate-100/90 overflow-hidden relative select-none"
+      className="studio-preview flex-1 flex flex-col h-full bg-slate-100/90 overflow-hidden relative select-none"
     >
       {/* Top Preview Toolbar */}
       <div className="h-12 border-b border-slate-200 bg-white/95 backdrop-blur-xs px-4 flex items-center justify-between z-10 shrink-0 shadow-2xs">

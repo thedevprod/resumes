@@ -24,6 +24,8 @@ import {
   getHeaderStyles,
   getMarginStyle,
   getLanguageFillPercentage,
+  getCardClasses,
+  renderSkillItems,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -52,6 +54,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
   const headerStyleResult = getHeaderStyles(style, primaryColor);
+  const cardClassName = getCardClasses(style?.cardStyle, 'pb-3 border-b border-slate-200/60 last:border-0 resume-card resume-break-avoid');
 
   const renderSection = (sectionKey: string) => {
     if (isSectionHidden(sectionKey, hiddenSections)) return null;
@@ -62,6 +65,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
         return (
           <section key="experience" data-section-key="experience" className="mb-6 resume-section">
             <h2
+              data-break-id="header-experience"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -70,7 +74,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className={itemGap}>
               {workExperience.map((exp) => (
-                <div key={exp.id} data-break-id={`exp-${exp.id}`} className="pb-3 border-b border-slate-200/60 last:border-0 resume-card resume-break-avoid">
+                <div key={exp.id} data-break-id={`exp-${exp.id}`} className={cardClassName}>
                   <div className="flex justify-between items-baseline flex-wrap">
                     <span className="font-bold text-slate-950 text-sm tracking-tight">{exp.position}</span>
                     <span className="text-xs text-slate-600 font-serif italic">
@@ -99,6 +103,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
         return (
           <section key="education" data-section-key="education" className="mb-6 resume-section">
             <h2
+              data-break-id="header-education"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -107,7 +112,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className={itemGap}>
               {education.map((edu) => (
-                <div key={edu.id} data-break-id={`edu-${edu.id}`} className="pb-2.5 border-b border-slate-200/60 last:border-0 resume-card resume-break-avoid">
+                <div key={edu.id} data-break-id={`edu-${edu.id}`} className={cardClassName}>
                   <div className="flex justify-between items-baseline flex-wrap">
                     <span className="font-bold text-slate-950 text-sm">{edu.degree}</span>
                     <span className="text-xs text-slate-600 font-serif italic">
@@ -134,22 +139,15 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
         return (
           <section key="skills" data-section-key="skills" data-break-id="section-skills" className="mb-6 resume-section resume-card resume-break-avoid">
             <h2
+              data-break-id="header-skills"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
               {showIcons && <Award className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
             </h2>
-            <div className="flex flex-wrap gap-2">
-              {skills.map((skill) => (
-                <span
-                  key={skill.id}
-                  className="px-3 py-1 rounded-full text-xs font-serif font-medium border border-slate-300 bg-slate-50 text-slate-800"
-                >
-                  {skill.name}
-                  {skill.level && <span className="ms-1 text-slate-500 font-mono text-[10px]">({skill.level}/5)</span>}
-                </span>
-              ))}
+            <div className="mt-2">
+              {renderSkillItems(skills, style?.skillDisplay, primaryColor, 'font-serif text-slate-800')}
             </div>
           </section>
         );
@@ -159,6 +157,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
         return (
           <section key="languages" data-section-key="languages" className="mb-6 resume-section">
             <h2
+              data-break-id="header-languages"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -169,7 +168,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {languages.map((lang) => {
                 const percent = getLanguageFillPercentage(lang);
                 return (
-                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className="p-2.5 rounded-lg border border-slate-200/80 bg-white space-y-1 resume-card resume-break-avoid">
+                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className={`p-2.5 rounded-lg border border-slate-200/80 bg-white space-y-1 ${cardClassName}`}>
                     <div className="flex justify-between items-center text-xs font-serif">
                       <span className="font-bold text-slate-900">{lang.name}</span>
                       <span className="text-slate-600 italic">{lang.proficiency}</span>
@@ -193,6 +192,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
         return (
           <section key="projects" data-section-key="projects" className="mb-6 resume-section">
             <h2
+              data-break-id="header-projects"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
@@ -201,7 +201,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
             </h2>
             <div className={itemGap}>
               {projects.map((proj) => (
-                <div key={proj.id} data-break-id={`proj-${proj.id}`} className="pb-2.5 border-b border-slate-200/60 last:border-0 resume-card resume-break-avoid">
+                <div key={proj.id} data-break-id={`proj-${proj.id}`} className={cardClassName}>
                   <div className="flex items-center justify-between flex-wrap">
                     <span className="font-bold text-slate-950 text-sm font-serif">{proj.title}</span>
                     {proj.url && (
@@ -229,6 +229,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
             {customSections.map((sec) => (
               <section key={sec.id} data-section-key={`custom-${sec.id}`} className="mb-6 resume-section">
                 <h2
+                  data-break-id={`header-custom-${sec.id}`}
                   className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
@@ -237,7 +238,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
                 </h2>
                 <div className={itemGap}>
                   {sec.items.map((item) => (
-                    <div key={item.id} data-break-id={`custom-${item.id}`} className="pb-2.5 border-b border-slate-200/60 last:border-0 resume-card resume-break-avoid">
+                    <div key={item.id} data-break-id={`custom-${item.id}`} className={cardClassName}>
                       <div className="flex justify-between items-baseline">
                         <span className="font-bold text-slate-950 text-sm font-serif">{item.title}</span>
                         {item.date && <span className="text-xs text-slate-600 font-serif italic">{item.date}</span>}
@@ -270,7 +271,15 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
       style={{ ...marginStyle, ...baseInlineStyle }}
     >
       {/* Centered Symmetrical Header */}
-      <header className="text-center mb-6 pb-4 border-b-2 border-slate-200">
+      <header
+        data-break-id="header-main"
+        className={`text-center mb-6 pb-4 border-b-2 border-slate-200 ${
+          style?.headerLayout === 'banner'
+            ? 'p-4 rounded-xl text-white'
+            : ''
+        }`}
+        style={style?.headerLayout === 'banner' ? { backgroundColor: primaryColor } : undefined}
+      >
         {showPhoto && (
           <div className="flex justify-center mb-3">
             <img

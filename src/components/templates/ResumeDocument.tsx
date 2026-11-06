@@ -422,13 +422,16 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
             margin: ${marginMm}mm ${marginSideMm}mm !important;
           }
-          html, body {
+          html, body, body.app-body {
+            display: block !important;
             width: 100% !important;
             height: auto !important;
             min-height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            background: #ffffff !important;
             margin: 0 !important;
             padding: 0 !important;
-            background: #ffffff !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
@@ -451,6 +454,45 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             padding-top: 0 !important;
             padding-bottom: 0 !important;
           }
+          /* Multi-column float fallback in print so Chromium respects break-inside: avoid */
+          .resume-paper .grid.grid-cols-12,
+          .resume-paper-wrapper .grid.grid-cols-12,
+          #resume-document-root .grid.grid-cols-12 {
+            display: block !important;
+          }
+          .resume-paper .col-span-8,
+          .resume-paper-wrapper .col-span-8,
+          #resume-document-root .col-span-8 {
+            display: block !important;
+            float: left !important;
+            width: 65% !important;
+            box-sizing: border-box !important;
+          }
+          .resume-paper .col-span-4,
+          .resume-paper-wrapper .col-span-4,
+          #resume-document-root .col-span-4 {
+            display: block !important;
+            float: right !important;
+            width: 32% !important;
+            box-sizing: border-box !important;
+          }
+          [dir="rtl"] .resume-paper .col-span-8,
+          [dir="rtl"] .resume-paper-wrapper .col-span-8,
+          [dir="rtl"] #resume-document-root .col-span-8 {
+            float: right !important;
+          }
+          [dir="rtl"] .resume-paper .col-span-4,
+          [dir="rtl"] .resume-paper-wrapper .col-span-4,
+          [dir="rtl"] #resume-document-root .col-span-4 {
+            float: left !important;
+          }
+          .resume-paper .grid::after,
+          .resume-paper-wrapper .grid::after,
+          #resume-document-root .grid::after {
+            content: "" !important;
+            display: table !important;
+            clear: both !important;
+          }
           .resume-section,
           section {
             break-inside: auto !important;
@@ -465,6 +507,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           tr {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
+            display: block !important;
           }
           .resume-section-header,
           h1, h2, h3, h4 {

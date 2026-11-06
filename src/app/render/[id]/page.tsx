@@ -86,72 +86,110 @@ export default async function RenderPage({ params, searchParams }: Props) {
       : 12;
 
   return (
-    <html lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
-      <head>
-        <title>{resume.title}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700;800;900&family=Changa:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Roboto:wght@300;400;500;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
-          rel="stylesheet"
-        />
-        <style>{`
-          @page {
-            size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-            margin: ${marginMm}mm ${marginSideMm}mm !important;
-          }
-          html, body {
-            width: 100% !important;
-            height: auto !important;
-            min-height: auto !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: #ffffff !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          #resume-document-root,
-          .resume-paper-wrapper,
-          .resume-paper {
-            width: 100% !important;
-            height: auto !important;
-            min-height: auto !important;
-            max-height: none !important;
-            overflow: visible !important;
-            box-shadow: none !important;
-            border: none !important;
-            background: #ffffff !important;
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-          }
-          .resume-paper aside,
-          .resume-paper main {
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-          }
-          .resume-section,
-          section {
-            break-inside: auto !important;
-            page-break-inside: auto !important;
-          }
-          .resume-break-avoid,
-          .resume-card,
-          [data-break-id],
-          article,
-          li,
-          tr {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-          }
-          .resume-section-header,
-          h1, h2, h3, h4 {
-            break-after: avoid !important;
-            page-break-after: avoid !important;
-          }
-        `}</style>
-      </head>
-      <body className="bg-white">
+    <main
+      id="render-page-main"
+      className="w-full bg-white min-h-screen text-slate-900"
+      dir={language === 'ar' ? 'rtl' : 'ltr'}
+      lang={language}
+    >
+      <style>{`
+        @page {
+          size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
+          margin: ${marginMm}mm ${marginSideMm}mm !important;
+        }
+        html, body, body.app-body {
+          display: block !important;
+          width: 100% !important;
+          height: auto !important;
+          min-height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
+          background: #ffffff !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #render-page-main,
+        #resume-document-root,
+        .resume-paper-wrapper,
+        .resume-paper {
+          width: 100% !important;
+          height: auto !important;
+          min-height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
+          box-shadow: none !important;
+          border: none !important;
+          background: #ffffff !important;
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+        }
+        .resume-paper aside,
+        .resume-paper main {
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+        }
+        .resume-paper .grid.grid-cols-12,
+        .resume-paper-wrapper .grid.grid-cols-12,
+        #resume-document-root .grid.grid-cols-12 {
+          display: block !important;
+        }
+        .resume-paper .col-span-8,
+        .resume-paper-wrapper .col-span-8,
+        #resume-document-root .col-span-8 {
+          display: block !important;
+          float: left !important;
+          width: 65% !important;
+          box-sizing: border-box !important;
+        }
+        .resume-paper .col-span-4,
+        .resume-paper-wrapper .col-span-4,
+        #resume-document-root .col-span-4 {
+          display: block !important;
+          float: right !important;
+          width: 32% !important;
+          box-sizing: border-box !important;
+        }
+        [dir="rtl"] .resume-paper .col-span-8,
+        [dir="rtl"] .resume-paper-wrapper .col-span-8,
+        [dir="rtl"] #resume-document-root .col-span-8 {
+          float: right !important;
+        }
+        [dir="rtl"] .resume-paper .col-span-4,
+        [dir="rtl"] .resume-paper-wrapper .col-span-4,
+        [dir="rtl"] #resume-document-root .col-span-4 {
+          float: left !important;
+        }
+        .resume-paper .grid::after,
+        .resume-paper-wrapper .grid::after,
+        #resume-document-root .grid::after {
+          content: "" !important;
+          display: table !important;
+          clear: both !important;
+        }
+        .resume-section,
+        section {
+          break-inside: auto !important;
+          page-break-inside: auto !important;
+        }
+        .resume-break-avoid,
+        .resume-card,
+        [data-break-id],
+        article,
+        li,
+        tr {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+          display: block !important;
+        }
+        .resume-section-header,
+        h1, h2, h3, h4 {
+          break-after: avoid !important;
+          page-break-after: avoid !important;
+        }
+      `}</style>
+      <div className="bg-white">
         <ResumeDocument
           content={content}
           customization={customization}
@@ -172,7 +210,7 @@ export default async function RenderPage({ params, searchParams }: Props) {
             }}
           />
         )}
-      </body>
-    </html>
+      </div>
+    </main>
   );
 }

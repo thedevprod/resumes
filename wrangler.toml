@@ -4,6 +4,11 @@ main = ".open-next/worker.js"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+workers_dev = false
+routes = [
+  { pattern = "cvlyom.online", custom_domain = true }
+]
+
 # Cloudflare Static Assets
 assets = { directory = ".open-next/assets", binding = "ASSETS" }
 

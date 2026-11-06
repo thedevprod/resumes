@@ -6,6 +6,7 @@ import {
   FontSize,
   LanguageItem,
   Alignment,
+  SkillDisplay,
 } from '../types/resume';
 
 export function getSectionTitle(
@@ -263,4 +264,99 @@ export function getLanguageFillPercentage(lang: LanguageItem): number {
     return 40;
   }
   return 75;
+}
+
+export function getCardClasses(cardStyle?: string, defaultClass = 'p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs') {
+  switch (cardStyle) {
+    case 'flat':
+      return 'pb-3.5 border-b border-slate-200/80 last:border-0';
+    case 'filled':
+      return 'p-3.5 rounded-xl bg-slate-100/80 border border-slate-200/60';
+    case 'elevated':
+      return 'p-4 rounded-xl bg-white shadow-md border border-slate-100';
+    case 'bordered':
+    default:
+      return defaultClass;
+  }
+}
+
+export function renderSkillItems(
+  skills?: { id: string; name: string; level?: number }[],
+  skillDisplay: SkillDisplay = 'pills',
+  primaryColor: string = '#1e40af',
+  mutedClass: string = 'text-slate-700'
+) {
+  if (!skills || skills.length === 0) return null;
+
+  if (skillDisplay === 'bars') {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {skills.map((skill) => {
+          const levelPct = skill.level ? Math.round((skill.level / 5) * 100) : 80;
+          return (
+            <div key={skill.id} data-break-id={`skill-${skill.id}`} className="space-y-1 text-xs resume-card resume-break-avoid">
+              <div className="flex justify-between font-bold">
+                <span>{skill.name}</span>
+                <span className="text-[10px] text-slate-500">{skill.level ? `${skill.level}/5` : ''}</span>
+              </div>
+              <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{ width: `${levelPct}%`, backgroundColor: primaryColor }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (skillDisplay === 'dots') {
+    return (
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        {skills.map((skill) => {
+          const lvl = skill.level || 4;
+          return (
+            <div key={skill.id} data-break-id={`skill-${skill.id}`} className="flex justify-between items-center py-0.5 resume-card resume-break-avoid">
+              <span className="font-semibold">{skill.name}</span>
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((d) => (
+                  <span
+                    key={d}
+                    className={`w-2 h-2 rounded-full ${d <= lvl ? '' : 'bg-slate-200'}`}
+                    style={d <= lvl ? { backgroundColor: primaryColor } : {}}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (skillDisplay === 'tags') {
+    return (
+      <div className={`text-xs font-medium ${mutedClass} leading-relaxed`}>
+        {skills.map((s) => s.name).join(' · ')}
+      </div>
+    );
+  }
+
+  // Default: 'pills'
+  return (
+    <div className="flex flex-wrap gap-2">
+      {skills.map((skill) => (
+        <span
+          key={skill.id}
+          data-break-id={`skill-${skill.id}`}
+          className={`resume-card resume-break-avoid rounded-lg border px-3 py-1 text-xs font-semibold shadow-2xs ${mutedClass}`}
+          style={{ borderColor: `${primaryColor}30`, backgroundColor: `${primaryColor}08` }}
+        >
+          {skill.name}
+        </span>
+      ))}
+    </div>
+  );
 }

@@ -82,7 +82,7 @@ export const EditorHeader: React.FC = () => {
 
   return (
     <>
-      <header className="h-16 border-b border-slate-200 bg-white px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30 shadow-xs">
+      <header className="studio-header h-16 border-b border-slate-200 bg-white px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30 shadow-xs">
         {/* Left: Enhanced Navigation & Document Title */}
         <div className="flex items-center gap-3 min-w-0">
           <Link
