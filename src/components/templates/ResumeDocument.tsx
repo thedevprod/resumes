@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { ResumeContent, ResumeCustomization, ResumeLanguage, TemplateId } from '@/lib/types/resume';
 import { ModernTemplate } from './ModernTemplate';
 import { ClassicTemplate } from './ClassicTemplate';
@@ -65,6 +65,24 @@ interface ResumeDocumentProps {
   onPageCountChange?: (count: number) => void;
 }
 
+function getPaperTone(tone?: string) {
+  switch (tone) {
+    case 'cream':
+      return { bgClass: 'bg-[#fdfbf7] text-stone-900', hex: '#fdfbf7' };
+    case 'linen':
+      return { bgClass: 'bg-[#f7f5f0] text-stone-900', hex: '#f7f5f0' };
+    case 'nordic':
+      return { bgClass: 'bg-[#f0fdf4] text-slate-900', hex: '#f0fdf4' };
+    case 'slate':
+      return { bgClass: 'bg-[#f8fafc] text-slate-900', hex: '#f8fafc' };
+    case 'obsidian':
+      return { bgClass: 'bg-[#0f172a] text-slate-100', hex: '#0f172a' };
+    case 'white':
+    default:
+      return { bgClass: 'bg-white text-slate-900', hex: '#ffffff' };
+  }
+}
+
 export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   content,
   customization,
@@ -74,7 +92,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   isPrint = false,
   onPageCountChange,
 }) => {
-  const docRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
   const [pageCount, setPageCount] = useState<number>(1);
 
   const dir = getDir(language);
@@ -83,86 +101,51 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   const primaryColor = customization.style?.primaryColor || '#1e40af';
 
   const isLetter = customization.style?.paperFormat === 'letter';
-  const paperWidth = isLetter ? '215.9mm' : '210mm';
-  const paperMinHeight = isLetter ? '279.4mm' : '297mm';
-
-  // Standard 96 DPI pixel height for exact physical A4/Letter page canvas
+  // A4: 210×297mm @ 96 DPI → 794×1123 px. Letter: 215.9×279.4mm → 816×1056 px.
+  const paperWidthPx = isLetter ? 816 : 794;
   const pageHeightPx = isLetter ? 1056 : 1123;
+  const paperWidthCss = isLetter ? '215.9mm' : '210mm';
 
   const { topBottom: marginMm, leftRight: marginSideMm } = getPageMarginMm(customization.style);
   const marginPx = Math.round(marginMm * 3.7795);
   const marginSidePx = Math.round(marginSideMm * 3.7795);
+
+  // The printable area inside `@page { margin: … }` — this is what each sheet
+  // of the paginated preview must display, and what @page uses in print.
+  const printableHeightPx = Math.max(1, pageHeightPx - 2 * marginPx);
+  const printableWidthPx = Math.max(1, paperWidthPx - 2 * marginSidePx);
+
   const showPageNumbers = Boolean(customization.style?.showPageNumbers);
-  const footerReservePx = showPageNumbers ? 28 : 0;
-  const page1Capacity = pageHeightPx - marginPx - footerReservePx;
-  const continuedPageCapacity = pageHeightPx - (2 * marginPx) - footerReservePx;
   const isDark = customization.style?.paperTone === 'obsidian';
+  const paperToneInfo = getPaperTone(customization.style?.paperTone);
 
   const customLineHeight = customization.style?.customLineHeight;
   const customLetterSpacingEm = customization.style?.customLetterSpacingEm;
 
-  const getPaperTone = (tone?: string) => {
-    switch (tone) {
-      case 'cream':
-        return { bgClass: 'bg-[#fdfbf7] text-stone-900', hex: '#fdfbf7' };
-      case 'linen':
-        return { bgClass: 'bg-[#f7f5f0] text-stone-900', hex: '#f7f5f0' };
-      case 'nordic':
-        return { bgClass: 'bg-[#f0fdf4] text-slate-900', hex: '#f0fdf4' };
-      case 'slate':
-        return { bgClass: 'bg-[#f8fafc] text-slate-900', hex: '#f8fafc' };
-      case 'obsidian':
-        return { bgClass: 'bg-[#0f172a] text-slate-100', hex: '#0f172a' };
-      case 'white':
-      default:
-        return { bgClass: 'bg-white text-slate-900', hex: '#ffffff' };
-    }
-  };
-  const paperToneInfo = getPaperTone(customization.style?.paperTone);
-
-  const lineHeightClass =
+  const calculatedLineHeight =
     customLineHeight !== undefined
-      ? ''
+      ? customLineHeight
       : customization.style?.lineHeight === 'tight'
-      ? 'leading-snug'
-      : customization.style?.lineHeight === 'relaxed'
-      ? 'leading-relaxed'
-      : 'leading-normal';
+        ? 1.25
+        : customization.style?.lineHeight === 'relaxed'
+          ? 1.75
+          : 1.45;
 
-  const letterSpacingClass =
+  const calculatedLetterSpacing =
     customLetterSpacingEm !== undefined
-      ? ''
+      ? `${customLetterSpacingEm}em`
       : customization.style?.letterSpacing === 'tight'
-      ? 'tracking-tight'
-      : customization.style?.letterSpacing === 'wide'
-      ? 'tracking-wide'
-      : 'tracking-normal';
+        ? '-0.025em'
+        : customization.style?.letterSpacing === 'wide'
+          ? '0.05em'
+          : undefined;
 
-  // Dynamic document height and page count tracking:
-  // Reflects natural document flow without chopping DOM elements with artificial transforms
-  useEffect(() => {
-    if (!docRef.current) return;
-
-    const updateDimensions = () => {
-      if (docRef.current) {
-        const h = docRef.current.scrollHeight;
-        const pages = Math.max(1, Math.ceil(h / pageHeightPx));
-        setPageCount(pages);
-        onPageCountChange?.(pages);
-      }
-    };
-
-    updateDimensions();
-
-    if (typeof document !== 'undefined' && (document as any).fonts) {
-      (document as any).fonts.ready.then(updateDimensions);
-    }
-
-    const observer = new ResizeObserver(updateDimensions);
-    observer.observe(docRef.current);
-
-    return () => observer.disconnect();
-  }, [content, customization, templateId, pageHeightPx, onPageCountChange]);
+  const sharedRootStyle: React.CSSProperties = {
+    fontFamily: fontCss,
+    '--primary-color': primaryColor,
+    lineHeight: calculatedLineHeight,
+    ...(calculatedLetterSpacing ? { letterSpacing: calculatedLetterSpacing } : {}),
+  } as React.CSSProperties;
 
   const renderTemplate = () => {
     switch (templateId) {
@@ -303,158 +286,252 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     }
   };
 
-  const calculatedLineHeight =
-    customLineHeight !== undefined
-      ? customLineHeight
-      : customization.style?.lineHeight === 'tight'
-      ? 1.25
-      : customization.style?.lineHeight === 'relaxed'
-      ? 1.75
-      : 1.45;
+  // Memoize the rendered template so measurement, print fallback, and
+  // paginated preview all reuse the same React element tree.
+  const templateElement = useMemo(
+    () => renderTemplate(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [content, customization, language, templateId]
+  );
 
-  const calculatedLetterSpacing =
-    customLetterSpacingEm !== undefined
-      ? `${customLetterSpacingEm}em`
-      : customization.style?.letterSpacing === 'tight'
-      ? '-0.025em'
-      : customization.style?.letterSpacing === 'wide'
-      ? '0.05em'
-      : undefined;
+  // Measure the real height of the document off-screen (skip in print mode).
+  useEffect(() => {
+    if (isPrint || !measureRef.current) return;
 
-  const sharedRootStyle: React.CSSProperties = {
-    fontFamily: fontCss,
-    '--primary-color': primaryColor,
-    lineHeight: calculatedLineHeight,
-    ...(calculatedLetterSpacing ? { letterSpacing: calculatedLetterSpacing } : {}),
-  } as React.CSSProperties;
-
-  // Interactive Screen Preview & Vector PDF Print Mode:
-  // Both render the exact same structured document with complete data integrity
-  return (
-    <div
-      dir={dir}
-      data-paginated="true"
-      className={`resume-preview-container flex flex-col items-center ${fontClass} ${lineHeightClass} ${letterSpacingClass}`}
-      style={
-        {
-          ...sharedRootStyle,
-          ...(isPrint
-            ? { transform: 'none' }
-            : {
-                transform: `scale(${scale})`,
-                transformOrigin: 'top center',
-                transition: 'transform 0.15s ease-out',
-              }),
-        } as React.CSSProperties
+    const el = measureRef.current;
+    const update = () => {
+      const h = el.scrollHeight;
+      if (h > 0) {
+        const pages = Math.max(1, Math.ceil(h / printableHeightPx));
+        setPageCount(pages);
+        onPageCountChange?.(pages);
       }
-    >
-      <style>{`
-        @media print {
-          @page {
-            size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-            margin: ${marginMm}mm ${marginSideMm}mm !important;
-          }
-          html, body, body.app-body {
-            margin: 0 !important;
-            padding: 0 !important;
-            background: ${paperToneInfo.hex} !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-          .resume-preview-container {
-            transform: none !important;
-            padding: 0 !important;
-            margin: 0 !important;
-          }
-          #resume-document-root {
-            width: 100% !important;
-            min-height: auto !important;
-            box-shadow: none !important;
-            border: none !important;
-            background: ${paperToneInfo.hex} !important;
-            padding: 0 !important;
-            margin: 0 !important;
-          }
-          .resume-section,
-          section {
-            break-inside: auto !important;
-            page-break-inside: auto !important;
-          }
-          .resume-break-avoid,
-          .resume-card,
-          [data-break-id],
-          .resume-section.resume-card,
-          article,
-          li,
-          tr {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-          }
-          .resume-section-header,
-          h1, h2, h3, h4 {
-            break-after: avoid !important;
-            page-break-after: avoid !important;
-          }
-        }
-      `}</style>
+    };
 
-      {/* Document Root: Exactly represents the final render with complete structure and layout integrity */}
+    update();
+    if (typeof document !== 'undefined' && (document as any).fonts) {
+      (document as any).fonts.ready.then(update);
+    }
+
+    const obs = new ResizeObserver(update);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [content, customization, templateId, printableHeightPx, onPageCountChange, isPrint]);
+
+  const printStyles = `
+    @media print {
+      @page {
+        size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
+        margin: ${marginMm}mm ${marginSideMm}mm !important;
+      }
+      html, body, body.app-body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: ${paperToneInfo.hex} !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .resume-preview-container {
+        transform: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #resume-document-root,
+      .resume-paper-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: ${paperToneInfo.hex} !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .resume-section, section {
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+      .resume-break-avoid, .resume-card, [data-break-id],
+      .resume-section.resume-card, article, li, tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .resume-section-header, h1, h2, h3, h4 {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+    }
+  `;
+
+  const previewStyles = `
+    .resume-paper, .resume-paper-sheet {
+      min-height: 0 !important;
+    }
+    .preview-print-fallback {
+      display: none;
+    }
+    .preview-paginated {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+    @media print {
+      .preview-print-fallback {
+        display: block !important;
+      }
+      .preview-paginated {
+        display: none !important;
+      }
+    }
+  `;
+
+  /* ──────────────────────────────────────────────────────────
+     PRINT MODE — single continuous flow.
+     The browser's @page rules (margin + break-inside) produce the
+     real page breaks, exactly matching what the PDF renderer emits.
+     Used by /render/[id]?action=print.
+     ────────────────────────────────────────────────────────── */
+  if (isPrint) {
+    return (
+      <>
+        <style>{printStyles}</style>
+        <div
+          dir={dir}
+          className={`resume-preview-container flex flex-col items-center ${fontClass}`}
+          style={sharedRootStyle}
+        >
+          <div
+            id="resume-document-root"
+            className={`resume-paper-sheet ${paperToneInfo.bgClass}`}
+            style={{ ...sharedRootStyle, width: paperWidthCss }}
+          >
+            {templateElement}
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  /* ──────────────────────────────────────────────────────────
+     PREVIEW MODE — real pagination.
+     - One white sheet per physical page (A4 / Letter).
+     - Each sheet is clipped to `printableHeightPx` so the break
+       happens exactly where @page margin cuts the printed page.
+     - Content is shifted up by `idx * printableHeightPx` so each
+       sheet shows the correct slice of the document — no more
+       fake dashed "Page N starts here" overlays.
+     - A hidden twin measures real height; the visible render
+       is exactly what the PDF will show.
+     ────────────────────────────────────────────────────────── */
+  return (
+    <>
+      <style>{printStyles}</style>
+      <style>{previewStyles}</style>
+
+      {/* Off-screen measurement layer (never visible) */}
       <div
-        id="resume-document-root"
-        ref={docRef}
-        className={`resume-paper-sheet ${paperToneInfo.bgClass} shadow-2xl rounded-xs ring-1 ring-slate-900/10 relative select-text overflow-visible`}
+        ref={measureRef}
+        aria-hidden="true"
         style={{
-          ...sharedRootStyle,
-          width: paperWidth,
-          minHeight: `${pageCount * pageHeightPx}px`,
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          visibility: 'hidden',
+          pointerEvents: 'none',
+          width: printableWidthPx,
+          zIndex: -1,
         }}
       >
-        {/* Render Template: 100% natural structured layout matching the final render identically */}
-        <div className="relative z-10 w-full min-w-0">
-          {renderTemplate()}
+        <div
+          className={paperToneInfo.bgClass}
+          style={{ ...sharedRootStyle, width: printableWidthPx }}
+        >
+          {templateElement}
         </div>
+      </div>
 
-        {/* Visual Page Boundary Indicators (when content spans multiple pages) */}
-        {pageCount > 1 &&
-          Array.from({ length: pageCount - 1 }).map((_, idx) => {
-            const pageNum = idx + 1;
-            const topPx = pageNum * pageHeightPx;
-            return (
+      {/* Print fallback: hidden on screen, visible on Ctrl+P — continuous flow, identical to /render path */}
+      <div
+        className={`preview-print-fallback resume-preview-container ${fontClass}`}
+        style={sharedRootStyle}
+      >
+        <div
+          className={`resume-paper-sheet ${paperToneInfo.bgClass}`}
+          style={{ ...sharedRootStyle, width: paperWidthCss }}
+        >
+          {templateElement}
+        </div>
+      </div>
+
+      {/* Visible paginated preview */}
+      <div
+        dir={dir}
+        className={`preview-paginated resume-preview-container ${fontClass}`}
+        style={{
+          ...sharedRootStyle,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top center',
+          transition: 'transform 0.15s ease-out',
+        }}
+      >
+        {Array.from({ length: pageCount }).map((_, idx) => (
+          <div
+            key={idx}
+            className={`resume-paper-sheet ${paperToneInfo.bgClass}`}
+            style={{
+              width: paperWidthPx,
+              height: pageHeightPx,
+              position: 'relative',
+              overflow: 'hidden',
+              boxShadow:
+                '0 10px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.03)',
+              borderRadius: '2px',
+            }}
+          >
+            {/* Printable area (inside the simulated @page margin) */}
+            <div
+              style={{
+                position: 'absolute',
+                top: marginPx,
+                left: marginSidePx,
+                width: printableWidthPx,
+                height: printableHeightPx,
+                overflow: 'hidden',
+              }}
+            >
+              {/* Shift the full document up by page index * printable area height */}
               <div
-                key={`page-divider-${pageNum}`}
-                className="pointer-events-none absolute left-0 right-0 z-20 flex items-center justify-center border-b border-dashed border-slate-400/60 print:hidden"
-                style={{ top: `${topPx}px` }}
+                style={{
+                  position: 'relative',
+                  top: -idx * printableHeightPx,
+                  width: '100%',
+                }}
               >
-                <span
-                  className={`text-[10px] font-mono px-3 py-0.5 rounded-full border shadow-2xs -translate-y-1/2 ${
-                    isDark
-                      ? 'bg-slate-800 text-slate-300 border-slate-700'
-                      : 'bg-slate-100 text-slate-600 border-slate-300'
-                  }`}
-                >
-                  Page {pageNum + 1}
-                </span>
+                {templateElement}
               </div>
-            );
-          })}
+            </div>
 
-        {/* Page Footers (Page X of Y) */}
-        {showPageNumbers &&
-          Array.from({ length: pageCount }).map((_, idx) => {
-            const footerTopPx = (idx + 1) * pageHeightPx - 26;
-            return (
+            {/* Optional page footer — mirrors the PDF footer */}
+            {showPageNumbers && (
               <div
-                key={`page-footer-${idx}`}
-                className={`pointer-events-none absolute ${dir === 'rtl' ? 'left-4' : 'right-4'} z-20 text-[10px] font-mono print:hidden ${
-                  isDark ? 'text-slate-400' : 'text-slate-500'
-                }`}
-                style={{ top: `${footerTopPx}px` }}
+                style={{
+                  position: 'absolute',
+                  bottom: 8,
+                  ...(dir === 'rtl' ? { left: 16 } : { right: 16 }),
+                  fontSize: 10,
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  color: isDark ? '#94a3b8' : '#64748b',
+                  pointerEvents: 'none',
+                }}
               >
                 Page {idx + 1} of {pageCount}
               </div>
-            );
-          })}
+            )}
+          </div>
+        ))}
       </div>
-    </div>
+    </>
   );
 };
