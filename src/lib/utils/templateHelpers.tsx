@@ -500,7 +500,22 @@ export function getAvatarStyles(style?: ResumeStyle, defaultPrimaryColor = '#1e4
       filterCss = 'hue-rotate(185deg) saturate(90%) brightness(105%)';
       break;
     case 'contrast':
-      filterCss = 'contrast(115%) brightness(102%)';
+      filterCss = 'contrast(125%) brightness(102%)';
+      break;
+    case 'sepia':
+      filterCss = 'sepia(70%) contrast(105%) brightness(95%)';
+      break;
+    case 'vintage':
+      filterCss = 'sepia(35%) contrast(110%) brightness(95%) saturate(115%)';
+      break;
+    case 'dramatic':
+      filterCss = 'contrast(140%) brightness(95%) saturate(110%)';
+      break;
+    case 'noir':
+      filterCss = 'grayscale(100%) contrast(150%) brightness(90%)';
+      break;
+    case 'vivid':
+      filterCss = 'saturate(150%) contrast(110%) brightness(103%)';
       break;
     case 'none':
     default:
@@ -922,7 +937,7 @@ export function renderSkillItems(
 
   if (skillDisplay === 'tags') {
     return (
-      <div className={`text-xs font-semibold ${effectiveMuted} leading-relaxed break-words`}>
+      <div className={`resume-card resume-break-avoid text-xs font-semibold ${effectiveMuted} leading-relaxed break-words`}>
         {skills.map((s) => s.name).join(' · ')}
       </div>
     );

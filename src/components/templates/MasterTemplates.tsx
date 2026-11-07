@@ -1016,7 +1016,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
           {languages.map((lang) => {
             const percent = getLanguageFillPercentage(lang);
             return (
-              <div key={lang.id} className="space-y-1 min-w-0">
+              <div key={lang.id} className="space-y-1 min-w-0 resume-card resume-break-avoid">
                 <div className="flex justify-between items-baseline min-w-0">
                   <span className={`font-semibold min-w-0 break-words ${bodyColorClass}`}>{lang.name}</span>
                   <span className={`text-[10px] font-medium shrink-0 ${mutedColorClass}`}>{lang.proficiency}</span>
@@ -1219,13 +1219,22 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
   };
 
   // Header Component with Studio Controls Alignment & Banner Modes
-  const headerLayoutSetting = style?.headerLayout;
-  const isCentered = headerLayoutSetting === 'centered' || config.header.includes('text-center');
-  const isBanner = headerLayoutSetting === 'banner' || config.archetype === 'gradient';
+  const personalInfoLayout = style?.personalInfoLayout;
+  const headerLayoutSetting = personalInfoLayout || style?.headerLayout;
+  const isCentered = headerLayoutSetting === 'centered' || (!personalInfoLayout && config.header.includes('text-center'));
+  const isBanner = headerLayoutSetting === 'banner' || (!personalInfoLayout && config.archetype === 'gradient');
   const isSplit = headerLayoutSetting === 'split';
+  const isCompactInline = headerLayoutSetting === 'compact-inline';
+
+  // Personal Info Text Direction (Override or inherit from document language)
+  const headerDir =
+    style?.personalInfoDirection && style.personalInfoDirection !== 'auto'
+      ? style.personalInfoDirection
+      : dir;
 
   const headerContent = (
     <header
+      dir={headerDir}
       data-break-id="header-main"
       className={`min-w-0 break-words ${
         isBanner
@@ -1273,8 +1282,8 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
           <div className="mt-3 flex justify-center w-full">{contact}</div>
         </div>
       ) : isSplit ? (
-        // Split Header Layout: Name & title prominently displayed on one side, profile photo on the other,
-        // with contact details wrapping gracefully across the header without compressing candidate name.
+        // Split Header Layout: Name & title prominently displayed on one side, profile photo on the other.
+        // If photo is hidden, the name & title fill 100% width with no empty void.
         <div className="w-full min-w-0 space-y-2.5">
           <div className="flex items-start justify-between gap-4 w-full min-w-0">
             <div className="min-w-0 flex-1">
@@ -1308,8 +1317,38 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
           </div>
           <div className="w-full pt-1 min-w-0">{contact}</div>
         </div>
+      ) : isCompactInline ? (
+        // Compact Inline Layout: Ultra-efficient high-density single line flow
+        <div className="w-full min-w-0 flex items-center gap-4">
+          {showPhoto && (
+            <div className="shrink-0">
+              <img
+                src={personalInfo.avatarUrl}
+                alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
+                className={avatarStyleResult.className}
+                style={avatarStyleResult.inlineStyle}
+              />
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline flex-wrap gap-x-3 gap-y-1">
+              <h1
+                className={`${nameTextSize} font-black tracking-tight break-normal [word-break:normal] [hyphens:none] ${
+                  isBanner ? 'text-white' : headingColorClass
+                }`}
+                style={nameInlineStyle}
+              >
+                {name}
+              </h1>
+              <span className={`text-sm font-bold ${isBanner ? 'text-white/90' : ''}`} style={isBanner ? undefined : { color: primaryColor }}>
+                • {title}
+              </span>
+            </div>
+            <div className="mt-1.5">{contact}</div>
+          </div>
+        </div>
       ) : (
-        // Standard & Classic Layout: Avatar photo alongside title with full-width flowing contact
+        // Classic & Standard Layout: Avatar alongside text. If photo is hidden or absent, text expands to 100% full width.
         <div className="flex items-center gap-5 min-w-0">
           {showPhoto && (
             <div className="shrink-0 mb-1">

@@ -38,6 +38,7 @@ interface ResumeState {
   saveStatus: SaveStatus;
   lastSaved: Date | null;
   isDirty: boolean;
+  pageCount: number;
 
   // Actions
   initResume: (data: {
@@ -100,7 +101,9 @@ interface ResumeState {
   toggleSectionVisibility: (sectionKey: string) => void;
   setSectionColumn: (sectionKey: string, column: SectionColumnAssignment) => void;
   setSectionColumns: (mapping: Record<string, SectionColumnAssignment>) => void;
+  setSectionPage: (sectionKey: string, page: number) => void;
   reorderColumnSections: (column: SectionColumnAssignment, orderedKeys: string[]) => void;
+  setPageCount: (count: number) => void;
 
   // Save sync
   triggerSave: () => Promise<void>;
@@ -134,6 +137,7 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
   saveStatus: 'idle',
   lastSaved: null,
   isDirty: false,
+  pageCount: 1,
 
   initResume: (data) => {
     const avatar = data.content?.personalInfo?.avatarUrl || '';
@@ -675,6 +679,20 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
         isDirty: true,
       };
     }),
+
+  setPageCount: (count) => set({ pageCount: Math.max(1, count) }),
+
+  setSectionPage: (sectionKey, page) =>
+    set((state) => ({
+      customization: {
+        ...state.customization,
+        sectionPages: {
+          ...(state.customization.sectionPages || {}),
+          [sectionKey]: Math.max(1, page),
+        },
+      },
+      isDirty: true,
+    })),
 
   triggerSave: async () => {
     const { resumeId, isGuest, title, language, templateId, content, customization } = get();

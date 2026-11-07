@@ -156,7 +156,19 @@ export type BulletStyle = 'disc' | 'dash' | 'square' | 'chevron' | 'arrow';
 export type CardRadius = 'none' | 'sm' | 'md' | 'lg';
 export type NameTransform = 'none' | 'uppercase' | 'capitalize';
 export type PhotoShape = 'circle' | 'rounded' | 'square' | 'hidden';
-export type AvatarFilter = 'none' | 'grayscale' | 'warm' | 'cool' | 'contrast';
+export type AvatarFilter =
+  | 'none'
+  | 'grayscale'
+  | 'warm'
+  | 'cool'
+  | 'contrast'
+  | 'sepia'
+  | 'vintage'
+  | 'dramatic'
+  | 'noir'
+  | 'vivid';
+export type PersonalInfoLayout = 'classic' | 'split' | 'centered' | 'banner' | 'compact-inline';
+export type PersonalInfoDirection = 'auto' | 'ltr' | 'rtl';
 export type AvatarBorderWidth = 'none' | 'thin' | 'medium' | 'thick';
 export type AvatarBorderColor = 'primary' | 'white' | 'slate' | 'none';
 export type AvatarShadow = 'none' | 'sm' | 'md' | 'lg';
@@ -201,6 +213,8 @@ export interface ResumeStyle {
   cardStyle?: CardStyle;
   skillDisplay?: SkillDisplay;
   headerLayout?: HeaderLayout;
+  personalInfoLayout?: PersonalInfoLayout;
+  personalInfoDirection?: PersonalInfoDirection;
   paperTone?: PaperTone;
   avatarSize?: AvatarSize;
   avatarFilter?: AvatarFilter;
@@ -318,6 +332,7 @@ export interface ResumeCustomization {
   customSectionTitles?: Record<string, string>;
   hiddenSections?: string[];
   sectionColumns?: Record<string, SectionColumnAssignment>;
+  sectionPages?: Record<string, number>;
 }
 
 // Zod validation schemas for forms and API routes
@@ -503,9 +518,14 @@ export const resumeCustomizationSchema = z.object({
     cardStyle: z.enum(['bordered', 'flat', 'filled', 'elevated']).optional().default('bordered'),
     skillDisplay: z.enum(['pills', 'bars', 'dots', 'tags']).optional().default('pills'),
     headerLayout: z.enum(['classic', 'split', 'banner', 'centered']).optional().default('classic'),
+    personalInfoLayout: z.enum(['classic', 'split', 'centered', 'banner', 'compact-inline']).optional().default('classic'),
+    personalInfoDirection: z.enum(['auto', 'ltr', 'rtl']).optional().default('auto'),
     paperTone: z.enum(['white', 'cream', 'linen', 'slate', 'obsidian', 'nordic']).optional().default('white'),
     avatarSize: z.enum(['sm', 'md', 'lg', 'xl']).optional().default('md'),
-    avatarFilter: z.enum(['none', 'grayscale', 'warm', 'cool', 'contrast']).optional().default('none'),
+    avatarFilter: z
+      .enum(['none', 'grayscale', 'warm', 'cool', 'contrast', 'sepia', 'vintage', 'dramatic', 'noir', 'vivid'])
+      .optional()
+      .default('none'),
     avatarBorderWidth: z.enum(['none', 'thin', 'medium', 'thick']).optional().default('medium'),
     avatarBorderColor: z.enum(['primary', 'white', 'slate', 'none']).optional().default('primary'),
     avatarShadow: z.enum(['none', 'sm', 'md', 'lg']).optional().default('sm'),
@@ -547,5 +567,6 @@ export const resumeCustomizationSchema = z.object({
   customSectionTitles: z.record(z.string(), z.string()).optional().default({}),
   hiddenSections: z.array(z.string()).optional().default([]),
   sectionColumns: z.record(z.string(), z.enum(['col1', 'col2', 'col3', 'full'])).optional().default({}),
+  sectionPages: z.record(z.string(), z.number()).optional().default({}),
 });
 

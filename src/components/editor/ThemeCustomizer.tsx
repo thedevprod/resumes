@@ -1873,12 +1873,17 @@ export const ThemeCustomizer: React.FC = () => {
                   { id: 'warm', label: 'Warm' },
                   { id: 'cool', label: 'Cool' },
                   { id: 'contrast', label: 'Crisp' },
+                  { id: 'sepia', label: 'Sepia' },
+                  { id: 'vintage', label: 'Vintage' },
+                  { id: 'dramatic', label: 'Dramatic' },
+                  { id: 'noir', label: 'Noir' },
+                  { id: 'vivid', label: 'Vivid' },
                 ].map((flt) => (
                   <button
                     key={flt.id}
                     type="button"
                     onClick={() => updateStyle({ avatarFilter: flt.id as AvatarFilter })}
-                    className={`py-1 px-1 rounded-lg border text-[11px] font-bold transition-all cursor-pointer text-center ${
+                    className={`py-1 px-1 rounded-lg border text-[10px] font-bold transition-all cursor-pointer text-center ${
                       (style.avatarFilter || 'none') === flt.id
                         ? 'border-blue-600 bg-blue-50 text-blue-900 font-black shadow-2xs'
                         : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'

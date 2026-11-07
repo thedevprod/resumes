@@ -14,13 +14,9 @@ import {
   RotateCcw,
   Sparkles,
   Columns,
-  Columns2,
-  Layout,
   List,
-  ArrowRightLeft,
-  MoveRight,
-  MoveLeft,
   Maximize2,
+  FileText,
 } from 'lucide-react';
 
 export const SectionReorder: React.FC = () => {
@@ -31,28 +27,30 @@ export const SectionReorder: React.FC = () => {
     resetSectionOrder,
     setCustomSectionTitle,
     setSectionColumn,
+    setSectionPage,
     updateStyle,
     uiLanguage,
   } = useResumeStore();
 
+  const pageCount = useResumeStore((state) => state.pageCount || 1);
+
   const t = translations[uiLanguage];
-  const { sectionOrder, customSectionTitles, sectionColumns, style } = customization;
+  const { sectionOrder, customSectionTitles, sectionColumns, sectionPages, style } = customization;
 
   const [viewMode, setViewMode] = useState<'board' | 'list'>('board');
+  const [selectedPageTab, setSelectedPageTab] = useState<number | 'all'>('all');
   const [draggedKey, setDraggedKey] = useState<string | null>(null);
   const [dragOverZone, setDragOverZone] = useState<SectionColumnAssignment | null>(null);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editTitleValue, setEditTitleValue] = useState<string>('');
 
+  // Strictly determine the true column count applied to the document
   const isMultiColumn = style?.pageColumns && style.pageColumns !== 'single';
-  const colCount = style?.columnCount || (style?.pageColumns === 'three-column' ? 3 : 2);
+  const appliedColumnCount = !isMultiColumn
+    ? 1
+    : (style?.columnCount || (style?.pageColumns === 'three-column' ? 3 : 2));
 
-  // Group sections by column placement
-  const split = splitSectionsForColumns(
-    sectionOrder.filter((k) => k !== 'personal'),
-    style?.pageColumns || 'single',
-    sectionColumns
-  );
+  const activeSections = sectionOrder.filter((k) => k !== 'personal');
 
   const getDefaultTitle = (key: string) => {
     switch (key) {
@@ -125,6 +123,7 @@ export const SectionReorder: React.FC = () => {
     const isEditing = editingKey === sectionKey;
     const isDragging = draggedKey === sectionKey;
     const hasCustomTitle = Boolean(customSectionTitles?.[sectionKey]);
+    const currentSectionPage = sectionPages?.[sectionKey] || 1;
 
     return (
       <div
@@ -182,61 +181,292 @@ export const SectionReorder: React.FC = () => {
           </div>
         </div>
 
-        {/* Column Quick Mover Badges */}
-        <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
-          <span className="text-slate-400 font-medium">Placement:</span>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setSectionColumn(sectionKey, 'full')}
-              className={`px-1.5 py-0.5 rounded font-bold border transition-all cursor-pointer ${
-                currentZone === 'full'
-                  ? 'bg-amber-100 text-amber-900 border-amber-300'
-                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-              }`}
-              title="Span full width across all columns"
-            >
-              Full Width
-            </button>
-            <button
-              type="button"
-              onClick={() => setSectionColumn(sectionKey, 'col1')}
-              className={`px-1.5 py-0.5 rounded font-bold border transition-all cursor-pointer ${
-                currentZone === 'col1'
-                  ? 'bg-blue-100 text-blue-900 border-blue-300'
-                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-              }`}
-              title="Assign to Column 1"
-            >
-              Col 1
-            </button>
-            <button
-              type="button"
-              onClick={() => setSectionColumn(sectionKey, 'col2')}
-              className={`px-1.5 py-0.5 rounded font-bold border transition-all cursor-pointer ${
-                currentZone === 'col2'
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-              }`}
-              title="Assign to Column 2"
-            >
-              Col 2
-            </button>
-            {colCount === 3 && (
+        {/* Multi-Column Controls (Only shown when multiple columns are applied) */}
+        {appliedColumnCount > 1 && (
+          <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
+            <span className="text-slate-400 font-medium">Column:</span>
+            <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => setSectionColumn(sectionKey, 'col3')}
+                onClick={() => setSectionColumn(sectionKey, 'full')}
                 className={`px-1.5 py-0.5 rounded font-bold border transition-all cursor-pointer ${
-                  currentZone === 'col3'
-                    ? 'bg-purple-100 text-purple-900 border-purple-300'
+                  currentZone === 'full'
+                    ? 'bg-amber-100 text-amber-900 border-amber-300'
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                 }`}
-                title="Assign to Column 3"
+                title="Span full width across all columns"
               >
-                Col 3
+                Full Width
               </button>
+              <button
+                type="button"
+                onClick={() => setSectionColumn(sectionKey, 'col1')}
+                className={`px-1.5 py-0.5 rounded font-bold border transition-all cursor-pointer ${
+                  currentZone === 'col1'
+                    ? 'bg-blue-100 text-blue-900 border-blue-300'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+                title="Assign to Column 1"
+              >
+                Col 1
+              </button>
+              <button
+                type="button"
+                onClick={() => setSectionColumn(sectionKey, 'col2')}
+                className={`px-1.5 py-0.5 rounded font-bold border transition-all cursor-pointer ${
+                  currentZone === 'col2'
+                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+                title="Assign to Column 2"
+              >
+                Col 2
+              </button>
+              {appliedColumnCount === 3 && (
+                <button
+                  type="button"
+                  onClick={() => setSectionColumn(sectionKey, 'col3')}
+                  className={`px-1.5 py-0.5 rounded font-bold border transition-all cursor-pointer ${
+                    currentZone === 'col3'
+                      ? 'bg-purple-100 text-purple-900 border-purple-300'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                  title="Assign to Column 3"
+                >
+                  Col 3
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Page Mover Controls (Shown when document has multiple pages) */}
+        {pageCount > 1 && (
+          <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
+            <span className="text-slate-400 font-medium">Page:</span>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: Math.min(5, Math.max(2, pageCount)) }).map((_, pIdx) => {
+                const pageNum = pIdx + 1;
+                const active = currentSectionPage === pageNum;
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setSectionPage(sectionKey, pageNum)}
+                    className={`px-2 py-0.5 rounded font-bold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Page {pageNum}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Render a column board layout for a given set of sections
+  const renderColumnBoard = (sections: string[], pageTitle?: string) => {
+    const split = splitSectionsForColumns(
+      sections,
+      style?.pageColumns || 'single',
+      sectionColumns
+    );
+
+    if (appliedColumnCount === 1) {
+      // Single Column Page Layout
+      return (
+        <div className="space-y-3">
+          {pageTitle && (
+            <div className="flex items-center justify-between text-xs font-black text-slate-700 bg-slate-100/90 px-3 py-1.5 rounded-xl border border-slate-200">
+              <span className="flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-blue-600" />
+                <span>{pageTitle} — Single Column Flow</span>
+              </span>
+              <span className="text-[10px] font-bold text-slate-500">
+                {sections.length} {sections.length === 1 ? 'section' : 'sections'}
+              </span>
+            </div>
+          )}
+
+          <div
+            onDragOver={(e) => handleZoneDragOver(e, 'col1')}
+            onDrop={(e) => handleZoneDrop(e, 'col1')}
+            className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
+              dragOverZone === 'col1'
+                ? 'border-blue-500 bg-blue-50/70 shadow-sm'
+                : 'border-blue-200/80 bg-blue-50/20 hover:border-blue-300'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-black text-blue-900 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-blue-600" />
+                <span>Single Column Layout (100% Page Width)</span>
+              </span>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
+                1 Column
+              </span>
+            </div>
+            {sections.length === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
+                Drop sections here for this page
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {sections.map((key) => renderSectionCard(key, 'col1'))}
+              </div>
             )}
           </div>
+        </div>
+      );
+    }
+
+    // Multi-Column Page Layout (2 or 3 Columns)
+    return (
+      <div className="space-y-3">
+        {pageTitle && (
+          <div className="flex items-center justify-between text-xs font-black text-slate-700 bg-slate-100/90 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span className="flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-indigo-600" />
+              <span>{pageTitle} Columns</span>
+            </span>
+            <span className="text-[10px] font-bold text-slate-500">
+              {sections.length} {sections.length === 1 ? 'section' : 'sections'}
+            </span>
+          </div>
+        )}
+
+        {/* Full-Width Spanning Sections Drop Zone */}
+        <div
+          onDragOver={(e) => handleZoneDragOver(e, 'full')}
+          onDrop={(e) => handleZoneDrop(e, 'full')}
+          className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
+            dragOverZone === 'full'
+              ? 'border-amber-500 bg-amber-50/70 shadow-sm'
+              : 'border-slate-200 bg-slate-50/50 hover:border-slate-300'
+          }`}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+              <Maximize2 className="w-3.5 h-3.5 text-amber-600" />
+              <span>Full-Width Spanning Sections</span>
+            </span>
+            <span className="text-[10px] font-bold text-slate-400">
+              {split.fullSections.length} {split.fullSections.length === 1 ? 'section' : 'sections'}
+            </span>
+          </div>
+          {split.fullSections.length === 0 ? (
+            <div className="py-3 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
+              Drag sections here to span 100% width across columns
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {split.fullSections.map((key) => renderSectionCard(key, 'full'))}
+            </div>
+          )}
+        </div>
+
+        {/* Side-by-Side Columns */}
+        <div
+          className={`grid gap-3 ${
+            appliedColumnCount === 3
+              ? 'grid-cols-1 md:grid-cols-3'
+              : 'grid-cols-1 md:grid-cols-2'
+          }`}
+        >
+          {/* Column 1 */}
+          <div
+            onDragOver={(e) => handleZoneDragOver(e, 'col1')}
+            onDrop={(e) => handleZoneDrop(e, 'col1')}
+            className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
+              dragOverZone === 'col1'
+                ? 'border-blue-500 bg-blue-50/70 shadow-sm'
+                : 'border-blue-200/80 bg-blue-50/20 hover:border-blue-300'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-black text-blue-900 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-blue-600" />
+                <span>Column 1 (Left / Primary)</span>
+              </span>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
+                {style?.columnSizeRatio || (style?.pageColumns === 'two-left-sidebar' ? 33 : 50)}%
+              </span>
+            </div>
+            {split.col1Sections.length === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
+                Drop sections for Column 1 here
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {split.col1Sections.map((key) => renderSectionCard(key, 'col1'))}
+              </div>
+            )}
+          </div>
+
+          {/* Column 2 */}
+          <div
+            onDragOver={(e) => handleZoneDragOver(e, 'col2')}
+            onDrop={(e) => handleZoneDrop(e, 'col2')}
+            className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
+              dragOverZone === 'col2'
+                ? 'border-emerald-500 bg-emerald-50/70 shadow-sm'
+                : 'border-emerald-200/80 bg-emerald-50/20 hover:border-emerald-300'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-black text-emerald-900 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                <span>Column 2 (Right / Secondary)</span>
+              </span>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                {100 - (style?.columnSizeRatio || (style?.pageColumns === 'two-left-sidebar' ? 33 : 50))}%
+              </span>
+            </div>
+            {split.col2Sections.length === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
+                Drop sections for Column 2 here
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {split.col2Sections.map((key) => renderSectionCard(key, 'col2'))}
+              </div>
+            )}
+          </div>
+
+          {/* Column 3 (if 3-column layout) */}
+          {appliedColumnCount === 3 && (
+            <div
+              onDragOver={(e) => handleZoneDragOver(e, 'col3')}
+              onDrop={(e) => handleZoneDrop(e, 'col3')}
+              className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
+                dragOverZone === 'col3'
+                  ? 'border-purple-500 bg-purple-50/70 shadow-sm'
+                  : 'border-purple-200/80 bg-purple-50/20 hover:border-purple-300'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-black text-purple-900 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-purple-600" />
+                  <span>Column 3 (Third Rail)</span>
+                </span>
+              </div>
+              {split.col3Sections.length === 0 ? (
+                <div className="py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
+                  Drop sections for Column 3 here
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {split.col3Sections.map((key) => renderSectionCard(key, 'col3'))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -284,14 +514,62 @@ export const SectionReorder: React.FC = () => {
         </button>
       </div>
 
+      {/* Multi-Page Scope Switcher (shown when multi-page document) */}
+      {pageCount > 1 && (
+        <div className="flex items-center justify-between bg-slate-50 border border-slate-200/90 rounded-xl p-2 gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="font-bold text-slate-700 flex items-center gap-1">
+              <FileText className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Page Scope:</span>
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setSelectedPageTab('all')}
+                className={`px-2 py-0.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                  selectedPageTab === 'all'
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                All Pages ({pageCount})
+              </button>
+              {Array.from({ length: pageCount }).map((_, idx) => {
+                const pageNum = idx + 1;
+                const active = selectedPageTab === pageNum;
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setSelectedPageTab(pageNum)}
+                    className={`px-2 py-0.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Page {pageNum}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <span className="text-[10px] text-slate-500 font-medium">
+            {selectedPageTab === 'all'
+              ? `Columns shown across all ${pageCount} pages separated by page`
+              : `Showing Page ${selectedPageTab} columns`}
+          </span>
+        </div>
+      )}
+
       {/* View Mode 1: Multi-Column Placement Board */}
       {viewMode === 'board' ? (
-        <div className="space-y-3.5">
-          {/* Informational banner if single column is selected */}
-          {!isMultiColumn && (
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs flex items-center justify-between">
-              <span className="text-amber-900 font-medium">
-                Document is currently using a 1-Column layout. Sections flow sequentially.
+        <div className="space-y-4">
+          {/* Informational banner if 1-column layout is active */}
+          {appliedColumnCount === 1 && (
+            <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-xl text-xs flex items-center justify-between">
+              <span className="text-blue-900 font-medium">
+                Document is configured with a <strong>1-Column layout</strong>. The board shows a single column flow matching your page.
               </span>
               <button
                 type="button"
@@ -302,140 +580,40 @@ export const SectionReorder: React.FC = () => {
                     columnSizeRatio: 33,
                   })
                 }
-                className="px-2.5 py-1 bg-amber-600 text-white rounded-lg font-bold hover:bg-amber-700 transition-colors shrink-0 ms-2"
+                className="px-2.5 py-1 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition-colors shrink-0 ms-2 cursor-pointer"
               >
-                Enable 2 Columns
+                Switch to 2 Columns
               </button>
             </div>
           )}
 
-          {/* Full Width Spanning Drop Zone */}
-          <div
-            onDragOver={(e) => handleZoneDragOver(e, 'full')}
-            onDrop={(e) => handleZoneDrop(e, 'full')}
-            className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
-              dragOverZone === 'full'
-                ? 'border-amber-500 bg-amber-50/70 shadow-sm'
-                : 'border-slate-200 bg-slate-50/50 hover:border-slate-300'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                <Maximize2 className="w-3.5 h-3.5 text-amber-600" />
-                <span>Full-Width Spanning Sections</span>
-              </span>
-              <span className="text-[10px] font-bold text-slate-400">
-                {split.fullSections.length} {split.fullSections.length === 1 ? 'section' : 'sections'}
-              </span>
-            </div>
-            {split.fullSections.length === 0 ? (
-              <div className="py-4 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
-                Drag sections here to span 100% width across all columns
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {split.fullSections.map((key) => renderSectionCard(key, 'full'))}
-              </div>
-            )}
-          </div>
-
-          {/* Columns Drop Zones (Grid Side by Side) */}
-          <div
-            className={`grid gap-3 ${
-              colCount === 3
-                ? 'grid-cols-1 md:grid-cols-3'
-                : 'grid-cols-1 md:grid-cols-2'
-            }`}
-          >
-            {/* Column 1 Drop Zone */}
-            <div
-              onDragOver={(e) => handleZoneDragOver(e, 'col1')}
-              onDrop={(e) => handleZoneDrop(e, 'col1')}
-              className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
-                dragOverZone === 'col1'
-                  ? 'border-blue-500 bg-blue-50/70 shadow-sm'
-                  : 'border-blue-200/80 bg-blue-50/20 hover:border-blue-300'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-black text-blue-900 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-blue-600" />
-                  <span>Column 1 (Left / Primary)</span>
-                </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
-                  {style?.columnSizeRatio || (style?.pageColumns === 'two-left-sidebar' ? 33 : 50)}%
-                </span>
-              </div>
-              {split.col1Sections.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
-                  Drop sections for Column 1 here
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {split.col1Sections.map((key) => renderSectionCard(key, 'col1'))}
-                </div>
-              )}
-            </div>
-
-            {/* Column 2 Drop Zone */}
-            <div
-              onDragOver={(e) => handleZoneDragOver(e, 'col2')}
-              onDrop={(e) => handleZoneDrop(e, 'col2')}
-              className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
-                dragOverZone === 'col2'
-                  ? 'border-emerald-500 bg-emerald-50/70 shadow-sm'
-                  : 'border-emerald-200/80 bg-emerald-50/20 hover:border-emerald-300'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-black text-emerald-900 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                  <span>Column 2 (Right / Secondary)</span>
-                </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                  {100 - (style?.columnSizeRatio || (style?.pageColumns === 'two-left-sidebar' ? 33 : 50))}%
-                </span>
-              </div>
-              {split.col2Sections.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
-                  Drop sections for Column 2 here
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {split.col2Sections.map((key) => renderSectionCard(key, 'col2'))}
-                </div>
-              )}
-            </div>
-
-            {/* Column 3 Drop Zone (if 3-column layout) */}
-            {colCount === 3 && (
-              <div
-                onDragOver={(e) => handleZoneDragOver(e, 'col3')}
-                onDrop={(e) => handleZoneDrop(e, 'col3')}
-                className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
-                  dragOverZone === 'col3'
-                    ? 'border-purple-500 bg-purple-50/70 shadow-sm'
-                    : 'border-purple-200/80 bg-purple-50/20 hover:border-purple-300'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-black text-purple-900 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-purple-600" />
-                    <span>Column 3 (Third Rail)</span>
-                  </span>
-                </div>
-                {split.col3Sections.length === 0 ? (
-                  <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl bg-white/50">
-                    Drop sections for Column 3 here
+          {/* If multi-page and 'all' is selected: render columns of all pages separated by page */}
+          {pageCount > 1 && selectedPageTab === 'all' ? (
+            <div className="space-y-5">
+              {Array.from({ length: pageCount }).map((_, pIdx) => {
+                const pageNum = pIdx + 1;
+                const pageSections = activeSections.filter(
+                  (k) => (sectionPages?.[k] || 1) === pageNum
+                );
+                return (
+                  <div
+                    key={pageNum}
+                    className="p-3.5 bg-slate-50/90 border border-slate-200/90 rounded-2xl space-y-3 shadow-2xs"
+                  >
+                    {renderColumnBoard(pageSections, `Page ${pageNum}`)}
                   </div>
-                ) : (
-                  <div className="space-y-2">
-                    {split.col3Sections.map((key) => renderSectionCard(key, 'col3'))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            // Single page view or specific page filtered
+            renderColumnBoard(
+              selectedPageTab === 'all'
+                ? activeSections
+                : activeSections.filter((k) => (sectionPages?.[k] || 1) === selectedPageTab),
+              selectedPageTab !== 'all' ? `Page ${selectedPageTab}` : undefined
+            )
+          )}
         </div>
       ) : (
         /* View Mode 2: Sequential List */
@@ -526,4 +704,3 @@ export const SectionReorder: React.FC = () => {
     </div>
   );
 };
-

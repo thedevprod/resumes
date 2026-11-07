@@ -6,6 +6,7 @@ import { MasterTemplate } from './MasterTemplates';
 import { getFontFamilyClass, getFontFamilyCss, getDir, getDefaultFontForLanguage } from '@/lib/utils/fonts';
 import { getPageMarginMm } from '@/lib/utils/templateHelpers';
 import { PageFrameSvg, getPageBackgroundPreset } from '@/lib/data/pageBackgrounds';
+import { useResumeStore } from '@/lib/store/useResumeStore';
 
 interface ResumeDocumentProps {
   content: ResumeContent;
@@ -376,75 +377,72 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       let currentStart = 0;
       let maxPages = 30;
 
+      // Bottom safety buffer: Keep content at least 14px away from the bottom margin/frame
+      const bottomBuffer = 14;
+
+      // Pre-map all candidate breakable elements with relative coordinates
+      const mappedElements = elements.map(child => {
+        const rect = child.getBoundingClientRect();
+        const isHeader =
+          child.classList.contains('resume-section-header') ||
+          /^h[1-4]$/i.test(child.tagName) ||
+          (child.getAttribute('data-break-id') || '').startsWith('header-');
+        return {
+          element: child,
+          top: rect.top - elRect.top,
+          bottom: rect.bottom - elRect.top,
+          height: rect.bottom - rect.top,
+          isHeader,
+        };
+      });
+
       while (maxPages-- > 0) {
         // If remaining content fits on current page, we are finished
         if (totalHeight - currentStart <= printableHeightPx + 4) {
           break;
         }
 
-        const idealBreak = currentStart + printableHeightPx;
-        let breakY = idealBreak;
+        const maxAllowed = currentStart + printableHeightPx - bottomBuffer;
+        let breakY = maxAllowed;
+        const minProgress = currentStart + 45;
 
-        // Find elements crossing the bottom boundary of current page
-        const crossingElements = elements
-          .map(child => {
-            const rect = child.getBoundingClientRect();
-            const isHeader =
-              child.classList.contains('resume-section-header') ||
-              /^h[1-4]$/i.test(child.tagName) ||
-              (child.getAttribute('data-break-id') || '').startsWith('header-');
-            return {
-              element: child,
-              top: rect.top - elRect.top,
-              bottom: rect.bottom - elRect.top,
-              isHeader,
-            };
-          })
-          .filter(e => e.top > currentStart + 20 && e.top < idealBreak - 4 && e.bottom > idealBreak)
-          .sort((a, b) => a.top - b.top);
+        // Multi-column iterative convergence loop:
+        // Iteratively pull breakY up until NO element across ANY column is sliced in half.
+        let hasCollision = true;
+        let passes = 0;
 
-        if (crossingElements.length > 0) {
-          const first = crossingElements[0];
-          const elHeight = first.bottom - first.top;
+        while (hasCollision && passes < 30) {
+          passes++;
+          hasCollision = false;
 
-          // Snap only if the element can fit on the next page
-          if (elHeight <= printableHeightPx) {
-            let snapTarget = first.top;
+          // An element is collided/sliced if it starts before breakY and ends after breakY
+          const slicedElements = mappedElements
+            .filter(e => e.top < breakY - 2 && e.bottom > breakY + 2 && e.top >= minProgress)
+            .sort((a, b) => a.top - b.top);
+
+          if (slicedElements.length > 0) {
+            const firstSliced = slicedElements[0];
+            let newBreak = firstSliced.top;
 
             // Orphan header prevention:
-            // If the element is a card/item, check if a section header immediately precedes it
-            // on this page, leaving no items on this page for that section.
-            if (!first.isHeader) {
-              const headersOnPage = elements
-                .map(child => {
-                  const rect = child.getBoundingClientRect();
-                  const isHeader =
-                    child.classList.contains('resume-section-header') ||
-                    /^h[1-4]$/i.test(child.tagName) ||
-                    (child.getAttribute('data-break-id') || '').startsWith('header-');
-                  return {
-                    top: rect.top - elRect.top,
-                    bottom: rect.bottom - elRect.top,
-                    isHeader,
-                  };
-                })
-                .filter(h => h.isHeader && h.top > currentStart && h.bottom <= first.top + 20)
-                .sort((a, b) => b.top - a.top);
-
-              if (headersOnPage.length > 0) {
-                const closestHeader = headersOnPage[0];
-                if (first.top - closestHeader.bottom < 60) {
-                  snapTarget = closestHeader.top;
-                }
-              }
+            // If newBreak lands right after a section header (leaving the header alone on this page),
+            // pull the header over to the next page as well.
+            const strandedHeader = mappedElements.find(
+              h => h.isHeader && h.top >= minProgress && h.bottom <= newBreak + 4 && (newBreak - h.bottom) < 55
+            );
+            if (strandedHeader) {
+              newBreak = strandedHeader.top;
             }
 
-            breakY = snapTarget;
+            if (newBreak < breakY && newBreak >= minProgress) {
+              breakY = newBreak;
+              hasCollision = true; // Re-evaluate all columns against this lower breakY!
+            }
           }
         }
 
         // Ensure strictly forward progress
-        if (breakY > currentStart + 40 && breakY <= idealBreak) {
+        if (breakY > currentStart + 40 && breakY <= maxAllowed) {
           breaks.push(breakY);
           currentStart = breakY;
         } else {
@@ -460,6 +458,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
       setPageBreaks(breaks);
       onPageCountChange?.(breaks.length);
+      useResumeStore.getState().setPageCount(breaks.length);
     };
 
     calculateBreaks();
@@ -673,21 +672,31 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                   top: marginPx,
                   left: marginSidePx,
                   width: printableWidthPx,
-                  height: pageContentHeight,
+                  height: printableHeightPx,
                   overflow: 'hidden',
                   background: paperToneInfo.hex,
                   boxShadow: hasBackgroundCover ? '0 1px 4px rgba(0,0,0,0.08)' : undefined,
                   borderRadius: hasBackgroundCover ? '3px' : undefined,
                 }}
               >
+                {/* Snapped Content Mask (content never touches bottom margin and stops cleanly before separator) */}
                 <div
                   style={{
                     position: 'relative',
                     width: printableWidthPx,
-                    transform: `translateY(-${startY}px)`,
+                    height: pageContentHeight,
+                    overflow: 'hidden',
                   }}
                 >
-                  {contentElement}
+                  <div
+                    style={{
+                      position: 'relative',
+                      width: printableWidthPx,
+                      transform: `translateY(-${startY}px)`,
+                    }}
+                  >
+                    {contentElement}
+                  </div>
                 </div>
               </div>
 
