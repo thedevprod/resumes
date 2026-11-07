@@ -46,6 +46,18 @@
 .font-el-messiri {
   font-family: 'El Messiri', 'Amiri', Georgia, serif;
 }
+.font-scheherazade {
+  font-family: 'Scheherazade New', 'Amiri', Georgia, serif;
+}
+.font-reem-kufi {
+  font-family: 'Reem Kufi', 'Noto Kufi Arabic', system-ui, sans-serif;
+}
+.font-aref-ruqaa {
+  font-family: 'Aref Ruqaa', 'Amiri', Georgia, serif;
+}
+.font-marhey {
+  font-family: 'Marhey', 'Cairo', system-ui, sans-serif;
+}
 
 /* Latin Fonts */
 .font-inter {
@@ -81,6 +93,21 @@
 .font-space-grotesk {
   font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
 }
+.font-work-sans {
+  font-family: 'Work Sans', system-ui, -apple-system, sans-serif;
+}
+.font-manrope {
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+}
+.font-nunito {
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+}
+.font-cabin {
+  font-family: 'Cabin', system-ui, -apple-system, sans-serif;
+}
+.font-archivo {
+  font-family: 'Archivo', system-ui, -apple-system, sans-serif;
+}
 .font-merriweather {
   font-family: 'Merriweather', Georgia, serif;
 }
@@ -99,11 +126,26 @@
 .font-cinzel {
   font-family: 'Cinzel', Georgia, serif;
 }
+.font-libre-baskerville {
+  font-family: 'Libre Baskerville', Georgia, serif;
+}
+.font-bodoni {
+  font-family: 'Bodoni Moda', Georgia, serif;
+}
+.font-prata {
+  font-family: 'Prata', Georgia, serif;
+}
 .font-jetbrains {
   font-family: 'JetBrains Mono', monospace;
 }
 .font-fira-code {
   font-family: 'Fira Code', monospace;
+}
+.font-space-mono {
+  font-family: 'Space Mono', monospace;
+}
+.font-source-code {
+  font-family: 'Source Code Pro', monospace;
 }
 
 /* Document Font Engine: Ensure user-selected fonts cascade cleanly through all resume elements */

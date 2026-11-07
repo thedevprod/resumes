@@ -37,6 +37,22 @@ export const PersonalInfoForm: React.FC = () => {
   const isPhotoHidden = style.photoShape === 'hidden';
   const hasPhoto = Boolean(personalInfo.avatarUrl);
 
+  const getFilterCss = (flt?: string): string | undefined => {
+    switch (flt) {
+      case 'grayscale': return 'grayscale(100%)';
+      case 'warm': return 'sepia(30%) saturate(125%) brightness(102%)';
+      case 'cool': return 'hue-rotate(185deg) saturate(95%) brightness(105%)';
+      case 'contrast': return 'contrast(130%) brightness(102%)';
+      case 'sepia': return 'sepia(75%) contrast(105%) brightness(95%)';
+      case 'vintage': return 'sepia(35%) contrast(110%) brightness(95%) saturate(115%)';
+      case 'dramatic': return 'contrast(145%) brightness(92%) saturate(115%)';
+      case 'noir': return 'grayscale(100%) contrast(160%) brightness(88%)';
+      case 'vivid': return 'saturate(155%) contrast(112%) brightness(103%)';
+      default: return undefined;
+    }
+  };
+  const activeFilterCss = getFilterCss(style.avatarFilter);
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -57,7 +73,8 @@ export const PersonalInfoForm: React.FC = () => {
   const handleCropApply = async (croppedDataUrl: string, selectedFilter: AvatarFilter) => {
     updatePersonalInfo({ avatarUrl: croppedDataUrl });
     updateStyle({
-      avatarFilter: selectedFilter,
+      // Filter is baked directly into the croppedDataUrl pixels via canvas
+      avatarFilter: 'none',
       // If photo was previously hidden, unhide it automatically when user applies an image
       photoShape: isPhotoHidden ? 'circle' : (style.photoShape || 'circle'),
     });
@@ -204,6 +221,7 @@ export const PersonalInfoForm: React.FC = () => {
                 src={personalInfo.avatarUrl}
                 alt={personalInfo.fullName ? `${personalInfo.fullName} resume profile photo` : 'Candidate resume profile photo'}
                 className={`w-full h-full object-cover ${isPhotoHidden ? 'opacity-40 grayscale' : ''}`}
+                style={activeFilterCss ? { filter: activeFilterCss } : undefined}
               />
             ) : (
               <User className="w-8 h-8 text-slate-400" />

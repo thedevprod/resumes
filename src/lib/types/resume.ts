@@ -119,6 +119,11 @@ export type FontFamily =
   | 'lato'
   | 'raleway'
   | 'space-grotesk'
+  | 'work-sans'
+  | 'manrope'
+  | 'nunito'
+  | 'cabin'
+  | 'archivo'
   // Latin Serif
   | 'merriweather'
   | 'playfair'
@@ -126,9 +131,14 @@ export type FontFamily =
   | 'cormorant'
   | 'eb-garamond'
   | 'cinzel'
+  | 'libre-baskerville'
+  | 'bodoni'
+  | 'prata'
   // Latin Monospace
   | 'jetbrains'
   | 'fira-code'
+  | 'space-mono'
+  | 'source-code'
   // Arabic Modern & Geometric Sans
   | 'cairo'
   | 'tajawal'
@@ -142,9 +152,13 @@ export type FontFamily =
   // Arabic Headline & Kufi
   | 'changa'
   | 'noto-kufi'
+  | 'reem-kufi'
+  | 'aref-ruqaa'
   // Arabic Classical & Naskh
   | 'amiri'
-  | 'el-messiri';
+  | 'el-messiri'
+  | 'scheherazade'
+  | 'marhey';
 export type FontSize = 'sm' | 'base' | 'lg';
 export type LineHeight = 'tight' | 'normal' | 'relaxed';
 export type LetterSpacing = 'tight' | 'normal' | 'wide';
@@ -431,14 +445,24 @@ export const resumeCustomizationSchema = z.object({
         'lato',
         'raleway',
         'space-grotesk',
+        'work-sans',
+        'manrope',
+        'nunito',
+        'cabin',
+        'archivo',
         'merriweather',
         'playfair',
         'lora',
         'cormorant',
         'eb-garamond',
         'cinzel',
+        'libre-baskerville',
+        'bodoni',
+        'prata',
         'jetbrains',
         'fira-code',
+        'space-mono',
+        'source-code',
         'cairo',
         'tajawal',
         'almarai',
@@ -450,8 +474,12 @@ export const resumeCustomizationSchema = z.object({
         'mada',
         'changa',
         'noto-kufi',
+        'reem-kufi',
+        'aref-ruqaa',
         'amiri',
         'el-messiri',
+        'scheherazade',
+        'marhey',
       ])
       .default('inter'),
     headingFontFamily: z
@@ -467,14 +495,24 @@ export const resumeCustomizationSchema = z.object({
         'lato',
         'raleway',
         'space-grotesk',
+        'work-sans',
+        'manrope',
+        'nunito',
+        'cabin',
+        'archivo',
         'merriweather',
         'playfair',
         'lora',
         'cormorant',
         'eb-garamond',
         'cinzel',
+        'libre-baskerville',
+        'bodoni',
+        'prata',
         'jetbrains',
         'fira-code',
+        'space-mono',
+        'source-code',
         'cairo',
         'tajawal',
         'almarai',
@@ -486,8 +524,12 @@ export const resumeCustomizationSchema = z.object({
         'mada',
         'changa',
         'noto-kufi',
+        'reem-kufi',
+        'aref-ruqaa',
         'amiri',
         'el-messiri',
+        'scheherazade',
+        'marhey',
       ])
       .optional(),
     density: z.enum(['compact', 'normal', 'spacious']).default('normal'),

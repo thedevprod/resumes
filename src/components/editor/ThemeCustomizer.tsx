@@ -65,6 +65,7 @@ import {
   Frame,
 } from 'lucide-react';
 import { getTemplatePreset } from '@/lib/data/templatePresets';
+import { FontDropdown, FontOption } from './FontDropdown';
 import { getContrastSafeColor, getLuminance, isDarkPaper } from '@/lib/utils/templateHelpers';
 import {
   PAGE_BACKGROUND_PRESETS,
@@ -118,8 +119,8 @@ export const ThemeCustomizer: React.FC = () => {
 
   const activePreset = getTemplatePreset(templateId as string);
 
-  // Language-based font library
-  const arabicFonts: { id: FontFamily; name: string; fontClass: string; badge: string }[] = [
+  // Language-based font library with comprehensive categories
+  const arabicFonts: FontOption[] = [
     { id: 'alexandria', name: 'Alexandria', fontClass: 'font-alexandria', badge: 'Modern Geometric' },
     { id: 'cairo', name: 'Cairo', fontClass: 'font-cairo', badge: 'Modern Sans' },
     { id: 'tajawal', name: 'Tajawal', fontClass: 'font-tajawal', badge: 'Contemporary' },
@@ -128,16 +129,23 @@ export const ThemeCustomizer: React.FC = () => {
     { id: 'ibm-arabic', name: 'IBM Plex Arabic', fontClass: 'font-ibm-arabic', badge: 'Corporate Tech' },
     { id: 'noto-arabic', name: 'Noto Sans Arabic', fontClass: 'font-noto-arabic', badge: 'Universal Sans' },
     { id: 'noto-kufi', name: 'Noto Kufi Arabic', fontClass: 'font-noto-kufi', badge: 'Modern Kufic' },
+    { id: 'reem-kufi', name: 'Reem Kufi', fontClass: 'font-reem-kufi', badge: 'Elegant Kufic' },
+    { id: 'aref-ruqaa', name: 'Aref Ruqaa', fontClass: 'font-aref-ruqaa', badge: 'Artistic Ruqaa' },
     { id: 'changa', name: 'Changa', fontClass: 'font-changa', badge: 'Headline & Tech' },
+    { id: 'marhey', name: 'Marhey', fontClass: 'font-marhey', badge: 'Creative Friendly' },
     { id: 'mada', name: 'Mada', fontClass: 'font-mada', badge: 'Humanist Sans' },
     { id: 'rubik', name: 'Rubik', fontClass: 'font-rubik', badge: 'Bilingual Rounded' },
     { id: 'amiri', name: 'Amiri', fontClass: 'font-amiri', badge: 'Formal Naskh' },
     { id: 'el-messiri', name: 'El Messiri', fontClass: 'font-el-messiri', badge: 'Calligraphic' },
+    { id: 'scheherazade', name: 'Scheherazade New', fontClass: 'font-scheherazade', badge: 'Classical Quranic' },
   ];
 
-  const latinFonts: { id: FontFamily; name: string; fontClass: string; badge: string }[] = [
+  const latinFonts: FontOption[] = [
     { id: 'jakarta', name: 'Plus Jakarta Sans', fontClass: 'font-jakarta', badge: 'Modern UI' },
     { id: 'inter', name: 'Inter', fontClass: 'font-inter', badge: 'Clean Sans' },
+    { id: 'manrope', name: 'Manrope', fontClass: 'font-manrope', badge: 'Modern Tech' },
+    { id: 'work-sans', name: 'Work Sans', fontClass: 'font-work-sans', badge: 'Editorial Clean' },
+    { id: 'nunito', name: 'Nunito', fontClass: 'font-nunito', badge: 'Friendly Rounded' },
     { id: 'poppins', name: 'Poppins', fontClass: 'font-poppins', badge: 'Geometric Sans' },
     { id: 'dm-sans', name: 'DM Sans', fontClass: 'font-dm-sans', badge: 'Clean Corporate' },
     { id: 'roboto', name: 'Roboto', fontClass: 'font-roboto', badge: 'Neutral Sans' },
@@ -146,15 +154,22 @@ export const ThemeCustomizer: React.FC = () => {
     { id: 'lato', name: 'Lato', fontClass: 'font-lato', badge: 'Warm Humanist' },
     { id: 'raleway', name: 'Raleway', fontClass: 'font-raleway', badge: 'Refined Display' },
     { id: 'outfit', name: 'Outfit', fontClass: 'font-outfit', badge: 'Futuristic' },
+    { id: 'cabin', name: 'Cabin', fontClass: 'font-cabin', badge: 'Humanist Sans' },
+    { id: 'archivo', name: 'Archivo', fontClass: 'font-archivo', badge: 'Industrial Bold' },
     { id: 'space-grotesk', name: 'Space Grotesk', fontClass: 'font-space-grotesk', badge: 'Tech Minimal' },
     { id: 'playfair', name: 'Playfair Display', fontClass: 'font-playfair', badge: 'Luxury Serif' },
     { id: 'cormorant', name: 'Cormorant Garamond', fontClass: 'font-cormorant', badge: 'Prestige Serif' },
     { id: 'eb-garamond', name: 'EB Garamond', fontClass: 'font-eb-garamond', badge: 'Classical Serif' },
     { id: 'merriweather', name: 'Merriweather', fontClass: 'font-merriweather', badge: 'Editorial Serif' },
+    { id: 'libre-baskerville', name: 'Libre Baskerville', fontClass: 'font-libre-baskerville', badge: 'Legal & Formal' },
+    { id: 'bodoni', name: 'Bodoni Moda', fontClass: 'font-bodoni', badge: 'Haute Couture' },
+    { id: 'prata', name: 'Prata', fontClass: 'font-prata', badge: 'Refined Elegance' },
     { id: 'lora', name: 'Lora', fontClass: 'font-lora', badge: 'Contemporary Serif' },
     { id: 'cinzel', name: 'Cinzel', fontClass: 'font-cinzel', badge: 'Classical Roman' },
     { id: 'jetbrains', name: 'JetBrains Mono', fontClass: 'font-jetbrains', badge: 'Developer Mono' },
     { id: 'fira-code', name: 'Fira Code', fontClass: 'font-fira-code', badge: 'Code Ligatures' },
+    { id: 'space-mono', name: 'Space Mono', fontClass: 'font-space-mono', badge: 'Retro Tech' },
+    { id: 'source-code', name: 'Source Code Pro', fontClass: 'font-source-code', badge: 'Silicon Mono' },
   ];
 
   const currentFonts = language === 'ar' ? arabicFonts : latinFonts;
@@ -1039,75 +1054,63 @@ export const ThemeCustomizer: React.FC = () => {
           </div>
         </div>
 
-        {/* Body Font Selection */}
+        {/* 1. Body Copy Font Dropdown */}
         <div className="space-y-1.5">
-          <span className="text-[11px] font-bold text-slate-700">1. Body Copy Font</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            {currentFonts.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => updateStyle({ fontFamily: f.id })}
-                className={`p-2 text-start rounded-xl border transition-all cursor-pointer ${
-                  activeBodyFont === f.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold shadow-2xs ring-1 ring-blue-500/20'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
-                } ${f.fontClass}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="truncate text-xs font-bold">{f.name}</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-sans shrink-0">
-                    {f.badge}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
+          <FontDropdown
+            label="1. Document Body Font"
+            subLabel={`${currentFonts.length} typefaces`}
+            fonts={currentFonts}
+            selectedFontId={activeBodyFont}
+            onSelect={(fontId) => updateStyle({ fontFamily: fontId })}
+            onPreviewChange={(previewFontId) => {
+              if (previewFontId) {
+                updateStyle({ fontFamily: previewFontId });
+              } else {
+                updateStyle({ fontFamily: activeBodyFont });
+              }
+            }}
+          />
         </div>
 
-        {/* Heading Font Selection */}
-        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+        {/* 2. Heading & Name Font Dropdown with Inherit Checkbox */}
+        <div className="space-y-2.5 pt-3 border-t border-slate-100">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-700">2. Headings & Name Font</span>
-            <span className="text-[10px] text-blue-600 font-bold">
-              {style.headingFontFamily ? `Custom: ${style.headingFontFamily}` : 'Matching Body'}
-            </span>
+            <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={!style.headingFontFamily}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    updateStyle({ headingFontFamily: undefined });
+                  } else {
+                    // Unchecked: enable dropdown and set to current body font or first heading preset
+                    updateStyle({ headingFontFamily: activeBodyFont });
+                  }
+                }}
+                className="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer"
+              />
+              <span className="text-[11px] font-semibold">Inherit from body font</span>
+            </label>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => updateStyle({ headingFontFamily: undefined })}
-              className={`p-2 text-start rounded-xl border transition-all cursor-pointer ${
-                !style.headingFontFamily
-                  ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold shadow-2xs ring-1 ring-blue-500/20'
-                  : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold">Inherit from Body Font</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">Auto</span>
-              </div>
-            </button>
-            {currentFonts.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => updateStyle({ headingFontFamily: f.id })}
-                className={`p-2 text-start rounded-xl border transition-all cursor-pointer ${
-                  style.headingFontFamily === f.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold shadow-2xs ring-1 ring-blue-500/20'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
-                } ${f.fontClass}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="truncate text-xs font-bold">{f.name}</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-sans shrink-0">
-                    {f.badge}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
+
+          <FontDropdown
+            label="Custom Heading Typeface"
+            disabled={!style.headingFontFamily}
+            subLabel={!style.headingFontFamily ? 'Disabled (Inheriting body font)' : undefined}
+            fonts={currentFonts}
+            selectedFontId={style.headingFontFamily || activeBodyFont}
+            onSelect={(fontId) => updateStyle({ headingFontFamily: fontId })}
+            onPreviewChange={(previewFontId) => {
+              if (style.headingFontFamily) {
+                if (previewFontId) {
+                  updateStyle({ headingFontFamily: previewFontId });
+                } else {
+                  updateStyle({ headingFontFamily: style.headingFontFamily });
+                }
+              }
+            }}
+          />
         </div>
       </div>
 
