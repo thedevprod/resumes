@@ -109,15 +109,20 @@ export async function GET(
       // Wait condition: networkidle0 to ensure fonts and styles fully hydrate
       await page.goto(renderUrl, { waitUntil: 'networkidle0', timeout: 30000 });
 
-      // Wait for document root and web fonts to complete layout
-      await page.waitForSelector('#resume-document-root', { timeout: 10000 }).catch(() => {});
+      // Wait for document root and layout completion with calculated page breaks
+      await page.waitForSelector('#resume-document-root[data-resume-ready="true"]', { timeout: 12000 }).catch(() => {
+        return page.waitForSelector('#resume-document-root', { timeout: 4000 }).catch(() => {});
+      });
       await page.evaluate(() => document.fonts.ready).catch(() => {});
+      // Allow subpixel metrics and CSS transitions to fully settle
+      await new Promise((r) => setTimeout(r, 350));
 
       // Generate PDF respecting @page CSS rules
       const pdf = await page.pdf({
         format: isLetter ? 'Letter' : 'A4',
         printBackground: true,
         preferCSSPageSize: true,
+        margin: { top: '0px', right: '0px', bottom: '0px', left: '0px' },
       });
 
       await browser.close();

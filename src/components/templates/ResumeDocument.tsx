@@ -35,6 +35,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 }) => {
   const measureRef = useRef<HTMLDivElement>(null);
   const [pageBreaks, setPageBreaks] = useState<number[]>([0]);
+  const [isCalculated, setIsCalculated] = useState(false);
 
   const dir = getDir(language);
   const isArabic = language === 'ar';
@@ -74,10 +75,10 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   const hasFrame = pageFrameStyle !== 'none';
   const hasBorderThemeOrCover = hasBackgroundCover || hasFrame;
 
-  // Comfortable internal margin padding when a background cover or border frame is active:
-  // Guarantees text NEVER starts flush against the edge of the colored border / frame!
-  const contentPaddingX = hasBorderThemeOrCover ? 28 : 0;
-  const contentPaddingY = hasBorderThemeOrCover ? 24 : 0;
+  // Comfortable internal margin padding:
+  // Guarantees text NEVER starts flush against the edge of the paper, margin border or colored frame!
+  const contentPaddingX = hasBorderThemeOrCover ? 28 : 18;
+  const contentPaddingY = hasBorderThemeOrCover ? 24 : 16;
   const effectivePrintableWidth = Math.max(1, printableWidthPx - 2 * contentPaddingX);
   const effectivePrintableHeight = Math.max(1, printableHeightPx - 2 * contentPaddingY);
 
@@ -380,16 +381,18 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
   // Pagination / Snapping Algorithm
   useEffect(() => {
-    if (isPrint) return;
-
     if (hasExplicitMultiPage && explicitPages) {
       setPageBreaks(explicitPages.map((_, i) => i * effectivePrintableHeight));
+      setIsCalculated(true);
       onPageCountChange?.(maxAssignedPage);
       useResumeStore.getState().setPageCount(maxAssignedPage);
       return;
     }
 
-    if (!measureRef.current) return;
+    if (!measureRef.current) {
+      setIsCalculated(true);
+      return;
+    }
     const el = measureRef.current;
 
     const calculateBreaks = () => {
@@ -397,6 +400,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       // If entire content fits in 1 printable page (with small subpixel tolerance), no second page
       if (totalHeight <= effectivePrintableHeight + 4) {
         setPageBreaks([0]);
+        setIsCalculated(true);
         onPageCountChange?.(1);
         return;
       }
@@ -500,109 +504,75 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       }
 
       setPageBreaks(breaks);
+      setIsCalculated(true);
       onPageCountChange?.(breaks.length);
       useResumeStore.getState().setPageCount(breaks.length);
     };
 
     calculateBreaks();
     if (typeof document !== 'undefined' && (document as any).fonts) {
-      (document as any).fonts.ready.then(calculateBreaks);
+      (document as any).fonts.ready.then(() => {
+        calculateBreaks();
+        setIsCalculated(true);
+      });
     }
-    const obs = new ResizeObserver(calculateBreaks);
+    const obs = new ResizeObserver(() => {
+      calculateBreaks();
+      setIsCalculated(true);
+    });
     obs.observe(el);
     return () => obs.disconnect();
-  }, [contentElement, effectivePrintableHeight, effectivePrintableWidth, marginPx, onPageCountChange, isPrint]);
+  }, [contentElement, effectivePrintableHeight, effectivePrintableWidth, marginPx, onPageCountChange, isPrint, hasExplicitMultiPage, explicitPages, maxAssignedPage]);
 
   const printStyles = `
     @media print {
       @page {
         size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-        margin: ${hasBorderThemeOrCover ? '0' : `${marginMm}mm ${marginSideMm}mm`} !important;
+        margin: 0 !important;
       }
       html, body, body.app-body {
-        margin: 0 !important; padding: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: ${hasBackgroundCover ? (pageBgPreset?.cssBackground || paperToneInfo.hex) : paperToneInfo.hex} !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .resume-preview-container { transform: none !important; padding: 0 !important; margin: 0 !important; }
-      #resume-document-root, .resume-paper-sheet {
-        min-height: auto !important; max-height: none !important;
-        box-shadow: none !important; border: none !important; border-radius: 0 !important;
-        background: ${hasBackgroundCover ? (pageBgPreset?.cssBackground || paperToneInfo.hex) : paperToneInfo.hex} !important;
-        padding: 0 !important; margin: 0 !important;
+      .resume-preview-container {
+        transform: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
-      .resume-section, section { break-inside: auto !important; page-break-inside: auto !important; }
-      .resume-break-avoid, .resume-card, [data-break-id],
-      .resume-section.resume-card, article, li, tr {
-        break-inside: avoid !important; page-break-inside: avoid !important;
+      .preview-paginated {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        transform: none !important;
+        gap: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
-      .resume-section-header, h1, h2, h3, h4 {
-        break-after: avoid !important; page-break-after: avoid !important;
-      }
-      .resume-column-flow-container {
-        column-fill: auto !important;
-      }
-      .resume-column-flow-container > * {
-        break-inside: avoid !important;
-        -webkit-column-break-inside: avoid !important;
+      .resume-paper-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 auto !important;
+        page-break-after: always !important;
+        break-after: page !important;
         page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .resume-paper-sheet:last-child {
+        page-break-after: avoid !important;
+        break-after: auto !important;
       }
     }
   `;
 
-  if (isPrint) {
-    return (
-      <>
-        <style>{printStyles}</style>
-        <div dir={dir} className={`resume-preview-container flex flex-col items-center ${fontClass}`} style={sharedRootStyle}>
-          <div
-            id="resume-document-root"
-            className={`resume-paper-sheet ${hasBackgroundCover ? (isDark ? 'text-slate-100' : 'text-slate-900') : paperToneInfo.bgClass}`}
-            style={{
-              ...sharedRootStyle,
-              width: paperWidthCss,
-              position: 'relative',
-              boxSizing: 'border-box',
-              ...(hasBackgroundCover ? { background: pageBgPreset?.cssBackground } : {}),
-              ...(hasBorderThemeOrCover ? { padding: `${marginPx}px ${marginSidePx}px` } : {}),
-            }}
-          >
-            {hasFrame && (
-              <PageFrameSvg
-                frameStyle={pageFrameStyle}
-                frameColor={pageFrameColor}
-                width={paperWidthPx}
-                height={pageHeightPx}
-                marginSide={marginSidePx}
-                marginTopBottom={marginPx}
-                frameWidth={pageFrameWidth}
-              />
-            )}
-            <div
-              style={{
-                position: 'relative',
-                background: paperToneInfo.hex,
-                boxShadow: hasBackgroundCover ? '0 2px 14px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)' : undefined,
-                borderRadius: hasBackgroundCover ? '4px' : undefined,
-                boxSizing: 'border-box',
-                ...(hasBorderThemeOrCover ? { padding: `${contentPaddingY}px ${contentPaddingX}px` } : {}),
-              }}
-            >
-              {contentElement}
-            </div>
-          </div>
-        </div>
-      </>
-    );
-  }
+  const totalPages = hasExplicitMultiPage && explicitPages ? explicitPages.length : pageBreaks.length;
 
   return (
     <>
       <style>{printStyles}</style>
       <style>{`
-        .preview-paginated { display: flex; flex-direction: column; align-items: center; gap: 24px; }
-        .preview-print-fallback { display: none; }
         .resume-column-flow-container {
           column-fill: auto;
         }
@@ -610,10 +580,6 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           break-inside: avoid !important;
           -webkit-column-break-inside: avoid !important;
           page-break-inside: avoid !important;
-        }
-        @media print {
-          .preview-paginated { display: none !important; }
-          .preview-print-fallback { display: block !important; }
         }
       `}</style>
 
@@ -632,54 +598,18 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         </div>
       </div>
 
-      {/* Print fallback: standard flow for physical printing (Ctrl+P) */}
-      <div className={`preview-print-fallback ${fontClass}`} style={sharedRootStyle}>
-        <div
-          className={`resume-paper-sheet ${hasBackgroundCover ? (isDark ? 'text-slate-100' : 'text-slate-900') : paperToneInfo.bgClass}`}
-          style={{
-            ...sharedRootStyle,
-            width: paperWidthCss,
-            position: 'relative',
-            boxSizing: 'border-box',
-            ...(hasBackgroundCover ? { background: pageBgPreset?.cssBackground } : {}),
-            ...(hasBorderThemeOrCover ? { padding: `${marginPx}px ${marginSidePx}px` } : {}),
-          }}
-        >
-          {hasFrame && (
-            <PageFrameSvg
-              frameStyle={pageFrameStyle}
-              frameColor={pageFrameColor}
-              width={paperWidthPx}
-              height={pageHeightPx}
-              marginSide={marginSidePx}
-              marginTopBottom={marginPx}
-              frameWidth={pageFrameWidth}
-            />
-          )}
-          <div
-            style={{
-              position: 'relative',
-              background: paperToneInfo.hex,
-              boxShadow: hasBackgroundCover ? '0 2px 14px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)' : undefined,
-              borderRadius: hasBackgroundCover ? '4px' : undefined,
-              boxSizing: 'border-box',
-              ...(hasBorderThemeOrCover ? { padding: `${contentPaddingY}px ${contentPaddingX}px` } : {}),
-            }}
-          >
-            {contentElement}
-          </div>
-        </div>
-      </div>
-
-      {/* Visible paginated preview with snapping and explicit per-page column architecture */}
+      {/* Visible paginated document: discrete pages with identical visual fidelity in preview AND print/PDF */}
       <div
+        id="resume-document-root"
+        data-resume-ready={isCalculated || hasExplicitMultiPage ? 'true' : 'false'}
         dir={dir}
-        className={`preview-paginated ${fontClass}`}
+        className={`preview-paginated flex flex-col items-center ${fontClass}`}
         style={{
           ...sharedRootStyle,
-          transform: `scale(${scale})`,
+          transform: isPrint ? 'none' : `scale(${scale})`,
           transformOrigin: 'top center',
           transition: 'transform 0.15s ease-out',
+          gap: isPrint ? 0 : 24,
         }}
       >
         {hasExplicitMultiPage && explicitPages ? (
@@ -692,9 +622,16 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                 height: pageHeightPx,
                 position: 'relative',
                 overflow: 'hidden',
-                borderRadius: '3px',
-                boxShadow: '0 10px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.03)',
+                borderRadius: isPrint ? 0 : '3px',
+                boxShadow: isPrint ? 'none' : '0 10px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.03)',
                 background: hasBackgroundCover ? pageBgPreset!.cssBackground : paperToneInfo.hex,
+                boxSizing: 'border-box',
+                ...(isPrint ? {
+                  pageBreakAfter: (idx === explicitPages.length - 1) ? 'avoid' : 'always',
+                  breakAfter: (idx === explicitPages.length - 1) ? 'auto' : 'page',
+                  pageBreakInside: 'avoid',
+                  breakInside: 'avoid',
+                } : {}),
               }}
             >
               {/* Margin Frame (vector SVG drawn in margin whitespace without touching inner sheet) */}
@@ -719,7 +656,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                   width: printableWidthPx,
                   height: printableHeightPx,
                   overflow: 'hidden',
-                  background: paperToneInfo.hex,
+                  background: hasBackgroundCover ? paperToneInfo.hex : (hasFrame ? paperToneInfo.hex : 'transparent'),
                   boxShadow: hasBackgroundCover
                     ? '0 2px 14px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)'
                     : hasFrame
@@ -727,7 +664,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                     : undefined,
                   borderRadius: hasBackgroundCover ? '4px' : undefined,
                   boxSizing: 'border-box',
-                  padding: hasBorderThemeOrCover ? `${contentPaddingY}px ${contentPaddingX}px` : undefined,
+                  padding: `${contentPaddingY}px ${contentPaddingX}px`,
                 }}
               >
                 <div
@@ -752,9 +689,10 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                     color: isDark ? '#94a3b8' : '#64748b',
                     pointerEvents: 'none',
+                    zIndex: 25,
                   }}
                 >
-                  {language === 'ar' ? `صفحة ${idx + 1} من ${explicitPages.length}` : `Page ${idx + 1} of ${explicitPages.length}`}
+                  {language === 'ar' ? `صفحة ${idx + 1} من ${totalPages}` : `Page ${idx + 1} of ${totalPages}`}
                 </div>
               )}
             </div>
@@ -777,9 +715,16 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                   height: pageHeightPx,
                   position: 'relative',
                   overflow: 'hidden',
-                  borderRadius: '3px',
-                  boxShadow: '0 10px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.03)',
+                  borderRadius: isPrint ? 0 : '3px',
+                  boxShadow: isPrint ? 'none' : '0 10px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.03)',
                   background: hasBackgroundCover ? pageBgPreset!.cssBackground : paperToneInfo.hex,
+                  boxSizing: 'border-box',
+                  ...(isPrint ? {
+                    pageBreakAfter: (idx === pageBreaks.length - 1) ? 'avoid' : 'always',
+                    breakAfter: (idx === pageBreaks.length - 1) ? 'auto' : 'page',
+                    pageBreakInside: 'avoid',
+                    breakInside: 'avoid',
+                  } : {}),
                 }}
               >
                 {/* Margin Frame (vector SVG drawn in margin whitespace without touching inner sheet) */}
@@ -804,7 +749,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                     width: printableWidthPx,
                     height: printableHeightPx,
                     overflow: 'hidden',
-                    background: paperToneInfo.hex,
+                    background: hasBackgroundCover ? paperToneInfo.hex : (hasFrame ? paperToneInfo.hex : 'transparent'),
                     boxShadow: hasBackgroundCover
                       ? '0 2px 14px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)'
                       : hasFrame
@@ -812,7 +757,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                       : undefined,
                     borderRadius: hasBackgroundCover ? '4px' : undefined,
                     boxSizing: 'border-box',
-                    padding: hasBorderThemeOrCover ? `${contentPaddingY}px ${contentPaddingX}px` : undefined,
+                    padding: `${contentPaddingY}px ${contentPaddingX}px`,
                   }}
                 >
                   {/* Snapped Content Mask (content never touches bottom margin and stops cleanly before separator) */}
@@ -846,9 +791,10 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                       color: isDark ? '#94a3b8' : '#64748b',
                       pointerEvents: 'none',
+                      zIndex: 25,
                     }}
                   >
-                    {language === 'ar' ? `صفحة ${idx + 1} من ${pageBreaks.length}` : `Page ${idx + 1} of ${pageBreaks.length}`}
+                    {language === 'ar' ? `صفحة ${idx + 1} من ${totalPages}` : `Page ${idx + 1} of ${totalPages}`}
                   </div>
                 )}
               </div>

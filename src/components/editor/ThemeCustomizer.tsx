@@ -697,6 +697,73 @@ export const ThemeCustomizer: React.FC = () => {
                 );
               })}
             </div>
+
+            {/* Frame Stroke Width & Color Controls (when a frame is active) */}
+            {style.pageFrameStyle && style.pageFrameStyle !== 'none' && (
+              <div className="pt-2.5 mt-2.5 border-t border-slate-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-slate-600">Frame Stroke Thickness</span>
+                  <div className="flex items-center gap-1">
+                    {[
+                      { id: 'thin', label: 'Thin' },
+                      { id: 'medium', label: 'Medium' },
+                      { id: 'thick', label: 'Thick' },
+                    ].map((w) => {
+                      const active = (style.pageFrameWidth || 'medium') === w.id;
+                      return (
+                        <button
+                          key={w.id}
+                          type="button"
+                          onClick={() => updateStyle({ pageFrameWidth: w.id as 'thin' | 'medium' | 'thick' })}
+                          className={`px-2 py-0.5 rounded text-[11px] font-bold border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          {w.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-slate-600">Frame Vector Color</span>
+                  <div className="flex items-center gap-1.5">
+                    {[
+                      { color: style.primaryColor || '#1e40af', label: 'Brand' },
+                      { color: '#334155', label: 'Slate' },
+                      { color: '#1e3a8a', label: 'Navy' },
+                      { color: '#d97706', label: 'Gold' },
+                      { color: '#059669', label: 'Emerald' },
+                      { color: '#991b1b', label: 'Crimson' },
+                    ].map((sw) => {
+                      const isSelected = (style.pageFrameColor || style.primaryColor || '#1e40af') === sw.color;
+                      return (
+                        <button
+                          key={sw.color}
+                          type="button"
+                          onClick={() => updateStyle({ pageFrameColor: sw.color })}
+                          title={sw.label}
+                          className={`w-5 h-5 rounded-full border transition-all cursor-pointer ${
+                            isSelected ? 'ring-2 ring-rose-500 scale-110 shadow-xs' : 'border-slate-300 hover:scale-105'
+                          }`}
+                          style={{ backgroundColor: sw.color }}
+                        />
+                      );
+                    })}
+                    <input
+                      type="color"
+                      value={style.pageFrameColor || style.primaryColor || '#1e40af'}
+                      onChange={(e) => updateStyle({ pageFrameColor: e.target.value })}
+                      className="w-5 h-5 rounded cursor-pointer border border-slate-300 p-0"
+                      title="Custom Color"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}

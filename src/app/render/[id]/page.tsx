@@ -146,7 +146,7 @@ export default async function RenderPage({ params, searchParams }: Props) {
       <style>{`
         @page {
           size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-          margin: ${hasBorderThemeOrCover ? '0' : `${marginMm}mm ${marginSideMm}mm`} !important;
+          margin: 0 !important;
         }
         html, body, body.app-body {
           display: block !important;
@@ -155,7 +155,7 @@ export default async function RenderPage({ params, searchParams }: Props) {
           min-height: auto !important;
           max-height: none !important;
           overflow: visible !important;
-          background: ${paperToneHex} !important;
+          background: ${effectiveSheetBg} !important;
           margin: 0 !important;
           padding: 0 !important;
           -webkit-print-color-adjust: exact !important;
@@ -163,40 +163,39 @@ export default async function RenderPage({ params, searchParams }: Props) {
         }
         #render-page-main {
           background: ${effectiveSheetBg} !important;
-        }
-        #resume-document-root,
-        .resume-paper-wrapper,
-        .resume-paper-sheet {
+          padding: 0 !important;
+          margin: 0 !important;
           width: 100% !important;
-          height: auto !important;
-          min-height: auto !important;
-          max-height: none !important;
-          overflow: visible !important;
+        }
+        .resume-preview-container {
+          transform: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        .preview-paginated {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+          transform: none !important;
+          gap: 0 !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        .resume-paper-sheet {
           box-shadow: none !important;
-          border: none !important;
-          background: ${effectiveSheetBg} !important;
+          border-radius: 0 !important;
+          margin: 0 auto !important;
+          page-break-after: always !important;
+          break-after: page !important;
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+        }
+        .resume-paper-sheet:last-child {
+          page-break-after: avoid !important;
+          break-after: auto !important;
         }
         .resume-paper {
           background: transparent !important;
-        }
-        .resume-section,
-        section {
-          break-inside: auto !important;
-          page-break-inside: auto !important;
-        }
-        .resume-break-avoid,
-        .resume-card,
-        [data-break-id],
-        article,
-        li,
-        tr {
-          break-inside: avoid !important;
-          page-break-inside: avoid !important;
-        }
-        .resume-section-header,
-        h1, h2, h3, h4 {
-          break-after: avoid !important;
-          page-break-after: avoid !important;
         }
       `}</style>
       <div>

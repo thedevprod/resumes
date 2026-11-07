@@ -158,11 +158,14 @@
 
 .resume-paper,
 .resume-paper p,
-.resume-paper span:not(.resume-badge):not(.resume-pill),
+.resume-paper span:not(.resume-badge):not(.resume-pill):not([class*="rounded-full"]),
 .resume-paper li,
 .resume-paper article,
 .resume-paper .resume-card,
-.resume-paper .resume-section {
+.resume-paper .resume-section,
+.resume-paper div.whitespace-pre-line,
+.resume-paper div.leading-relaxed,
+.resume-paper div.space-y-1 > div {
   line-height: var(--line-height, 1.45);
 }
 
