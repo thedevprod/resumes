@@ -30,7 +30,6 @@ import {
   AvatarShadow,
   PageColumns,
   ColumnFlowMode,
-  SectionColumnAssignment,
   ColumnGap,
   ColumnDivider,
   PageBackgroundType,
@@ -43,8 +42,6 @@ import {
   Check,
   RotateCcw,
   Sliders,
-  Eye,
-  EyeOff,
   AlignLeft,
   AlignCenter,
   AlignRight,
@@ -53,24 +50,22 @@ import {
   Calendar,
   User,
   Zap,
-  List,
-  Square,
   Columns,
-  Columns2,
-  Columns3,
-  Divide,
   Maximize2,
   Minimize2,
   CaseSensitive,
   Frame,
+  Split,
+  ArrowLeftRight,
+  SlidersHorizontal,
+  Award,
 } from 'lucide-react';
 import { getTemplatePreset } from '@/lib/data/templatePresets';
 import { FontDropdown, FontOption } from './FontDropdown';
-import { getContrastSafeColor, getLuminance, isDarkPaper } from '@/lib/utils/templateHelpers';
+import { getContrastSafeColor, isDarkPaper } from '@/lib/utils/templateHelpers';
 import {
   PAGE_BACKGROUND_PRESETS,
   PAGE_BACKGROUND_CATEGORIES,
-  getPageBackgroundPreset,
 } from '@/lib/data/pageBackgrounds';
 
 const COLOR_CATEGORIES = [
@@ -86,21 +81,6 @@ const COLOR_CATEGORIES = [
     name: 'Creative & Modern',
     colors: ['#7c3aed', '#ea580c', '#dc2626', '#be185d'],
   },
-];
-
-const PRESET_COLORS = [
-  '#0f172a', // Executive Charcoal / Slate 900
-  '#1e40af', // Classic Navy Blue
-  '#1e3a8a', // Deep Wall Street Blue
-  '#0f766e', // Deep Teal
-  '#047857', // Emerald Green / Terminal
-  '#7c3aed', // Royal Violet / Purple
-  '#dc2626', // Crimson Swiss Red
-  '#c2410c', // Terracotta Amber
-  '#0284c7', // Cyan Sky
-  '#334155', // Slate Monochrome
-  '#475569', // Steel Graphite
-  '#6366f1', // Cyber Indigo
 ];
 
 export const ThemeCustomizer: React.FC = () => {
@@ -175,23 +155,23 @@ export const ThemeCustomizer: React.FC = () => {
   const currentFonts = language === 'ar' ? arabicFonts : latinFonts;
   const activeBodyFont = style.fontFamily || (language === 'ar' ? 'cairo' : 'inter');
 
-  type StudioTab = 'all' | 'columns' | 'background' | 'avatar' | 'typography' | 'colors' | 'components';
+  type StudioTab = 'all' | 'colors' | 'columns' | 'background' | 'typography' | 'spacing' | 'components';
   const [studioTab, setStudioTab] = useState<StudioTab>('all');
   const [bgCategoryFilter, setBgCategoryFilter] = useState<string>('all');
 
   return (
-    <div className="studio-customizer space-y-7 pb-8 text-slate-800">
-      {/* Studio Suite Category Switcher Bar */}
-      <div className="sticky top-0 z-20 -mx-4 px-4 py-2 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div className="studio-customizer space-y-6 pb-12 text-slate-800">
+      {/* 1. Studio Suite Category Filter Switcher Bar */}
+      <div className="sticky top-0 z-20 -mx-4 px-4 py-2.5 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-bold">
           {[
             { id: 'all', label: 'All Studio', icon: <Sparkles className="w-3.5 h-3.5 text-blue-600" /> },
-            { id: 'columns', label: 'Page Columns', icon: <Columns className="w-3.5 h-3.5 text-indigo-600" />, badge: 'Word' },
-            { id: 'background', label: 'Cover & Frames', icon: <Frame className="w-3.5 h-3.5 text-rose-600" />, badge: 'New' },
-            { id: 'avatar', label: 'Avatar Studio', icon: <User className="w-3.5 h-3.5 text-violet-600" />, badge: 'Photo' },
+            { id: 'colors', label: 'Colors & Canvas', icon: <Palette className="w-3.5 h-3.5 text-blue-600" />, badge: 'Base' },
+            { id: 'columns', label: 'Page Columns', icon: <Columns className="w-3.5 h-3.5 text-purple-600" />, badge: 'Word' },
+            { id: 'background', label: 'Cover & Frames', icon: <Frame className="w-3.5 h-3.5 text-rose-600" />, badge: 'Margin' },
             { id: 'typography', label: 'Fonts & Text', icon: <Type className="w-3.5 h-3.5 text-emerald-600" />, badge: `${currentFonts.length}` },
-            { id: 'colors', label: 'Colors & Theme', icon: <Palette className="w-3.5 h-3.5 text-amber-600" /> },
-            { id: 'components', label: 'Components', icon: <Layers className="w-3.5 h-3.5 text-cyan-600" /> },
+            { id: 'spacing', label: 'Spacing & Margins', icon: <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" /> },
+            { id: 'components', label: 'Header & Elements', icon: <Layers className="w-3.5 h-3.5 text-cyan-600" /> },
           ].map((tab) => {
             const active = studioTab === tab.id;
             return (
@@ -208,9 +188,11 @@ export const ThemeCustomizer: React.FC = () => {
                 {tab.icon}
                 <span>{tab.label}</span>
                 {tab.badge && (
-                  <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                    active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
-                  }`}>
+                  <span
+                    className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                      active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
                     {tab.badge}
                   </span>
                 )}
@@ -219,57 +201,16 @@ export const ThemeCustomizer: React.FC = () => {
           })}
         </div>
       </div>
-      {/* 1. Document Language & Direction */}
-      {(studioTab === 'all' || studioTab === 'typography') && (
-        <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Globe2 className="w-4 h-4 text-blue-600" />
-              <span>{t.documentLanguage}</span>
-            </label>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-              {language === 'ar' ? 'RTL • من اليمين لليسار' : 'LTR • Left-to-Right'}
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
-            {t.documentLanguageDesc}
-          </p>
 
-          <div className="grid grid-cols-3 gap-2 pt-1">
-            {[
-              { id: 'en', label: 'English', sub: 'LTR • Latin', dir: 'ltr' },
-              { id: 'fr', label: 'Français', sub: 'LTR • Latin', dir: 'ltr' },
-              { id: 'ar', label: 'العربية', sub: 'RTL • عربي', dir: 'rtl' },
-            ].map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => setLanguage(l.id as ResumeLanguage)}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
-                  language === l.id
-                    ? 'border-blue-600 bg-white text-blue-900 shadow-xs ring-2 ring-blue-500/20 font-black'
-                    : 'border-slate-200 hover:border-slate-300 bg-white/70 text-slate-700 font-semibold'
-                }`}
-              >
-                <div className="text-xs font-bold">{l.label}</div>
-                <div className="text-[10px] text-slate-500 mt-0.5">{l.sub}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 2. Active Template Indicator & Quick Revert */}
-      <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs">
+      {/* Active Template Signature & Quick Revert */}
+      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs border border-slate-700/50">
         <div className="space-y-0.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Current Template Configuration
+            Active Designer Signature
           </span>
           <div className="flex items-center gap-2">
-            <h3 className="text-xs font-black text-white">
-              {activePreset.name}
-            </h3>
-            <span className="text-[9px] px-1.5 py-0.2 rounded-md font-mono bg-blue-500/30 text-blue-300 font-bold border border-blue-400/30">
+            <h3 className="text-xs font-black text-white">{activePreset.name}</h3>
+            <span className="text-[9px] px-2 py-0.5 rounded-md font-mono bg-blue-500/30 text-blue-300 font-bold border border-blue-400/30 uppercase">
               {activePreset.archetype}
             </span>
           </div>
@@ -277,7 +218,7 @@ export const ThemeCustomizer: React.FC = () => {
         <button
           type="button"
           onClick={resetToTemplateDefaults}
-          className="flex items-center gap-1.5 text-xs text-blue-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl transition-all cursor-pointer font-bold border border-white/10"
+          className="flex items-center gap-1.5 text-xs text-blue-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl transition-all cursor-pointer font-bold border border-white/10 shadow-2xs"
           title="Restore this template's original designer colors, fonts, and controls"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -285,234 +226,350 @@ export const ThemeCustomizer: React.FC = () => {
         </button>
       </div>
 
-      {/* Smart Page-Fit Optimizer */}
-      {(studioTab === 'all' || studioTab === 'colors' || studioTab === 'columns') && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 rounded-2xl p-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-black text-blue-950 uppercase tracking-wider flex items-center gap-2">
-              <Zap className="w-4 h-4 text-blue-600 fill-blue-500" />
-              <span>Smart Page-Fit Optimizer</span>
-            </label>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-200/70 text-blue-800">
-              One-Click Tuning
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-600 leading-relaxed">
-            Instantly calibrate margins, typography scale, and row density to keep your content neatly contained on your target page count.
-          </p>
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() =>
-                updateStyle({
-                  density: 'compact',
-                  pageMargin: 'compact',
-                  customMarginMm: 10,
-                  fontSize: 'sm',
-                  customFontSizePx: 12,
-                  customHeadingSizePx: 15,
-                  lineHeight: 'tight',
-                  customLineHeight: 1.25,
-                  customSectionGapPx: 10,
-                })
-              }
-              className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-900 font-black text-xs shadow-2xs transition-all cursor-pointer hover:border-blue-400"
-            >
-              <Minimize2 className="w-3.5 h-3.5 text-blue-600" />
-              <span>Fit to 1 Page</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                updateStyle({
-                  density: 'normal',
-                  pageMargin: 'normal',
-                  customMarginMm: 15,
-                  fontSize: 'base',
-                  customFontSizePx: 13.5,
-                  customHeadingSizePx: 17,
-                  lineHeight: 'normal',
-                  customLineHeight: 1.45,
-                  customSectionGapPx: 16,
-                })
-              }
-              className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-900 font-black text-xs shadow-2xs transition-all cursor-pointer hover:border-indigo-400"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Fit to 2 Pages</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Paper Tone / Canvas Theme & 4. Primary & Accent Colors */}
+      {/* ========================================================================= */}
+      {/* SUITE 1: 🎨 COLORS & CANVAS SUITE (Blue / Indigo)                          */}
+      {/* ========================================================================= */}
       {(studioTab === 'all' || studioTab === 'colors') && (
-        <>
-          {/* 3. Paper Tone / Canvas Theme */}
-          <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Layers className="w-4 h-4 text-blue-600" />
-            <span>Paper Tone & Canvas Theme</span>
-          </label>
-          <span className="text-[10px] font-bold text-slate-500 capitalize">
-            {style.paperTone || 'white'}
-          </span>
-        </div>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
-          {[
-            { id: 'white', label: 'Pure White', bg: 'bg-white', dot: 'bg-white border-slate-300' },
-            { id: 'cream', label: 'Warm Ivory', bg: 'bg-[#fdfbf7]', dot: 'bg-[#fdfbf7] border-amber-200' },
-            { id: 'linen', label: 'Linen Parchment', bg: 'bg-[#f7f5f0]', dot: 'bg-[#f7f5f0] border-stone-300' },
-            { id: 'nordic', label: 'Nordic Mint', bg: 'bg-[#f0fdf4]', dot: 'bg-[#f0fdf4] border-emerald-200' },
-            { id: 'slate', label: 'Slate Frost', bg: 'bg-[#f8fafc]', dot: 'bg-[#f8fafc] border-slate-300' },
-            { id: 'obsidian', label: 'Obsidian Dark', bg: 'bg-[#0f172a] text-white', dot: 'bg-[#0f172a] border-slate-700' },
-          ].map((pt) => {
-            const isSelected = (style.paperTone || 'white') === pt.id;
-            return (
-              <button
-                key={pt.id}
-                type="button"
-                onClick={() => updateStyle({ paperTone: pt.id as PaperTone })}
-                className={`py-2 px-1 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer flex flex-col items-center gap-1.5 ${pt.bg} ${
-                  isSelected
-                    ? 'border-blue-600 ring-2 ring-blue-500/30 shadow-xs font-black'
-                    : 'border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                <span className={`w-3.5 h-3.5 rounded-full border shadow-2xs ${pt.dot}`} />
-                <span className="line-clamp-1">{pt.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 4. Primary & Accent Colors */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Palette className="w-4 h-4 text-blue-600" />
-            <span>{t.primaryColor}</span>
-          </label>
-          <div className="flex items-center gap-2">
-            {isDarkPaper(style) && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                Auto-Contrast Active
-              </span>
-            )}
-            <span className="text-[11px] font-mono font-bold uppercase text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
-              {style.primaryColor}
-            </span>
-          </div>
-        </div>
-
-        {/* Categorized Designer Palettes */}
-        <div className="space-y-2">
-          {COLOR_CATEGORIES.map((cat) => (
-            <div key={cat.name} className="flex items-center justify-between text-xs bg-slate-50/70 p-1.5 rounded-xl border border-slate-200/60">
-              <span className="text-[11px] font-bold text-slate-600 ms-1">{cat.name}</span>
-              <div className="flex items-center gap-1.5">
-                {cat.colors.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => updateStyle({ primaryColor: color })}
-                    className="w-7 h-7 rounded-full transition-all hover:scale-110 flex items-center justify-center shadow-xs cursor-pointer border-2 border-white ring-1 ring-slate-300"
-                    style={{ backgroundColor: color }}
-                    title={color}
-                  >
-                    {style.primaryColor?.toLowerCase() === color.toLowerCase() && (
-                      <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
-                    )}
-                  </button>
-                ))}
+        <section className="border-s-4 border-s-blue-600 bg-white border border-slate-200/90 shadow-2xs rounded-2xl p-4 sm:p-5 space-y-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-blue-50 text-blue-600 rounded-xl border border-blue-100">
+                <Palette className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-black text-blue-950 uppercase tracking-wider">
+                  Colors & Canvas Suite
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Paper tone canvas, brand palette, and 1-click page calibration
+                </p>
               </div>
             </div>
-          ))}
-        </div>
-
-        {/* Custom Color Input */}
-        <div className="flex items-center justify-between pt-1 text-xs">
-          <span className="text-[11px] font-bold text-slate-600">Custom Brand Color</span>
-          <div className="flex items-center gap-2">
-            <label className="h-7 px-3 rounded-lg border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-2xs bg-white hover:border-slate-400">
-              <span className="w-3.5 h-3.5 rounded-full border border-slate-300" style={{ backgroundColor: style.primaryColor || '#1e40af' }} />
-              <input
-                type="color"
-                value={style.primaryColor || '#1e40af'}
-                onChange={(e) => updateStyle({ primaryColor: e.target.value })}
-                className="opacity-0 w-0 h-0 cursor-pointer absolute"
-              />
-              <span className="text-[11px] font-mono font-bold uppercase text-slate-700">
-                {style.primaryColor || '#1e40af'}
-              </span>
-            </label>
-          </div>
-        </div>
-
-        {/* Secondary Accent Color */}
-        <div className="pt-2 border-t border-slate-200/80">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] font-bold text-slate-700">Secondary Accent Color</span>
-            <span className="text-[10px] font-mono font-bold uppercase text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-              {style.accentColor || style.primaryColor || '#64748b'}
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+              Palette
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              {['#64748b', '#0284c7', '#0d9488', '#ea580c', '#7c3aed', '#e11d48'].map((ac) => (
-                <button
-                  key={ac}
-                  type="button"
-                  onClick={() => updateStyle({ accentColor: ac })}
-                  className="w-5 h-5 rounded-full border border-white shadow-2xs cursor-pointer ring-1 ring-slate-200 hover:scale-110 transition-transform"
-                  style={{ backgroundColor: ac }}
-                  title={ac}
-                />
+
+          {/* 1.2 Paper Tone / Reading Canvas */}
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-blue-600" />
+                <span>Paper Tone & Canvas Surface</span>
+              </span>
+              <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full capitalize">
+                {style.paperTone || 'white'}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              The high-contrast reading surface of your resume. Stays crisp even when outer covers are active.
+            </p>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
+              {[
+                { id: 'white', label: 'Pure White', bg: 'bg-white', dot: 'bg-white border-slate-300' },
+                { id: 'cream', label: 'Warm Ivory', bg: 'bg-[#fdfbf7]', dot: 'bg-[#fdfbf7] border-amber-200' },
+                { id: 'linen', label: 'Linen Parchment', bg: 'bg-[#f7f5f0]', dot: 'bg-[#f7f5f0] border-stone-300' },
+                { id: 'nordic', label: 'Nordic Mint', bg: 'bg-[#f0fdf4]', dot: 'bg-[#f0fdf4] border-emerald-200' },
+                { id: 'slate', label: 'Slate Frost', bg: 'bg-[#f8fafc]', dot: 'bg-[#f8fafc] border-slate-300' },
+                { id: 'obsidian', label: 'Obsidian Dark', bg: 'bg-[#0f172a] text-white', dot: 'bg-[#0f172a] border-slate-700' },
+              ].map((pt) => {
+                const isSelected = (style.paperTone || 'white') === pt.id;
+                return (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    onClick={() => updateStyle({ paperTone: pt.id as PaperTone })}
+                    className={`py-2 px-1 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer flex flex-col items-center gap-1.5 ${pt.bg} ${
+                      isSelected
+                        ? 'border-blue-600 ring-2 ring-blue-500/30 shadow-xs font-black'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <span className={`w-3.5 h-3.5 rounded-full border shadow-2xs ${pt.dot}`} />
+                    <span className="line-clamp-1">{pt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 1.3 Primary Brand Color & Accent Tone */}
+          <div className="space-y-3 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <Palette className="w-3.5 h-3.5 text-blue-600" />
+                <span>Primary Brand Color</span>
+              </span>
+              <div className="flex items-center gap-2">
+                {isDarkPaper(style) && (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    Auto-Contrast
+                  </span>
+                )}
+                <span className="text-[11px] font-mono font-bold uppercase text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+                  {style.primaryColor || '#1e40af'}
+                </span>
+              </div>
+            </div>
+
+            {/* Categorized Designer Palettes */}
+            <div className="space-y-1.5">
+              {COLOR_CATEGORIES.map((cat) => (
+                <div key={cat.name} className="flex items-center justify-between text-xs bg-slate-50/70 p-1.5 rounded-xl border border-slate-200/60">
+                  <span className="text-[11px] font-bold text-slate-600 ms-1">{cat.name}</span>
+                  <div className="flex items-center gap-1.5">
+                    {cat.colors.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        onClick={() => updateStyle({ primaryColor: color })}
+                        className="w-7 h-7 rounded-full transition-all hover:scale-110 flex items-center justify-center shadow-xs cursor-pointer border-2 border-white ring-1 ring-slate-300"
+                        style={{ backgroundColor: color }}
+                        title={color}
+                      >
+                        {style.primaryColor?.toLowerCase() === color.toLowerCase() && (
+                          <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
-            <label className="h-6 px-2 rounded border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-2xs bg-white text-[10px] font-mono font-bold text-slate-700">
-              <span className="w-2.5 h-2.5 rounded-full border border-slate-300" style={{ backgroundColor: style.accentColor || '#64748b' }} />
-              <input
-                type="color"
-                value={style.accentColor || '#64748b'}
-                onChange={(e) => updateStyle({ accentColor: e.target.value })}
-                className="opacity-0 w-0 h-0 cursor-pointer absolute"
-              />
-              <span>Pick Custom</span>
-            </label>
-          </div>
-        </div>
-      </div>
-      </>
-    )}
 
-      {/* 4.5. Margin Background Cover & Page Frames */}
-      {(studioTab === 'all' || studioTab === 'background') && (
-        <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-4">
+            {/* Custom Brand & Accent Pickers */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+              <div className="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200">
+                <span className="text-[11px] font-bold text-slate-600">Custom Brand Color</span>
+                <label className="h-7 px-2.5 rounded-lg border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-2xs bg-white hover:border-slate-400">
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-slate-300"
+                    style={{ backgroundColor: style.primaryColor || '#1e40af' }}
+                  />
+                  <input
+                    type="color"
+                    value={style.primaryColor || '#1e40af'}
+                    onChange={(e) => updateStyle({ primaryColor: e.target.value })}
+                    className="opacity-0 w-0 h-0 cursor-pointer absolute"
+                  />
+                  <span className="text-[11px] font-mono font-bold uppercase text-slate-700">
+                    {style.primaryColor || '#1e40af'}
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200">
+                <span className="text-[11px] font-bold text-slate-600">Secondary Accent</span>
+                <label className="h-7 px-2.5 rounded-lg border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-2xs bg-white hover:border-slate-400">
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-slate-300"
+                    style={{ backgroundColor: style.accentColor || '#64748b' }}
+                  />
+                  <input
+                    type="color"
+                    value={style.accentColor || '#64748b'}
+                    onChange={(e) => updateStyle({ accentColor: e.target.value })}
+                    className="opacity-0 w-0 h-0 cursor-pointer absolute"
+                  />
+                  <span className="text-[11px] font-mono font-bold uppercase text-slate-700">
+                    {style.accentColor || '#64748b'}
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================================= */}
+      {/* SUITE 2: 🏛️ PAGE COLUMNS SUITE (Violet / Purple)                            */}
+      {/* ========================================================================= */}
+      {(studioTab === 'all' || studioTab === 'columns') && (
+        <section className="border-s-4 border-s-purple-600 bg-white border border-slate-200/90 shadow-2xs rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Frame className="w-4 h-4 text-rose-600" />
-              <span>Margin Background Covers & Frames</span>
-            </label>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
-              Content-Isolated
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-purple-50 text-purple-600 rounded-xl border border-purple-100">
+                <Columns className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-black text-purple-950 uppercase tracking-wider">
+                  Page Columns Architecture
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Word-like page columns, sidebar ratios, and multi-column flow modes
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 capitalize">
+              {style.pageColumns || 'single'}
             </span>
           </div>
-          <p className="text-[11px] text-slate-600 leading-relaxed">
-            Decorative backgrounds and architectural vector frames surround only the margins and whitespace. Your resume text, contact details, and bullet points remain completely isolated on clean, high-contrast, ATS-compliant paper.
-          </p>
 
-          {/* Category Filter Chips */}
+          {/* 2.1 Column Presets */}
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-slate-700 block">Page Column Layout</span>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
+              {[
+                { id: 'single', label: '1 Column', sub: '100% Full' },
+                { id: 'two-equal', label: '2 Equal', sub: '50% / 50%' },
+                { id: 'two-left-sidebar', label: 'Left Sidebar', sub: '33% / 67%' },
+                { id: 'two-right-sidebar', label: 'Right Sidebar', sub: '67% / 33%' },
+                { id: 'three-column', label: '3 Columns', sub: 'Tri-Split' },
+              ].map((col) => {
+                const isSelected = (style.pageColumns || 'single') === col.id;
+                return (
+                  <button
+                    key={col.id}
+                    type="button"
+                    onClick={() => {
+                      const count = col.id === 'single' ? 1 : col.id === 'three-column' ? 3 : 2;
+                      updateStyle({
+                        pageColumns: col.id as PageColumns,
+                        columnCount: count as any,
+                      });
+                    }}
+                    className={`py-2 px-1 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer flex flex-col justify-between ${
+                      isSelected
+                        ? 'border-purple-600 bg-purple-50 text-purple-950 shadow-2xs font-black ring-1 ring-purple-500/20'
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    <span>{col.label}</span>
+                    <span className="text-[9px] text-slate-400 font-normal mt-0.5">{col.sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2.2 Interactive Column Width Ratio Slider */}
+          {style.pageColumns && style.pageColumns !== 'single' && (
+            <div className="p-3 bg-purple-50/50 rounded-xl border border-purple-100 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold text-purple-950">Column Width Proportions</span>
+                <span className="font-mono font-bold text-purple-800 bg-white px-2 py-0.5 rounded border border-purple-200">
+                  {`Col 1: ${style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)}% | Col 2: ${100 - (style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50))}%`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min="20"
+                max="80"
+                step="2"
+                value={
+                  style.columnSizeRatio ||
+                  (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)
+                }
+                onChange={(e) => {
+                  const val = parseInt(e.target.value, 10);
+                  updateStyle({
+                    columnSizeRatio: val,
+                    pageColumns:
+                      val < 42
+                        ? 'two-left-sidebar'
+                        : val > 58
+                        ? 'two-right-sidebar'
+                        : 'two-equal',
+                  });
+                }}
+                className="w-full accent-purple-600 cursor-pointer"
+              />
+            </div>
+          )}
+
+          {/* 2.3 Flow Mode & Divider Styling */}
+          {style.pageColumns && style.pageColumns !== 'single' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold text-slate-600 block">Multi-Column Flow</span>
+                <div className="grid grid-cols-2 gap-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => updateStyle({ columnFlowMode: 'placement' })}
+                    className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                      (style.columnFlowMode || 'placement') === 'placement'
+                        ? 'border-purple-600 bg-purple-600 text-white shadow-2xs'
+                        : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    Structured
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateStyle({ columnFlowMode: 'continuous-flow' })}
+                    className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                      style.columnFlowMode === 'continuous-flow'
+                        ? 'border-purple-600 bg-purple-600 text-white shadow-2xs'
+                        : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    Continuous Flow
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold text-slate-600 block">Column Divider Rule</span>
+                <div className="grid grid-cols-4 gap-1 text-xs">
+                  {[
+                    { id: 'none', label: 'None' },
+                    { id: 'solid', label: 'Solid' },
+                    { id: 'dashed', label: 'Dashed' },
+                    { id: 'dotted', label: 'Dotted' },
+                  ].map((cd) => (
+                    <button
+                      key={cd.id}
+                      type="button"
+                      onClick={() => updateStyle({ columnDivider: cd.id as ColumnDivider })}
+                      className={`py-1 text-center rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${
+                        (style.columnDivider || 'none') === cd.id
+                          ? 'border-purple-600 bg-purple-50 text-purple-900 font-black'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                      }`}
+                    >
+                      {cd.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ========================================================================= */}
+      {/* SUITE 3: 🖼️ COVER FRAMES & MARGINS (Rose / Pink)                           */}
+      {/* ========================================================================= */}
+      {(studioTab === 'all' || studioTab === 'background') && (
+        <section className="border-s-4 border-s-rose-600 bg-white border border-slate-200/90 shadow-2xs rounded-2xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-rose-50 text-rose-600 rounded-xl border border-rose-100">
+                <Frame className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-black text-rose-950 uppercase tracking-wider">
+                  Cover & Margin Frames Suite
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Decorative patterns and architectural vector frames outside printable content
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
+              Isolated
+            </span>
+          </div>
+
+          {/* 3.1 Category Filter Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
             {[
               { id: 'all', label: 'All Covers' },
               { id: 'abstract', label: 'Abstract' },
               { id: 'nature', label: 'Nature' },
               { id: 'ocean', label: 'Ocean' },
-              { id: 'solid', label: 'Solid Color' },
-              { id: 'gradient', label: 'Gradient' },
+              { id: 'solid', label: 'Solid Border' },
+              { id: 'gradient', label: 'Gradients' },
             ].map((cat) => {
               const active = bgCategoryFilter === cat.id;
               return (
@@ -532,7 +589,7 @@ export const ThemeCustomizer: React.FC = () => {
             })}
           </div>
 
-          {/* Preset Swatches Grid */}
+          {/* 3.2 Preset Swatches Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
             {/* Clean Paper (None) Option */}
             <button
@@ -550,7 +607,7 @@ export const ThemeCustomizer: React.FC = () => {
               }`}
             >
               <div className="w-full h-12 rounded-lg border border-slate-200 bg-white flex items-center justify-center mb-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Clean White</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Clean Paper</span>
               </div>
               <div className="flex items-center justify-between w-full">
                 <span className="text-xs font-bold text-slate-800">No Background</span>
@@ -607,19 +664,19 @@ export const ThemeCustomizer: React.FC = () => {
             })}
           </div>
 
-          {/* Margin Frame Style Selector */}
-          <div className="pt-3 border-t border-slate-200/80 space-y-2">
+          {/* 3.3 Margin Vector Frame Style Selector */}
+          <div className="pt-3 border-t border-slate-100 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-700">Margin Vector Frame Style</span>
-              <span className="text-[10px] text-slate-500">Drawn in margin whitespace</span>
+              <span className="text-[10px] text-slate-500">Vector SVG frame in margin</span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               {[
                 { id: 'none', label: 'None' },
                 { id: 'full-border', label: 'Single Border' },
                 { id: 'double-frame', label: 'Double Frame' },
                 { id: 'corner-accents', label: 'Corner Accents' },
-                { id: 'diploma', label: 'Diploma / Certificate' },
+                { id: 'diploma', label: 'Diploma' },
                 { id: 'minimal-inset', label: 'Minimal Inset' },
               ].map((frame) => {
                 const active = (style.pageFrameStyle || 'none') === frame.id;
@@ -640,665 +697,212 @@ export const ThemeCustomizer: React.FC = () => {
               })}
             </div>
           </div>
-
-          {/* Frame Thickness & Frame Color Controls */}
-          {style.pageFrameStyle && style.pageFrameStyle !== 'none' && (
-            <div className="pt-2.5 border-t border-slate-200/80 space-y-3">
-              {/* Frame Line Width */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700">Frame Thickness</span>
-                <div className="flex items-center gap-1">
-                  {[
-                    { id: 'thin', label: 'Thin (1px)' },
-                    { id: 'medium', label: 'Medium (1.5px)' },
-                    { id: 'thick', label: 'Thick (2.5px)' },
-                  ].map((w) => {
-                    const active = (style.pageFrameWidth || 'medium') === w.id;
-                    return (
-                      <button
-                        key={w.id}
-                        type="button"
-                        onClick={() => updateStyle({ pageFrameWidth: w.id as any })}
-                        className={`text-[10px] font-bold px-2 py-1 rounded border transition-all cursor-pointer ${
-                          active
-                            ? 'bg-rose-600 text-white border-rose-600'
-                            : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
-                        }`}
-                      >
-                        {w.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Frame Color Swatches */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700">Frame Color</span>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1.5">
-                    {[
-                      style.primaryColor,
-                      '#2563eb',
-                      '#06b6d4',
-                      '#059669',
-                      '#b45309',
-                      '#dc2626',
-                      '#7c3aed',
-                      '#1e293b',
-                    ].map((fc, idx) => (
-                      <button
-                        key={`${fc}-${idx}`}
-                        type="button"
-                        onClick={() => updateStyle({ pageFrameColor: fc })}
-                        className="w-5 h-5 rounded-full border border-white shadow-2xs cursor-pointer ring-1 ring-slate-200 hover:scale-110 transition-transform"
-                        style={{ backgroundColor: fc }}
-                        title={fc}
-                      />
-                    ))}
-                  </div>
-                  <label className="h-6 px-2 rounded border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-2xs bg-white text-[10px] font-mono font-bold text-slate-700">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full border border-slate-300"
-                      style={{ backgroundColor: style.pageFrameColor || style.primaryColor }}
-                    />
-                    <input
-                      type="color"
-                      value={style.pageFrameColor || style.primaryColor}
-                      onChange={(e) => updateStyle({ pageFrameColor: e.target.value })}
-                      className="opacity-0 w-0 h-0 cursor-pointer absolute"
-                    />
-                    <span>Custom</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        </section>
       )}
 
-      {/* 5. Section Divider Accent Style & Header Line Thickness */}
-      {(studioTab === 'all' || studioTab === 'components') && (
-        <div className="space-y-3">
-        <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-          {t.headerStyle}
-        </label>
-        <div className="grid grid-cols-3 gap-2 text-xs">
-          {[
-            { id: 'underlined', label: 'Underline' },
-            { id: 'double-underline', label: 'Double Line' },
-            { id: 'left-accent', label: 'Leading Accent' },
-            { id: 'filled', label: 'Filled Pill' },
-            { id: 'badge', label: 'Badge Outline' },
-            { id: 'minimal', label: 'Clean / None' },
-          ].map((h) => (
-            <button
-              key={h.id}
-              type="button"
-              onClick={() => updateStyle({ headerStyle: h.id as HeaderStyle })}
-              className={`py-2 px-2 text-center rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                (style.headerStyle || 'underlined') === h.id
-                  ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
-                  : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-              }`}
-            >
-              {h.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Line Thickness & Divider Line Border Style */}
-        <div className="pt-2 border-t border-slate-100 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-600">Line Thickness</span>
-            <div className="flex gap-1">
-              {[
-                { id: 'thin', label: 'Thin' },
-                { id: 'medium', label: 'Medium' },
-                { id: 'thick', label: 'Thick' },
-              ].map((th) => (
-                <button
-                  key={th.id}
-                  type="button"
-                  onClick={() => updateStyle({ headerLineThickness: th.id as any })}
-                  className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
-                    (style.headerLineThickness || 'medium') === th.id
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                  }`}
-                >
-                  {th.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-600">Divider Border Aesthetic</span>
-            <div className="flex gap-1">
-              {[
-                { id: 'solid', label: 'Solid' },
-                { id: 'dashed', label: 'Dashed' },
-                { id: 'dotted', label: 'Dotted' },
-                { id: 'double', label: 'Double' },
-                { id: 'gradient', label: 'Gradient' },
-              ].map((bs) => (
-                <button
-                  key={bs.id}
-                  type="button"
-                  onClick={() => updateStyle({ headerBorderStyle: bs.id as HeaderBorderStyle })}
-                  className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
-                    (style.headerBorderStyle || 'solid') === bs.id
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                  }`}
-                >
-                  {bs.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Section Icons Toggle */}
-        <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-          <span className="text-[11px] font-bold text-slate-600">Show Section Icons</span>
-          <button
-            type="button"
-            onClick={() => updateStyle({ showIcons: style.showIcons === false ? true : false })}
-            className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
-              style.showIcons !== false
-                ? 'bg-blue-50 text-blue-700 border-blue-200'
-                : 'bg-slate-100 text-slate-500 border-slate-200'
-            }`}
-          >
-            {style.showIcons !== false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-            <span>{style.showIcons !== false ? 'Icons Visible' : 'Icons Hidden'}</span>
-          </button>
-        </div>
-
-        {/* Section Title Placement & Alignment */}
-        <div className="pt-2 border-t border-slate-100 space-y-1.5">
-          <span className="text-[11px] font-bold text-slate-700 block">Section Title Placement</span>
-          <div className="grid grid-cols-3 gap-2 text-xs">
-            {[
-              { id: 'left', label: 'Left', icon: AlignLeft },
-              { id: 'center', label: 'Middle', icon: AlignCenter },
-              { id: 'right', label: 'Right', icon: AlignRight },
-            ].map((align) => {
-              const Icon = align.icon;
-              const isSelected = (style.sectionTitleAlign || 'left') === align.id;
-              return (
-                <button
-                  key={align.id}
-                  type="button"
-                  onClick={() => updateStyle({ sectionTitleAlign: align.id as Alignment })}
-                  className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                    isSelected
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{align.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Header Layout Architecture */}
-        <div className="pt-2 border-t border-slate-100 space-y-1.5">
-          <span className="text-[11px] font-bold text-slate-700 block">Header Layout</span>
-          <div className="grid grid-cols-4 gap-1.5 text-xs">
-            {[
-              { id: 'classic', label: 'Classic' },
-              { id: 'split', label: 'Split' },
-              { id: 'banner', label: 'Banner' },
-              { id: 'centered', label: 'Centered' },
-            ].map((hl) => {
-              const isSelected = (style.headerLayout || 'classic') === hl.id;
-              return (
-                <button
-                  key={hl.id}
-                  type="button"
-                  onClick={() => updateStyle({ headerLayout: hl.id as HeaderLayout })}
-                  className={`py-1.5 px-1 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center ${
-                    isSelected
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  {hl.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Card Container Architecture & Corner Rounding */}
-        <div className="pt-2 border-t border-slate-100 space-y-2">
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-bold text-slate-700 block">Card Container Style</span>
-            <div className="grid grid-cols-4 gap-1.5 text-xs">
-              {[
-                { id: 'bordered', label: 'Bordered' },
-                { id: 'flat', label: 'Flat' },
-                { id: 'filled', label: 'Filled' },
-                { id: 'elevated', label: 'Elevated' },
-              ].map((cs) => {
-                const isSelected = (style.cardStyle || 'bordered') === cs.id;
-                return (
-                  <button
-                    key={cs.id}
-                    type="button"
-                    onClick={() => updateStyle({ cardStyle: cs.id as CardStyle })}
-                    className={`py-1.5 px-1 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center ${
-                      isSelected
-                        ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
-                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                    }`}
-                  >
-                    {cs.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Corner Rounding Slider / Toggle */}
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-[11px] font-bold text-slate-600">Card Corner Rounding</span>
-            <div className="flex gap-1 text-xs">
-              {[
-                { id: 'none', label: 'Sharp' },
-                { id: 'sm', label: 'Subtle' },
-                { id: 'md', label: 'Rounded' },
-                { id: 'lg', label: 'Pill' },
-              ].map((cr) => (
-                <button
-                  key={cr.id}
-                  type="button"
-                  onClick={() => updateStyle({ cardRadius: cr.id as CardRadius })}
-                  className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
-                    (style.cardRadius || 'md') === cr.id
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                  }`}
-                >
-                  {cr.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Bullet Point Styles */}
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
-            <List className="w-3.5 h-3.5 text-blue-600" />
-            <span>List Bullet Style</span>
-          </span>
-          <div className="flex gap-1 text-xs">
-            {[
-              { id: 'disc', symbol: '•', label: 'Disc' },
-              { id: 'dash', symbol: '—', label: 'Dash' },
-              { id: 'square', symbol: '▪', label: 'Square' },
-              { id: 'chevron', symbol: '›', label: 'Chevron' },
-              { id: 'arrow', symbol: '→', label: 'Arrow' },
-            ].map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => updateStyle({ bulletStyle: b.id as BulletStyle })}
-                className={`w-7 h-7 flex items-center justify-center font-bold text-xs rounded-lg border transition-all cursor-pointer ${
-                  (style.bulletStyle || 'disc') === b.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 font-black ring-1 ring-blue-500/20'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                }`}
-                title={b.label}
-              >
-                <span>{b.symbol}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Skill Presentation Format */}
-        <div className="pt-2 border-t border-slate-100 space-y-1.5">
-          <span className="text-[11px] font-bold text-slate-700 block">Skills Presentation</span>
-          <div className="grid grid-cols-4 gap-1.5 text-xs">
-            {[
-              { id: 'pills', label: 'Pill Badges' },
-              { id: 'bars', label: 'Progress Bars' },
-              { id: 'dots', label: '5-Dot Rating' },
-              { id: 'tags', label: 'Compact Tags' },
-            ].map((sk) => {
-              const isSelected = (style.skillDisplay || 'pills') === sk.id;
-              return (
-                <button
-                  key={sk.id}
-                  type="button"
-                  onClick={() => updateStyle({ skillDisplay: sk.id as SkillDisplay })}
-                  className={`py-1.5 px-1 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center ${
-                    isSelected
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  {sk.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-      )}
-
-      {/* 6. Typography Font Pairing: Heading Font vs Body Font & 7. Typography Scale */}
+      {/* ========================================================================= */}
+      {/* SUITE 4: 🔤 TYPOGRAPHY & FONT STUDIO (Emerald / Teal)                      */}
+      {/* ========================================================================= */}
       {(studioTab === 'all' || studioTab === 'typography') && (
-        <>
-          {/* 6. Typography Font Pairing: Heading Font vs Body Font */}
-          <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Type className="w-4 h-4 text-blue-600" />
-            <span>Document Font Pairing ({language.toUpperCase()})</span>
-          </label>
-          <span className="text-[10px] font-semibold text-slate-500">
-            {language === 'ar' ? 'Arabic Font Library' : 'Latin Font Library'}
-          </span>
-        </div>
-
-        {/* Curated Font Pairing Quick Picks */}
-        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 space-y-1.5">
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-            {language === 'ar' ? 'تشكيلات خطوط متناسقة مقترحة' : 'Curated Designer Combos'}
-          </span>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
-            {(language === 'ar'
-              ? [
-                  { name: 'الهوية العصرية', heading: 'changa', body: 'cairo' },
-                  { name: 'الرسمية التنفيذية', heading: 'noto-kufi', body: 'almarai' },
-                  { name: 'التقنية الحديثة', heading: 'alexandria', body: 'tajawal' },
-                  { name: 'الأكاديمية الرفيعة', heading: 'amiri', body: 'mada' },
-                  { name: 'المؤسسية الذكية', heading: 'ibm-arabic', body: 'readex' },
-                  { name: 'التصميم الإبداعي', heading: 'el-messiri', body: 'rubik' },
-                ]
-              : [
-                  { name: 'Tech Elite', heading: 'jakarta', body: 'inter' },
-                  { name: 'Modern Startup', heading: 'space-grotesk', body: 'dm-sans' },
-                  { name: 'Executive Luxury', heading: 'playfair', body: 'inter' },
-                  { name: 'Classical Prestige', heading: 'cormorant', body: 'eb-garamond' },
-                  { name: 'Developer Pro', heading: 'jetbrains', body: 'roboto' },
-                  { name: 'Clean Corporate', heading: 'montserrat', body: 'open-sans' },
-                ]
-            ).map((combo) => (
-              <button
-                key={combo.name}
-                type="button"
-                onClick={() =>
-                  updateStyle({
-                    headingFontFamily: combo.heading as FontFamily,
-                    fontFamily: combo.body as FontFamily,
-                  })
-                }
-                className="p-1.5 rounded-lg border border-slate-200 bg-white hover:border-blue-400 text-start cursor-pointer text-[11px] transition-all hover:shadow-2xs"
-              >
-                <div className="font-bold text-slate-800 line-clamp-1">{combo.name}</div>
-                <div className="text-[9px] text-slate-500 capitalize line-clamp-1">
-                  {combo.heading} + {combo.body}
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 1. Body Copy Font Dropdown */}
-        <div className="space-y-1.5">
-          <FontDropdown
-            label="1. Document Body Font"
-            subLabel={`${currentFonts.length} typefaces`}
-            fonts={currentFonts}
-            selectedFontId={activeBodyFont}
-            onSelect={(fontId) => updateStyle({ fontFamily: fontId })}
-            onPreviewChange={(previewFontId) => {
-              if (previewFontId) {
-                updateStyle({ fontFamily: previewFontId });
-              } else {
-                updateStyle({ fontFamily: activeBodyFont });
-              }
-            }}
-          />
-        </div>
-
-        {/* 2. Heading & Name Font Dropdown with Inherit Checkbox */}
-        <div className="space-y-2.5 pt-3 border-t border-slate-100">
+        <section className="border-s-4 border-s-emerald-600 bg-white border border-slate-200/90 shadow-2xs rounded-2xl p-4 sm:p-5 space-y-5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-700">2. Headings & Name Font</span>
-            <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={!style.headingFontFamily}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    updateStyle({ headingFontFamily: undefined });
-                  } else {
-                    // Unchecked: enable dropdown and set to current body font or first heading preset
-                    updateStyle({ headingFontFamily: activeBodyFont });
-                  }
-                }}
-                className="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer"
-              />
-              <span className="text-[11px] font-semibold">Inherit from body font</span>
-            </label>
-          </div>
-
-          <FontDropdown
-            label="Custom Heading Typeface"
-            disabled={!style.headingFontFamily}
-            subLabel={!style.headingFontFamily ? 'Disabled (Inheriting body font)' : undefined}
-            fonts={currentFonts}
-            selectedFontId={style.headingFontFamily || activeBodyFont}
-            onSelect={(fontId) => updateStyle({ headingFontFamily: fontId })}
-            onPreviewChange={(previewFontId) => {
-              if (style.headingFontFamily) {
-                if (previewFontId) {
-                  updateStyle({ headingFontFamily: previewFontId });
-                } else {
-                  updateStyle({ headingFontFamily: style.headingFontFamily });
-                }
-              }
-            }}
-          />
-        </div>
-      </div>
-
-      {/* 7. Typography Scale & Heading Hierarchy */}
-      <div className="space-y-3.5">
-        {/* Name Header Typography & Scale */}
-        <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <CaseSensitive className="w-3.5 h-3.5 text-blue-600" />
-              <span>Full Name Styling</span>
-            </span>
-            <div className="flex items-center gap-1">
-              {[
-                { id: 'none', label: 'Normal' },
-                { id: 'uppercase', label: 'UPPER' },
-                { id: 'capitalize', label: 'Title' },
-              ].map((tr) => (
-                <button
-                  key={tr.id}
-                  type="button"
-                  onClick={() => updateStyle({ nameTransform: tr.id as NameTransform })}
-                  className={`px-2 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${
-                    (style.nameTransform || 'none') === tr.id
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                  }`}
-                >
-                  {tr.label}
-                </button>
-              ))}
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
+                <Type className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-black text-emerald-950 uppercase tracking-wider">
+                  Typography & Font Studio
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Body font, heading pairings, and precise typographic scales
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-slate-600 shrink-0">Name Size:</span>
-            <input
-              type="range"
-              min="20"
-              max="44"
-              step="1"
-              value={style.customNameSizePx || 28}
-              onChange={(e) => updateStyle({ customNameSizePx: parseInt(e.target.value, 10) })}
-              className="w-full accent-blue-600 cursor-pointer"
-            />
-            <span className="font-mono text-xs font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
-              {style.customNameSizePx || 28}px
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              {currentFonts.length} Fonts
             </span>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {/* Base Body Size */}
-          <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-                {t.fontSizeScale}
-              </label>
-              <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                {(style.customFontSizePx || (style.fontSize === 'sm' ? 12 : style.fontSize === 'lg' ? 15 : 13.5)).toFixed(1)}px
+          {/* 4.1 Document Language & Direction */}
+          <div className="bg-emerald-50/50 border border-emerald-100 rounded-xl p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                <Globe2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{t.documentLanguage}</span>
+              </span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
+                {language === 'ar' ? 'RTL • عربي' : 'LTR • Latin'}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1 text-xs mb-2.5">
+            <div className="grid grid-cols-3 gap-2">
               {[
-                { id: 'sm', label: 'Small', px: 12 },
-                { id: 'base', label: 'Medium', px: 13.5 },
-                { id: 'lg', label: 'Large', px: 15 },
-              ].map((s) => (
+                { id: 'en', label: 'English', sub: 'LTR • Latin' },
+                { id: 'fr', label: 'Français', sub: 'LTR • Latin' },
+                { id: 'ar', label: 'العربية', sub: 'RTL • عربي' },
+              ].map((l) => (
                 <button
-                  key={s.id}
+                  key={l.id}
                   type="button"
-                  onClick={() => updateStyle({ fontSize: s.id as FontSize, customFontSizePx: s.px })}
-                  className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                    (style.customFontSizePx ? style.customFontSizePx === s.px : style.fontSize === s.id)
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  onClick={() => setLanguage(l.id as ResumeLanguage)}
+                  className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
+                    language === l.id
+                      ? 'border-emerald-600 bg-white text-emerald-950 shadow-2xs ring-2 ring-emerald-500/20 font-black'
+                      : 'border-emerald-200/80 bg-white/70 text-slate-700 font-semibold hover:border-emerald-300'
                   }`}
                 >
-                  {s.label}
+                  <div className="text-xs font-bold">{l.label}</div>
+                  <div className="text-[10px] text-slate-500">{l.sub}</div>
                 </button>
               ))}
             </div>
-            {/* Numeric Slider */}
-            <div className="flex items-center gap-2">
+          </div>
+
+          {/* 4.2 Body & Heading Fonts */}
+          <div className="space-y-3.5">
+            <div>
+              <FontDropdown
+                label="Primary Body Font"
+                subLabel="Used across paragraphs, descriptions, and metadata"
+                fonts={currentFonts}
+                selectedFontId={activeBodyFont}
+                onSelect={(fontId) => updateStyle({ fontFamily: fontId })}
+                onPreviewChange={(previewFontId) => {
+                  updateStyle({ fontFamily: previewFontId || activeBodyFont });
+                }}
+              />
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700">Heading Font Pair</span>
+                <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={!style.headingFontFamily}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        updateStyle({ headingFontFamily: undefined });
+                      } else {
+                        updateStyle({ headingFontFamily: activeBodyFont });
+                      }
+                    }}
+                    className="w-3.5 h-3.5 accent-emerald-600 rounded cursor-pointer"
+                  />
+                  <span>Inherit from body font</span>
+                </label>
+              </div>
+              <FontDropdown
+                label="Heading Typography"
+                subLabel={!style.headingFontFamily ? `Inheriting from body (${activeBodyFont})` : 'Selected heading font'}
+                fonts={currentFonts}
+                selectedFontId={style.headingFontFamily || activeBodyFont}
+                disabled={!style.headingFontFamily}
+                onSelect={(fontId) => updateStyle({ headingFontFamily: fontId })}
+                onPreviewChange={(previewFontId) => {
+                  if (style.headingFontFamily) {
+                    updateStyle({ headingFontFamily: previewFontId || style.headingFontFamily });
+                  }
+                }}
+              />
+            </div>
+          </div>
+
+          {/* 4.3 Typography Scale Sliders */}
+          <div className="space-y-3 pt-2 border-t border-slate-100">
+            {/* Font Size */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold text-slate-700">Body Font Size</span>
+                <span className="font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  {style.customFontSizePx || (style.fontSize === 'sm' ? 12 : style.fontSize === 'lg' ? 15 : 13.5)}px
+                </span>
+              </div>
               <input
                 type="range"
-                min="9"
-                max="20"
+                min="10"
+                max="18"
                 step="0.5"
                 value={style.customFontSizePx || (style.fontSize === 'sm' ? 12 : style.fontSize === 'lg' ? 15 : 13.5)}
                 onChange={(e) => updateStyle({ customFontSizePx: parseFloat(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-              <input
-                type="number"
-                min="9"
-                max="20"
-                step="0.5"
-                value={style.customFontSizePx || (style.fontSize === 'sm' ? 12 : style.fontSize === 'lg' ? 15 : 13.5)}
-                onChange={(e) => updateStyle({ customFontSizePx: parseFloat(e.target.value) || 13.5 })}
-                className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
+                className="w-full accent-emerald-600 cursor-pointer"
               />
             </div>
-          </div>
 
-          {/* Section Heading Size */}
-          <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-                {t.headingSize}
-              </label>
-              <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                {(style.customHeadingSizePx || (style.headingSize === 'sm' ? 14 : style.headingSize === 'lg' ? 18 : style.headingSize === 'xl' ? 22 : 16)).toFixed(0)}px
-              </span>
-            </div>
-            <div className="grid grid-cols-4 gap-1 text-xs mb-2.5">
-              {[
-                { id: 'sm', label: 'S', px: 14 },
-                { id: 'base', label: 'M', px: 16 },
-                { id: 'lg', label: 'L', px: 18 },
-                { id: 'xl', label: 'XL', px: 22 },
-              ].map((hs) => (
-                <button
-                  key={hs.id}
-                  type="button"
-                  onClick={() => updateStyle({ headingSize: hs.id as any, customHeadingSizePx: hs.px })}
-                  className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                    (style.customHeadingSizePx ? style.customHeadingSizePx === hs.px : (style.headingSize || 'base') === hs.id)
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  {hs.label}
-                </button>
-              ))}
-            </div>
-            {/* Numeric Slider */}
-            <div className="flex items-center gap-2">
+            {/* Line Height */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold text-slate-700">Line Height (Leading)</span>
+                <span className="font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  {style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.45)}
+                </span>
+              </div>
               <input
                 type="range"
-                min="12"
-                max="30"
-                step="1"
-                value={style.customHeadingSizePx || (style.headingSize === 'sm' ? 14 : style.headingSize === 'lg' ? 18 : style.headingSize === 'xl' ? 22 : 16)}
-                onChange={(e) => updateStyle({ customHeadingSizePx: parseFloat(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-              <input
-                type="number"
-                min="12"
-                max="30"
-                step="1"
-                value={style.customHeadingSizePx || (style.headingSize === 'sm' ? 14 : style.headingSize === 'lg' ? 18 : style.headingSize === 'xl' ? 22 : 16)}
-                onChange={(e) => updateStyle({ customHeadingSizePx: parseFloat(e.target.value) || 16 })}
-                className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
+                min="1.1"
+                max="2.1"
+                step="0.05"
+                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.45)}
+                onChange={(e) => updateStyle({ customLineHeight: parseFloat(e.target.value) })}
+                className="w-full accent-emerald-600 cursor-pointer"
               />
             </div>
           </div>
-        </div>
+        </section>
+      )}
 
-        {/* Section Spacing & Vertical Gap Slider */}
-        <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2">
+      {/* ========================================================================= */}
+      {/* SUITE 5: 📐 SPACING, DENSITY & GEOMETRY (Amber / Orange)                  */}
+      {/* ========================================================================= */}
+      {(studioTab === 'all' || studioTab === 'spacing') && (
+        <section className="border-s-4 border-s-amber-600 bg-white border border-slate-200/90 shadow-2xs rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-              Vertical Section Spacing & Density
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-amber-50 text-amber-600 rounded-xl border border-amber-100">
+                <SlidersHorizontal className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-black text-amber-950 uppercase tracking-wider">
+                  Spacing & Margin Geometry
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Vertical section density, page margins, and paper format standard
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Density
             </span>
-            <div className="flex items-center gap-1">
+          </div>
+
+          {/* 5.1 Vertical Section Density */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-bold text-slate-800">Vertical Section Spacing</span>
+              <span className="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                {style.customSectionGapPx || (style.density === 'compact' ? 10 : style.density === 'spacious' ? 24 : 16)}px
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 text-xs">
               {[
                 { id: 'compact', label: 'Compact', px: 10 },
-                { id: 'normal', label: 'Balanced', px: 16 },
+                { id: 'normal', label: 'Normal', px: 16 },
                 { id: 'spacious', label: 'Spacious', px: 24 },
               ].map((d) => (
                 <button
                   key={d.id}
                   type="button"
                   onClick={() => updateStyle({ density: d.id as Density, customSectionGapPx: d.px })}
-                  className={`px-2 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${
+                  className={`py-1.5 text-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
                     (style.customSectionGapPx ? style.customSectionGapPx === d.px : (style.density || 'normal') === d.id)
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                      ? 'border-amber-600 bg-amber-50 text-amber-950 shadow-2xs font-black'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                   }`}
                 >
                   {d.label}
                 </button>
               ))}
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-slate-600 shrink-0">Item Gap:</span>
             <input
               type="range"
               min="6"
@@ -1306,666 +910,374 @@ export const ThemeCustomizer: React.FC = () => {
               step="2"
               value={style.customSectionGapPx || (style.density === 'compact' ? 10 : style.density === 'spacious' ? 24 : 16)}
               onChange={(e) => updateStyle({ customSectionGapPx: parseInt(e.target.value, 10) })}
-              className="w-full accent-blue-600 cursor-pointer"
+              className="w-full accent-amber-600 cursor-pointer pt-1"
             />
-            <span className="font-mono text-xs font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
-              {style.customSectionGapPx || (style.density === 'compact' ? 10 : style.density === 'spacious' ? 24 : 16)}px
-            </span>
-          </div>
-        </div>
-
-        {/* Line Height & Letter Spacing Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {/* Line Height */}
-          <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-                {t.lineSpacing}
-              </label>
-              <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                {(style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.45)).toFixed(2)}x
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-1 text-xs mb-2.5">
-              {[
-                { id: 'tight', label: 'Tight', val: 1.25 },
-                { id: 'normal', label: 'Normal', val: 1.45 },
-                { id: 'relaxed', label: 'Relaxed', val: 1.75 },
-              ].map((lh) => (
-                <button
-                  key={lh.id}
-                  type="button"
-                  onClick={() => updateStyle({ lineHeight: lh.id as LineHeight, customLineHeight: lh.val })}
-                  className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                    (style.customLineHeight ? style.customLineHeight === lh.val : (style.lineHeight || 'normal') === lh.id)
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  {lh.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="range"
-                min="1.0"
-                max="2.5"
-                step="0.05"
-                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.45)}
-                onChange={(e) => updateStyle({ customLineHeight: parseFloat(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-              <input
-                type="number"
-                min="1.0"
-                max="2.5"
-                step="0.05"
-                value={style.customLineHeight || (style.lineHeight === 'tight' ? 1.25 : style.lineHeight === 'relaxed' ? 1.75 : 1.45)}
-                onChange={(e) => updateStyle({ customLineHeight: parseFloat(e.target.value) || 1.45 })}
-                className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
-              />
-            </div>
           </div>
 
-          {/* Letter Spacing */}
-          <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-                {t.letterSpacing}
-              </label>
-              <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                {(style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm : (style.letterSpacing === 'tight' ? -0.02 : style.letterSpacing === 'wide' ? 0.05 : 0)).toFixed(2)}em
+          {/* 5.2 Page Margins */}
+          <div className="space-y-2 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-bold text-slate-800">Page Margins (Padding)</span>
+              <span className="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                {style.customMarginMm || (style.pageMargin === 'compact' ? 8 : style.pageMargin === 'spacious' ? 20 : 14)}mm
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1 text-xs mb-2.5">
-              {[
-                { id: 'tight', label: 'Tight', em: -0.02 },
-                { id: 'normal', label: 'Normal', em: 0 },
-                { id: 'wide', label: 'Wide', em: 0.05 },
-              ].map((ls) => (
-                <button
-                  key={ls.id}
-                  type="button"
-                  onClick={() => updateStyle({ letterSpacing: ls.id as LetterSpacing, customLetterSpacingEm: ls.em })}
-                  className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                    (style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm === ls.em : (style.letterSpacing || 'normal') === ls.id)
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  {ls.label}
-                </button>
-              ))}
+            <input
+              type="range"
+              min="6"
+              max="26"
+              step="1"
+              value={style.customMarginMm || (style.pageMargin === 'compact' ? 8 : style.pageMargin === 'spacious' ? 20 : 14)}
+              onChange={(e) => updateStyle({ customMarginMm: parseInt(e.target.value, 10) })}
+              className="w-full accent-amber-600 cursor-pointer"
+            />
+          </div>
+
+          {/* 5.3 Paper Sheet Standard Format */}
+          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+            <div>
+              <span className="text-[11px] font-bold text-slate-700 block mb-1">Paper Sheet Standard</span>
+              <div className="grid grid-cols-2 gap-1 text-xs">
+                {[
+                  { id: 'a4', label: 'A4 Global' },
+                  { id: 'letter', label: 'US Letter' },
+                ].map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => updateStyle({ paperFormat: p.id as PaperFormat })}
+                    className={`py-1.5 text-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                      (style.paperFormat || 'a4') === p.id
+                        ? 'border-amber-600 bg-amber-50 text-amber-950 font-black'
+                        : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="range"
-                min="-0.05"
-                max="0.15"
-                step="0.01"
-                value={style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm : (style.letterSpacing === 'tight' ? -0.02 : style.letterSpacing === 'wide' ? 0.05 : 0)}
-                onChange={(e) => updateStyle({ customLetterSpacingEm: parseFloat(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-              <input
-                type="number"
-                min="-0.05"
-                max="0.15"
-                step="0.01"
-                value={style.customLetterSpacingEm !== undefined ? style.customLetterSpacingEm : (style.letterSpacing === 'tight' ? -0.02 : style.letterSpacing === 'wide' ? 0.05 : 0)}
-                onChange={(e) => updateStyle({ customLetterSpacingEm: parseFloat(e.target.value) || 0 })}
-                className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
-              />
+
+            <div>
+              <span className="text-[11px] font-bold text-slate-700 block mb-1">Page Numbers</span>
+              <button
+                type="button"
+                onClick={() => updateStyle({ showPageNumbers: !style.showPageNumbers })}
+                className={`w-full py-1.5 text-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                  style.showPageNumbers
+                    ? 'border-amber-600 bg-amber-50 text-amber-950 font-black'
+                    : 'border-slate-200 bg-white text-slate-600'
+                }`}
+              >
+                {style.showPageNumbers ? 'Page Numbers ✓' : 'Hidden'}
+              </button>
             </div>
           </div>
-        </div>
-      </div>
-      </>
+        </section>
       )}
 
-      {/* 8. Page Settings: Margins & Paper Format (with Page Columns) */}
-      {(studioTab === 'all' || studioTab === 'columns') && (
-        <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-            {t.pageMargins} (Precision mm)
-          </label>
-          <span className="text-xs font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-            {(style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15))}mm
-          </span>
-        </div>
-        <div className="grid grid-cols-5 gap-1 text-xs">
-          {[
-            { id: 'ultra', label: '8mm', sub: 'Ultra', mm: 8 },
-            { id: 'compact', label: '12mm', sub: 'Compact', mm: 12 },
-            { id: 'normal', label: '15mm', sub: 'Balanced', mm: 15 },
-            { id: 'spacious', label: '20mm', sub: 'Spacious', mm: 20 },
-            { id: 'wide', label: '25mm', sub: 'Wide', mm: 25 },
-          ].map((m) => {
-            const currentMm = style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15);
-            const isSelected = currentMm === m.mm;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => updateStyle({ pageMargin: (m.mm <= 10 ? 'compact' : m.mm >= 20 ? 'spacious' : 'normal') as PageMargin, customMarginMm: m.mm })}
-                className={`py-1.5 px-0.5 text-center rounded-lg border text-xs transition-all cursor-pointer ${
-                  isSelected
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-semibold'
-                }`}
-              >
-                <div className="text-[11px] font-bold leading-tight">{m.label}</div>
-                <div className="text-[9px] opacity-75">{m.sub}</div>
-              </button>
-            );
-          })}
-        </div>
-        {/* Numeric Margin Slider & Input */}
-        <div className="flex items-center gap-2 pt-1">
-          <input
-            type="range"
-            min="5"
-            max="30"
-            step="1"
-            value={style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15)}
-            onChange={(e) => updateStyle({ customMarginMm: parseInt(e.target.value, 10) })}
-            className="w-full accent-blue-600 cursor-pointer"
-          />
-          <div className="flex items-center gap-1 shrink-0 font-mono text-xs font-bold bg-white border border-slate-300 rounded px-2 py-1">
-            <span>{style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15)}</span>
-            <span className="text-[10px] text-slate-400">mm</span>
-          </div>
-        </div>
-
-        {/* Paper Format */}
-        <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-            {t.paperFormat}
-          </label>
-          <div className="flex gap-1.5 text-xs">
-            {[
-              { id: 'a4', label: 'A4' },
-              { id: 'letter', label: 'Letter' },
-            ].map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => updateStyle({ paperFormat: p.id as PaperFormat })}
-                className={`py-1 px-3 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                  (style.paperFormat || 'a4') === p.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Page Columns Architecture (MS Word Layout Parity & Advanced Multi-Track Engine) */}
-        <div className="pt-3 border-t border-slate-200 space-y-3.5">
+      {/* ========================================================================= */}
+      {/* SUITE 6: 🧩 COMPONENTS, HEADER & AVATAR (Cyan / Sky)                       */}
+      {/* ========================================================================= */}
+      {(studioTab === 'all' || studioTab === 'components') && (
+        <section className="border-s-4 border-s-cyan-600 bg-white border border-slate-200/90 shadow-2xs rounded-2xl p-4 sm:p-5 space-y-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <Columns className="w-3.5 h-3.5 text-blue-600" />
-              <span>Page Columns & Track Architecture</span>
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-cyan-50 text-cyan-600 rounded-xl border border-cyan-100">
+                <Layers className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-black text-cyan-950 uppercase tracking-wider">
+                  Header & Element Design Suite
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Header presentation, photo studio, card containers, date badges, and bullets
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800">
+              Elements
             </span>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 capitalize">
-                {style.pageColumns || 'single'}
+          </div>
+
+          {/* 6.1 Header Presentation Layout */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-800">Header Presentation Layout</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 capitalize">
+                {style.headerLayout || style.personalInfoLayout || 'classic'}
               </span>
             </div>
-          </div>
-
-          {/* 1. Column Layout Presets */}
-          <div>
-            <span className="text-[11px] font-bold text-slate-600 block mb-1.5">Column Configuration</span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
               {[
-                { id: 'single', label: '1 Column', sub: 'Full width', cols: 1, ratio: 100 },
-                { id: 'two-left-sidebar', label: 'Left Rail', sub: '1/3 + 2/3', cols: 2, ratio: 33 },
-                { id: 'two-equal', label: '2 Equal', sub: '50% / 50%', cols: 2, ratio: 50 },
-                { id: 'two-right-sidebar', label: 'Right Rail', sub: '2/3 + 1/3', cols: 2, ratio: 67 },
-              ].map((col) => {
-                const isSelected = (style.pageColumns || 'single') === col.id;
+                { id: 'classic', label: 'Classic', sub: 'Avatar + Info' },
+                { id: 'split', label: 'Split', sub: 'Name & Contact' },
+                { id: 'banner', label: 'Banner', sub: 'Brand Fill' },
+                { id: 'centered', label: 'Centered', sub: 'Balanced Axis' },
+                { id: 'compact-inline', label: 'Compact', sub: '1-Line Flow' },
+              ].map((hl) => {
+                const isSelected = (style.headerLayout || style.personalInfoLayout || 'classic') === hl.id;
                 return (
                   <button
-                    key={col.id}
+                    key={hl.id}
                     type="button"
                     onClick={() =>
                       updateStyle({
-                        pageColumns: col.id as PageColumns,
-                        columnCount: col.cols as 1 | 2 | 3,
-                        columnSizeRatio: col.ratio,
+                        headerLayout: hl.id as HeaderLayout,
+                        personalInfoLayout: hl.id as any,
                       })
                     }
-                    className={`p-2 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`py-2 px-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer text-center flex flex-col items-center justify-center ${
                       isSelected
-                        ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
+                        ? 'border-cyan-600 bg-cyan-50 text-cyan-950 shadow-2xs font-black ring-1 ring-cyan-500/20'
                         : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
                     }`}
                   >
-                    <div className="leading-tight">{col.label}</div>
-                    <div className="text-[9px] text-slate-500 mt-0.5">{col.sub}</div>
+                    <span className="text-[11px] font-bold">{hl.label}</span>
+                    <span className="text-[9px] text-slate-400 font-normal mt-0.5">{hl.sub}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          {/* 2. Column Size / Width Controls (Interactive Slider + Presets) */}
-          {style.pageColumns && style.pageColumns !== 'single' && (
-            <div className="p-3 bg-blue-50/50 border border-blue-200/80 rounded-xl space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Column Sizing (Width Ratio)</span>
-                </span>
-                <span className="text-[10px] font-mono font-bold text-blue-800 bg-white px-2 py-0.5 rounded-md border border-blue-200">
-                  {`Col 1: ${style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)}% | Col 2: ${100 - (style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50))}%`}
-                </span>
-              </div>
-
-              {/* Quick Ratio Presets */}
-              <div className="grid grid-cols-4 sm:grid-cols-7 gap-1">
+            {/* Header Text Direction */}
+            <div className="pt-2 flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+                <ArrowLeftRight className="w-3.5 h-3.5 text-slate-500" />
+                <span>Header Reading Direction</span>
+              </span>
+              <div className="grid grid-cols-3 gap-1 text-[11px] font-bold">
                 {[
-                  { ratio: 25, label: '25/75' },
-                  { ratio: 33, label: '33/67' },
-                  { ratio: 40, label: '40/60' },
-                  { ratio: 50, label: '50/50' },
-                  { ratio: 60, label: '60/40' },
-                  { ratio: 67, label: '67/33' },
-                  { ratio: 75, label: '75/25' },
-                ].map((preset) => {
-                  const currentRatio =
-                    style.columnSizeRatio ||
-                    (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50);
-                  const isMatch = Math.abs(currentRatio - preset.ratio) <= 2;
+                  { id: 'auto', label: 'Auto' },
+                  { id: 'ltr', label: 'LTR' },
+                  { id: 'rtl', label: 'RTL' },
+                ].map((d) => {
+                  const isSelected = (style.personalInfoDirection || 'auto') === d.id;
                   return (
                     <button
-                      key={preset.ratio}
+                      key={d.id}
                       type="button"
-                      onClick={() =>
-                        updateStyle({
-                          columnSizeRatio: preset.ratio,
-                          pageColumns:
-                            preset.ratio <= 35
-                              ? 'two-left-sidebar'
-                              : preset.ratio >= 65
-                              ? 'two-right-sidebar'
-                              : 'two-equal',
-                        })
-                      }
-                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
-                        isMatch
-                          ? 'border-blue-600 bg-blue-600 text-white font-black shadow-2xs'
-                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                      onClick={() => updateStyle({ personalInfoDirection: d.id as any })}
+                      className={`px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-cyan-600 bg-cyan-600 text-white font-black shadow-2xs'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                       }`}
                     >
-                      {preset.label}
+                      {d.label}
                     </button>
                   );
                 })}
               </div>
-
-              {/* Fine-Tuning Slider */}
-              <div className="space-y-1 pt-1">
-                <input
-                  type="range"
-                  min={20}
-                  max={80}
-                  step={1}
-                  value={
-                    style.columnSizeRatio ||
-                    (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)
-                  }
-                  onChange={(e) =>
-                    updateStyle({
-                      columnSizeRatio: Number(e.target.value),
-                    })
-                  }
-                  className="w-full accent-blue-600 cursor-pointer"
-                />
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                  <span>20% (Narrow Rail)</span>
-                  <span>50% (Balanced)</span>
-                  <span>80% (Wide Rail)</span>
-                </div>
-              </div>
             </div>
-          )}
+          </div>
 
-          {/* 4. Column Flow & Continuation Across Pages */}
-          {style.pageColumns && style.pageColumns !== 'single' && (
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-700">Column Flow & Continuation</span>
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Per-Page Bounded</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
+          {/* 6.2 Profile Photo & Avatar Studio */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-cyan-600" />
+                <span>Profile Photo & Avatar Studio</span>
+              </span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 capitalize">
+                {style.photoShape || 'circle'}
+              </span>
+            </div>
+
+            {/* Shape */}
+            <div className="grid grid-cols-4 gap-1.5 text-xs">
+              {[
+                { id: 'circle', label: 'Circle' },
+                { id: 'rounded', label: 'Rounded' },
+                { id: 'square', label: 'Square' },
+                { id: 'hidden', label: 'Hide Photo' },
+              ].map((ps) => (
                 <button
+                  key={ps.id}
                   type="button"
-                  onClick={() => updateStyle({ columnFlowMode: 'continuous-flow' })}
-                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
-                    style.columnFlowMode === 'continuous-flow'
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black shadow-2xs ring-1 ring-blue-500/20'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  onClick={() => updateStyle({ photoShape: ps.id as PhotoShape })}
+                  className={`py-1.5 text-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                    (style.photoShape || 'circle') === ps.id
+                      ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
+                      : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
-                  <div className="text-[11px] font-bold">Auto Flow Within Page</div>
-                  <div className="text-[9px] text-slate-500 mt-0.5">End of Col 1 continues to Col 2 on same page</div>
+                  {ps.label}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => updateStyle({ columnFlowMode: 'placement' })}
-                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
-                    (style.columnFlowMode || 'placement') === 'placement'
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black shadow-2xs ring-1 ring-blue-500/20'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}
-                >
-                  <div className="text-[11px] font-bold">Dedicated Placements</div>
-                  <div className="text-[9px] text-slate-500 mt-0.5">Assign sections via Drag & Drop board</div>
-                </button>
-              </div>
-              <p className="text-[10px] text-slate-500 italic">
-                Each page is treated separately: Column 1 and Column 2 flow independently inside each printable page sheet.
-              </p>
+              ))}
             </div>
-          )}
 
-          {/* 5. Column Gap & Column Divider Line */}
-          {style.pageColumns && style.pageColumns !== 'single' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
-              <div>
-                <span className="text-[11px] font-bold text-slate-600 block mb-1">Column Gutter (Gap)</span>
-                <div className="grid grid-cols-4 gap-1">
+            {style.photoShape !== 'hidden' && (
+              <div className="space-y-3 pt-1">
+                {/* Size Scale Slider */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-slate-600">Avatar Scale Size</span>
+                    <span className="font-mono text-xs font-bold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
+                      {style.customAvatarSizePx || (style.avatarSize === 'sm' ? 64 : style.avatarSize === 'lg' ? 112 : 88)}px
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="48"
+                    max="160"
+                    step="4"
+                    value={style.customAvatarSizePx || (style.avatarSize === 'sm' ? 64 : style.avatarSize === 'lg' ? 112 : 88)}
+                    onChange={(e) => updateStyle({ customAvatarSizePx: parseInt(e.target.value, 10) })}
+                    className="w-full accent-cyan-600 cursor-pointer"
+                  />
+                </div>
+
+                {/* 10 Pro Color Filters */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold text-slate-600 block">Color & Lighting Filter</span>
+                  <div className="grid grid-cols-5 gap-1 text-[10px]">
+                    {[
+                      { id: 'none', label: 'Natural' },
+                      { id: 'grayscale', label: 'B & W' },
+                      { id: 'warm', label: 'Warm' },
+                      { id: 'cool', label: 'Cool' },
+                      { id: 'contrast', label: 'Crisp' },
+                      { id: 'sepia', label: 'Sepia' },
+                      { id: 'vintage', label: 'Vintage' },
+                      { id: 'dramatic', label: 'Dramatic' },
+                      { id: 'noir', label: 'Noir' },
+                      { id: 'vivid', label: 'Vivid' },
+                    ].map((flt) => (
+                      <button
+                        key={flt.id}
+                        type="button"
+                        onClick={() => updateStyle({ avatarFilter: flt.id as AvatarFilter })}
+                        className={`py-1 text-center rounded-md border font-bold transition-all cursor-pointer ${
+                          (style.avatarFilter || 'none') === flt.id
+                            ? 'border-cyan-600 bg-cyan-100 text-cyan-900 font-black'
+                            : 'border-slate-200 bg-white text-slate-600'
+                        }`}
+                      >
+                        {flt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 6.3 Card Style, Date Badges & Bullets */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Card Container Style */}
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold text-slate-700 block">Card Container Style</span>
+                <div className="grid grid-cols-2 gap-1 text-xs">
                   {[
-                    { id: 'sm', label: 'Tight', px: '12px' },
-                    { id: 'md', label: 'Normal', px: '16px' },
-                    { id: 'lg', label: 'Wide', px: '24px' },
-                    { id: 'xl', label: 'Max', px: '32px' },
-                  ].map((cg) => (
+                    { id: 'bordered', label: 'Bordered' },
+                    { id: 'flat-minimal', label: 'Minimal' },
+                    { id: 'elevated', label: 'Elevated' },
+                    { id: 'tinted', label: 'Tinted' },
+                  ].map((cs) => (
                     <button
-                      key={cg.id}
+                      key={cs.id}
                       type="button"
-                      onClick={() => updateStyle({ columnGap: cg.id as ColumnGap })}
-                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
-                        (style.columnGap || 'md') === cg.id
-                          ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                      onClick={() => updateStyle({ cardStyle: cs.id as CardStyle })}
+                      className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                        (style.cardStyle || 'bordered') === cs.id
+                          ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
+                          : 'border-slate-200 bg-white text-slate-700'
                       }`}
                     >
-                      {cg.label}
+                      {cs.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div>
-                <span className="text-[11px] font-bold text-slate-600 block mb-1">Between-Column Divider</span>
-                <div className="grid grid-cols-4 gap-1">
-                  {[
-                    { id: 'none', label: 'None' },
-                    { id: 'solid', label: 'Solid' },
-                    { id: 'dashed', label: 'Dashed' },
-                    { id: 'dotted', label: 'Dotted' },
-                  ].map((cd) => (
-                    <button
-                      key={cd.id}
-                      type="button"
-                      onClick={() => updateStyle({ columnDivider: cd.id as ColumnDivider })}
-                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
-                        (style.columnDivider || 'none') === cd.id
-                          ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                      }`}
-                    >
-                      {cd.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-      )}
-
-      {/* 9. Profile Photo & Avatar Studio Suite */}
-      {(studioTab === 'all' || studioTab === 'avatar') && (
-        <div className="space-y-3.5 bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/90">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <User className="w-4 h-4 text-blue-600" />
-            <span>Profile Photo & Avatar Studio</span>
-          </label>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 capitalize">
-            {style.photoShape || 'circle'}
-          </span>
-        </div>
-
-        {/* 1. Shape Selector */}
-        <div className="grid grid-cols-4 gap-1.5 text-xs">
-          {[
-            { id: 'circle', label: 'Circle' },
-            { id: 'rounded', label: 'Rounded' },
-            { id: 'square', label: 'Square' },
-            { id: 'hidden', label: 'Hide Photo' },
-          ].map((ps) => (
-            <button
-              key={ps.id}
-              type="button"
-              onClick={() => updateStyle({ photoShape: ps.id as PhotoShape })}
-              className={`py-2 px-1 text-center rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                (style.photoShape || 'circle') === ps.id
-                  ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
-                  : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-              }`}
-            >
-              {ps.label}
-            </button>
-          ))}
-        </div>
-
-        {style.photoShape !== 'hidden' && (
-          <div className="space-y-3 pt-2 border-t border-slate-200/80">
-            {/* 2. Avatar Size Presets & Numeric Slider */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-600">Avatar Scale</span>
-                <span className="font-mono text-xs font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-                  {style.customAvatarSizePx || (style.avatarSize === 'sm' ? 64 : style.avatarSize === 'lg' ? 112 : style.avatarSize === 'xl' ? 144 : 88)}px
-                </span>
-              </div>
-              <div className="grid grid-cols-4 gap-1">
-                {[
-                  { id: 'sm', label: 'Small', px: 64 },
-                  { id: 'md', label: 'Medium', px: 88 },
-                  { id: 'lg', label: 'Large', px: 112 },
-                  { id: 'xl', label: 'XL', px: 144 },
-                ].map((as) => (
+              {/* Timeline Date Badges */}
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold text-slate-700 block">Timeline Date Badges</span>
+                <div className="grid grid-cols-2 gap-1 text-xs">
                   <button
-                    key={as.id}
                     type="button"
-                    onClick={() => updateStyle({ avatarSize: as.id as AvatarSize, customAvatarSizePx: as.px })}
-                    className={`py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
-                      (style.customAvatarSizePx ? style.customAvatarSizePx === as.px : (style.avatarSize || 'md') === as.id)
-                        ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                    onClick={() => updateStyle({ showDateBadges: true })}
+                    className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                      style.showDateBadges !== false
+                        ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
+                        : 'border-slate-200 bg-white text-slate-600'
                     }`}
                   >
-                    {as.label}
+                    Pill Badges ✓
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => updateStyle({ showDateBadges: false })}
+                    className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                      style.showDateBadges === false
+                        ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
+                        : 'border-slate-200 bg-white text-slate-600'
+                    }`}
+                  >
+                    Inline Plain
+                  </button>
+                </div>
               </div>
-              <input
-                type="range"
-                min="48"
-                max="160"
-                step="4"
-                value={style.customAvatarSizePx || (style.avatarSize === 'sm' ? 64 : style.avatarSize === 'lg' ? 112 : style.avatarSize === 'xl' ? 144 : 88)}
-                onChange={(e) => updateStyle({ customAvatarSizePx: parseInt(e.target.value, 10) })}
-                className="w-full accent-blue-600 cursor-pointer pt-1"
-              />
             </div>
 
-            {/* 3. Border Thickness & Border Color Tone */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100">
-              <div>
-                <span className="text-[11px] font-bold text-slate-600 block mb-1">Border Width</span>
-                <div className="grid grid-cols-4 gap-1">
+            {/* Bullet Point Icons & Skill Presentation */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold text-slate-700 block">Bullet Symbol</span>
+                <div className="grid grid-cols-6 gap-1 text-xs">
                   {[
-                    { id: 'none', label: 'None' },
-                    { id: 'thin', label: '2px' },
-                    { id: 'medium', label: '3px' },
-                    { id: 'thick', label: '4px' },
-                  ].map((bw) => (
+                    { id: 'bullet', symbol: '•' },
+                    { id: 'hyphen', symbol: '–' },
+                    { id: 'diamond', symbol: '◆' },
+                    { id: 'arrow', symbol: '▸' },
+                    { id: 'square', symbol: '▪' },
+                    { id: 'star', symbol: '★' },
+                  ].map((b) => (
                     <button
-                      key={bw.id}
+                      key={b.id}
                       type="button"
-                      onClick={() => updateStyle({ avatarBorderWidth: bw.id as AvatarBorderWidth })}
-                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
-                        (style.avatarBorderWidth || 'medium') === bw.id
-                          ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                      onClick={() => updateStyle({ bulletStyle: b.id as BulletStyle })}
+                      className={`py-1 text-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                        (style.bulletStyle || 'bullet') === b.id
+                          ? 'border-cyan-600 bg-cyan-600 text-white font-black'
+                          : 'border-slate-200 bg-white text-slate-700'
                       }`}
                     >
-                      {bw.label}
+                      {b.symbol}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div>
-                <span className="text-[11px] font-bold text-slate-600 block mb-1">Border Tint</span>
-                <div className="grid grid-cols-4 gap-1">
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold text-slate-700 block">Skills Presentation</span>
+                <div className="grid grid-cols-2 gap-1 text-xs">
                   {[
-                    { id: 'primary', label: 'Brand' },
-                    { id: 'white', label: 'White' },
-                    { id: 'slate', label: 'Slate' },
-                    { id: 'none', label: 'Clear' },
-                  ].map((bc) => (
+                    { id: 'pills', label: 'Pills' },
+                    { id: 'tags', label: 'Tags' },
+                    { id: 'minimal-dots', label: 'Dots' },
+                    { id: 'inline-comma', label: 'Inline' },
+                  ].map((sk) => (
                     <button
-                      key={bc.id}
+                      key={sk.id}
                       type="button"
-                      onClick={() => updateStyle({ avatarBorderColor: bc.id as AvatarBorderColor })}
-                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
-                        (style.avatarBorderColor || 'primary') === bc.id
-                          ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                      onClick={() => updateStyle({ skillDisplay: sk.id as SkillDisplay })}
+                      className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                        (style.skillDisplay || 'pills') === sk.id
+                          ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
+                          : 'border-slate-200 bg-white text-slate-700'
                       }`}
                     >
-                      {bc.label}
+                      {sk.label}
                     </button>
                   ))}
                 </div>
-              </div>
-            </div>
-
-            {/* 4. Professional Photo Filter */}
-            <div className="pt-2 border-t border-slate-100 space-y-1.5">
-              <span className="text-[11px] font-bold text-slate-700 block">Color & Lighting Filter</span>
-              <div className="grid grid-cols-5 gap-1 text-xs">
-                {[
-                  { id: 'none', label: 'Natural' },
-                  { id: 'grayscale', label: 'B & W' },
-                  { id: 'warm', label: 'Warm' },
-                  { id: 'cool', label: 'Cool' },
-                  { id: 'contrast', label: 'Crisp' },
-                  { id: 'sepia', label: 'Sepia' },
-                  { id: 'vintage', label: 'Vintage' },
-                  { id: 'dramatic', label: 'Dramatic' },
-                  { id: 'noir', label: 'Noir' },
-                  { id: 'vivid', label: 'Vivid' },
-                ].map((flt) => (
-                  <button
-                    key={flt.id}
-                    type="button"
-                    onClick={() => updateStyle({ avatarFilter: flt.id as AvatarFilter })}
-                    className={`py-1 px-1 rounded-lg border text-[10px] font-bold transition-all cursor-pointer text-center ${
-                      (style.avatarFilter || 'none') === flt.id
-                        ? 'border-blue-600 bg-blue-50 text-blue-900 font-black shadow-2xs'
-                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                    }`}
-                  >
-                    {flt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 5. Avatar Elevation / Shadow */}
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-600">Shadow Elevation</span>
-              <div className="flex gap-1 text-xs">
-                {[
-                  { id: 'none', label: 'Flat' },
-                  { id: 'sm', label: 'Subtle' },
-                  { id: 'md', label: 'Medium' },
-                  { id: 'lg', label: 'Deep' },
-                ].map((sh) => (
-                  <button
-                    key={sh.id}
-                    type="button"
-                    onClick={() => updateStyle({ avatarShadow: sh.id as AvatarShadow })}
-                    className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
-                      (style.avatarShadow || 'sm') === sh.id
-                        ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                    }`}
-                  >
-                    {sh.label}
-                  </button>
-                ))}
               </div>
             </div>
           </div>
-        )}
-      </div>
-      )}
-
-      {/* 10. Date Badges & Additional Toggles */}
-      {(studioTab === 'all' || studioTab === 'components') && (
-        <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-blue-600" />
-              <span>Timeline Date Badges</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => updateStyle({ showDateBadges: style.showDateBadges === false ? true : false })}
-              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                style.showDateBadges !== false
-                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                  : 'bg-white text-slate-500 border-slate-200'
-              }`}
-            >
-              {style.showDateBadges !== false ? 'Pill Badges ✓' : 'Inline Plain Text'}
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between pt-2 border-t border-slate-200">
-            <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
-              Page Numbering
-            </span>
-            <button
-              type="button"
-              onClick={() => updateStyle({ showPageNumbers: !style.showPageNumbers })}
-              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                style.showPageNumbers
-                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                  : 'bg-white text-slate-500 border-slate-200'
-              }`}
-            >
-              {style.showPageNumbers ? 'Page Numbers On' : 'Hidden'}
-            </button>
-          </div>
-        </div>
+        </section>
       )}
     </div>
   );

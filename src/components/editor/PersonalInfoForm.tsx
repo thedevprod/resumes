@@ -97,8 +97,8 @@ export const PersonalInfoForm: React.FC = () => {
             updatePersonalInfo({ avatarUrl: data.url });
           }
         })
-        .catch(() => {});
-    } catch {}
+        .catch(() => { });
+    } catch { }
   };
 
   return (
@@ -138,11 +138,10 @@ export const PersonalInfoForm: React.FC = () => {
                       headerLayout: (layout.id === 'compact-inline' ? 'classic' : layout.id) as any,
                     })
                   }
-                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
+                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${isSelected
                       ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
                       : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span className={isSelected ? 'text-blue-600' : 'text-slate-400'}>{layout.icon}</span>
@@ -173,11 +172,10 @@ export const PersonalInfoForm: React.FC = () => {
                   key={d.id}
                   type="button"
                   onClick={() => updateStyle({ personalInfoDirection: d.id as PersonalInfoDirection })}
-                  className={`px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
-                    isSelected
+                  className={`px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${isSelected
                       ? 'border-blue-600 bg-blue-600 text-white font-black shadow-2xs'
                       : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                  }`}
+                    }`}
                 >
                   {d.label}
                 </button>
@@ -202,11 +200,10 @@ export const PersonalInfoForm: React.FC = () => {
                   photoShape: isPhotoHidden ? 'circle' : 'hidden',
                 })
               }
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer flex items-center gap-1 ${
-                isPhotoHidden
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer flex items-center gap-1 ${isPhotoHidden
                   ? 'border-amber-300 bg-amber-50 text-amber-800'
                   : 'border-emerald-300 bg-emerald-50 text-emerald-800'
-              }`}
+                }`}
             >
               {isPhotoHidden ? <EyeOff className="w-3 h-3 text-amber-600" /> : <Eye className="w-3 h-3 text-emerald-600" />}
               <span>{isPhotoHidden ? 'Photo Hidden (Layout Fills)' : 'Photo Visible'}</span>
@@ -308,11 +305,10 @@ export const PersonalInfoForm: React.FC = () => {
                       key={ps.id}
                       type="button"
                       onClick={() => updateStyle({ photoShape: ps.id as PhotoShape })}
-                      className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
-                        (style.photoShape || 'circle') === ps.id
+                      className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${(style.photoShape || 'circle') === ps.id
                           ? 'border-blue-600 bg-blue-600 text-white shadow-2xs font-black'
                           : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                      }`}
+                        }`}
                     >
                       {ps.label}
                     </button>
@@ -360,11 +356,10 @@ export const PersonalInfoForm: React.FC = () => {
                     key={f.id}
                     type="button"
                     onClick={() => updateStyle({ avatarFilter: f.id as AvatarFilter })}
-                    className={`py-1 text-center rounded-md border font-bold transition-all cursor-pointer ${
-                      (style.avatarFilter || 'none') === f.id
+                    className={`py-1 text-center rounded-md border font-bold transition-all cursor-pointer ${(style.avatarFilter || 'none') === f.id
                         ? 'border-blue-600 bg-blue-100 text-blue-900 font-black ring-1 ring-blue-500/20'
                         : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                    }`}
+                      }`}
                   >
                     {f.label}
                   </button>

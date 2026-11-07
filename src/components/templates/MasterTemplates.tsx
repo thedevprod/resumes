@@ -5,6 +5,7 @@ import {
   Award,
   Briefcase,
   BriefcaseBusiness,
+  Calendar,
   Code2,
   ExternalLink,
   GraduationCap,
@@ -918,6 +919,88 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
 
+  // Dynamic Section Gap & Card Gap based on Studio Density & Custom Gap
+  const sectionGapPx =
+    style?.customSectionGapPx !== undefined && style.customSectionGapPx !== null
+      ? style.customSectionGapPx
+      : style?.density === 'compact'
+      ? 10
+      : style?.density === 'spacious'
+      ? 24
+      : 16;
+
+  const cardGapPx = Math.max(6, Math.round(sectionGapPx * 0.65));
+
+  // Date Badge Component with Studio Pill / Plain-Text Toggle
+  const renderDateBadge = (startDate?: string, endDate?: string, isCurrent?: boolean) => {
+    if (!startDate && !endDate) return null;
+    const dateContent = (
+      <>
+        {startDate && <bdi>{startDate}</bdi>}
+        {startDate && (endDate || isCurrent) && ' — '}
+        {isCurrent ? (
+          <bdi>{language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present'}</bdi>
+        ) : (
+          endDate && <bdi>{endDate}</bdi>
+        )}
+      </>
+    );
+
+    if (style?.showDateBadges === false) {
+      return (
+        <span className={`text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap opacity-85 ${mutedColorClass}`}>
+          {dateContent}
+        </span>
+      );
+    }
+
+    return (
+      <span
+        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border shrink-0 self-start sm:self-auto whitespace-nowrap shadow-2xs ${
+          isDark
+            ? 'bg-slate-800/90 text-slate-200 border-slate-700'
+            : 'bg-slate-100/90 text-slate-700 border-slate-200/90'
+        }`}
+      >
+        <Calendar className="w-3 h-3 opacity-60 shrink-0" />
+        <span>{dateContent}</span>
+      </span>
+    );
+  };
+
+  // Content Paragraph & Bullet Lines Renderer with Subtle Whitespace Gap
+  const renderFormattedDescription = (text?: string) => {
+    if (!text) return null;
+    const formatted = formatDescriptionBullets(text, style?.bulletStyle);
+    const lines = formatted.split('\n');
+
+    if (lines.length <= 1) {
+      return (
+        <p
+          className={`whitespace-pre-line break-words leading-relaxed py-0.5 ${baseTextSize} ${bodyColorClass}`}
+          style={baseInlineStyle}
+        >
+          {formatted}
+        </p>
+      );
+    }
+
+    return (
+      <div className={`space-y-1 py-1 ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
+        {lines.map((line, idx) => {
+          if (!line.trim()) {
+            return <div key={idx} className="h-1" />;
+          }
+          return (
+            <div key={idx} className="leading-relaxed min-w-0 break-words py-0.5">
+              {line}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   const showIcons = style?.showIcons !== false;
   const skillDisplay = style?.skillDisplay || 'pills';
 
@@ -985,7 +1068,12 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
   // Skills Section
   const skillsBlock =
     skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) ? (
-      <section key="skills" className="mb-5 resume-section min-w-0 break-words" data-section-key="skills">
+      <section
+        key="skills"
+        className="resume-section min-w-0 break-words"
+        data-section-key="skills"
+        style={{ marginBottom: `${sectionGapPx}px` }}
+      >
         <h2
           data-break-id="header-skills"
           className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
@@ -1003,7 +1091,12 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
   // Languages Section
   const languagesBlock =
     languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) ? (
-      <section key="languages" className="mb-5 resume-section min-w-0 break-words" data-section-key="languages">
+      <section
+        key="languages"
+        className="resume-section min-w-0 break-words"
+        data-section-key="languages"
+        style={{ marginBottom: `${sectionGapPx}px` }}
+      >
         <h2
           data-break-id="header-languages"
           className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
@@ -1012,7 +1105,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
           {showIcons && <Languages className="h-4 w-4 shrink-0" />}
           <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
         </h2>
-        <div className="space-y-2 text-xs min-w-0 break-words">
+        <div className="space-y-2 text-xs min-w-0 break-words mt-2">
           {languages.map((lang) => {
             const percent = getLanguageFillPercentage(lang);
             return (
@@ -1039,7 +1132,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
       </section>
     ) : null;
 
-  // Render individual sections
+  // Render individual sections with dynamic density spacing & formatted line breathing room
   const renderSection = (key: string) => {
     switch (key) {
       case 'skills':
@@ -1052,7 +1145,12 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
         if (!workExperience || workExperience.length === 0 || isSectionHidden('experience', hiddenSections))
           return null;
         return (
-          <section key="experience" className="mb-5 resume-section min-w-0 break-words" data-section-key="experience">
+          <section
+            key="experience"
+            className="resume-section min-w-0 break-words"
+            data-section-key="experience"
+            style={{ marginBottom: `${sectionGapPx}px` }}
+          >
             <h2
               data-break-id="header-experience"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
@@ -1061,29 +1159,22 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
               {showIcons && <Briefcase className="h-4 w-4 shrink-0" />}
               <span>{getSectionTitle('experience', language, customSectionTitles)}</span>
             </h2>
-            <div className="space-y-3 mt-2 min-w-0 break-words">
+            <div className="mt-2 min-w-0 break-words flex flex-col" style={{ gap: `${cardGapPx}px` }}>
               {workExperience.map((item) => (
                 <div key={item.id} className={`resume-card min-w-0 break-words ${config.card} ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 min-w-0">
                     <h3 className={`font-extrabold ${subheadingTextSize} ${headingColorClass} min-w-0 break-normal [word-break:normal]`}>
                       {item.position}
                     </h3>
-                    <span className="text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap opacity-85">
-                      <bdi>{item.startDate}</bdi> —{' '}
-                      <bdi>{item.current ? (language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present') : item.endDate}</bdi>
-                    </span>
+                    {renderDateBadge(item.startDate, item.endDate, item.current)}
                   </div>
-                  <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-semibold mb-1 min-w-0">
+                  <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-semibold mb-1 min-w-0 pt-0.5">
                     <span className="font-bold min-w-0 break-normal [word-break:normal]" style={{ color: primaryColor }}>
                       {item.company}
                     </span>
                     {item.location && <span className={`text-[11px] opacity-80 shrink-0 ${mutedColorClass}`}>{item.location}</span>}
                   </div>
-                  {item.description && (
-                    <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
-                      {formatDescriptionBullets(item.description, style?.bulletStyle)}
-                    </p>
-                  )}
+                  {renderFormattedDescription(item.description)}
                 </div>
               ))}
             </div>
@@ -1094,7 +1185,12 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
         if (!education || education.length === 0 || isSectionHidden('education', hiddenSections))
           return null;
         return (
-          <section key="education" className="mb-5 resume-section min-w-0 break-words" data-section-key="education">
+          <section
+            key="education"
+            className="resume-section min-w-0 break-words"
+            data-section-key="education"
+            style={{ marginBottom: `${sectionGapPx}px` }}
+          >
             <h2
               data-break-id="header-education"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
@@ -1103,25 +1199,19 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
               {showIcons && <GraduationCap className="h-4 w-4 shrink-0" />}
               <span>{getSectionTitle('education', language, customSectionTitles)}</span>
             </h2>
-            <div className="space-y-3 mt-2 min-w-0 break-words">
+            <div className="mt-2 min-w-0 break-words flex flex-col" style={{ gap: `${cardGapPx}px` }}>
               {education.map((item) => (
                 <div key={item.id} className={`resume-card min-w-0 break-words ${config.card} ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 min-w-0">
                     <h3 className={`font-extrabold ${subheadingTextSize} ${headingColorClass} min-w-0 break-normal [word-break:normal]`}>
                       {item.institution}
                     </h3>
-                    <span className="text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap opacity-85">
-                      <bdi>{item.startDate}</bdi> — <bdi>{item.endDate}</bdi>
-                    </span>
+                    {renderDateBadge(item.startDate, item.endDate)}
                   </div>
-                  <div className="text-xs font-semibold mb-1 min-w-0 break-normal [word-break:normal]" style={{ color: primaryColor }}>
+                  <div className="text-xs font-semibold mb-1 min-w-0 break-normal [word-break:normal] pt-0.5" style={{ color: primaryColor }}>
                     {item.degree} {item.field && `• ${item.field}`}
                   </div>
-                  {item.description && (
-                    <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
-                      {formatDescriptionBullets(item.description, style?.bulletStyle)}
-                    </p>
-                  )}
+                  {renderFormattedDescription(item.description)}
                 </div>
               ))}
             </div>
@@ -1132,7 +1222,12 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
         if (!projects || projects.length === 0 || isSectionHidden('projects', hiddenSections))
           return null;
         return (
-          <section key="projects" className="mb-5 resume-section min-w-0 break-words" data-section-key="projects">
+          <section
+            key="projects"
+            className="resume-section min-w-0 break-words"
+            data-section-key="projects"
+            style={{ marginBottom: `${sectionGapPx}px` }}
+          >
             <h2
               data-break-id="header-projects"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
@@ -1141,7 +1236,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
               {showIcons && <FolderGit2 className="h-4 w-4 shrink-0" />}
               <span>{getSectionTitle('projects', language, customSectionTitles)}</span>
             </h2>
-            <div className="space-y-3 mt-2 min-w-0 break-words">
+            <div className="mt-2 min-w-0 break-words flex flex-col" style={{ gap: `${cardGapPx}px` }}>
               {projects.map((item) => (
                 <div key={item.id} className={`resume-card min-w-0 break-words ${config.card} ${cardClassName}`}>
                   <div className="flex items-center justify-between gap-2 min-w-0">
@@ -1162,11 +1257,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
                       </a>
                     )}
                   </div>
-                  {item.description && (
-                    <p className={`whitespace-pre-line break-words leading-relaxed mt-1 ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
-                      {formatDescriptionBullets(item.description, style?.bulletStyle)}
-                    </p>
-                  )}
+                  {renderFormattedDescription(item.description)}
                 </div>
               ))}
             </div>
@@ -1176,9 +1267,13 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
       case 'custom':
         if (!customSections || customSections.length === 0) return null;
         return (
-          <div key="custom" className="space-y-5 min-w-0 break-words">
+          <div key="custom" className="min-w-0 break-words flex flex-col" style={{ gap: `${sectionGapPx}px` }}>
             {customSections.map((sec) => (
-              <section key={sec.id} className="resume-section min-w-0 break-words">
+              <section
+                key={sec.id}
+                className="resume-section min-w-0 break-words"
+                style={{ marginBottom: `${sectionGapPx}px` }}
+              >
                 <h2
                   className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
@@ -1186,25 +1281,19 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
                   {showIcons && <Sparkles className="h-4 w-4 shrink-0" />}
                   <span>{sec.title}</span>
                 </h2>
-                <div className="space-y-2 mt-2 min-w-0 break-words">
+                <div className="mt-2 min-w-0 break-words flex flex-col" style={{ gap: `${cardGapPx}px` }}>
                   {sec.items.map((item) => (
                     <div key={item.id} className={`resume-card min-w-0 break-words ${config.card} ${cardClassName}`}>
-                      <div className="flex justify-between items-baseline min-w-0">
+                      <div className="flex justify-between items-baseline min-w-0 gap-1">
                         <h3 className={`font-bold ${subheadingTextSize} ${headingColorClass} min-w-0 break-words`}>
                           {item.title}
                         </h3>
-                        {item.date && (
-                          <span className={`text-xs font-semibold shrink-0 ${mutedColorClass}`}>{item.date}</span>
-                        )}
+                        {item.date && renderDateBadge(item.date)}
                       </div>
                       {item.subtitle && (
                         <div className={`text-xs font-semibold mt-0.5 mb-1 ${mutedColorClass}`}>{item.subtitle}</div>
                       )}
-                      {item.description && (
-                        <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
-                          {formatDescriptionBullets(item.description, style?.bulletStyle)}
-                        </p>
-                      )}
+                      {renderFormattedDescription(item.description)}
                     </div>
                   ))}
                 </div>
@@ -1219,12 +1308,19 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
   };
 
   // Header Component with Studio Controls Alignment & Banner Modes
-  const personalInfoLayout = style?.personalInfoLayout;
-  const headerLayoutSetting = personalInfoLayout || style?.headerLayout;
-  const isCentered = headerLayoutSetting === 'centered' || (!personalInfoLayout && config.header.includes('text-center'));
-  const isBanner = headerLayoutSetting === 'banner' || (!personalInfoLayout && config.archetype === 'gradient');
-  const isSplit = headerLayoutSetting === 'split';
-  const isCompactInline = headerLayoutSetting === 'compact-inline';
+  const effectiveHeaderLayout = style?.headerLayout || style?.personalInfoLayout;
+  const hasUserHeaderChoice = Boolean(effectiveHeaderLayout);
+
+  const isCentered = hasUserHeaderChoice
+    ? effectiveHeaderLayout === 'centered'
+    : config.header.includes('text-center');
+
+  const isBanner = hasUserHeaderChoice
+    ? effectiveHeaderLayout === 'banner'
+    : config.archetype === 'gradient';
+
+  const isSplit = effectiveHeaderLayout === 'split';
+  const isCompactInline = effectiveHeaderLayout === 'compact-inline';
 
   // Personal Info Text Direction (Override or inherit from document language)
   const headerDir =
@@ -1232,15 +1328,18 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
       ? style.personalInfoDirection
       : dir;
 
+  // Resolve header container classes: If user chose non-centered, strip template text-center
+  const resolvedHeaderClass = isBanner
+    ? 'p-5 sm:p-6 rounded-2xl text-white shadow-xs'
+    : isCentered
+    ? `${config.header.includes('text-center') ? config.header : `${config.header} text-center`}`
+    : config.header.replace(/\btext-center\b/g, 'text-start');
+
   const headerContent = (
     <header
       dir={headerDir}
       data-break-id="header-main"
-      className={`min-w-0 break-words ${
-        isBanner
-          ? 'p-5 sm:p-6 rounded-2xl text-white shadow-xs'
-          : config.header
-      }`}
+      className={`min-w-0 break-words ${resolvedHeaderClass}`}
       style={
         isBanner
           ? {
@@ -1283,7 +1382,6 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
         </div>
       ) : isSplit ? (
         // Split Header Layout: Name & title prominently displayed on one side, profile photo on the other.
-        // If photo is hidden, the name & title fill 100% width with no empty void.
         <div className="w-full min-w-0 space-y-2.5">
           <div className="flex items-start justify-between gap-4 w-full min-w-0">
             <div className="min-w-0 flex-1">
@@ -1383,23 +1481,29 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
       )}
 
       {personalInfo.summary && (
-        <p
+        <div
           className={`mt-3 whitespace-pre-line break-words leading-relaxed ${
             isBanner ? 'text-white/90' : bodyColorClass
-          } ${baseTextSize}`}
+          } ${baseTextSize} py-0.5`}
           style={baseInlineStyle}
         >
-          {personalInfo.summary}
-        </p>
+          {renderFormattedDescription(personalInfo.summary)}
+        </div>
       )}
     </header>
   );
+
+  // Strip hardcoded background classes from template shell so paperTone can shine through without conflict
+  const sanitizedShell = config.shell
+    .replace(/\bbg-\[[^\]]+\]/g, '')
+    .replace(/\bbg-[a-z0-9\/-]+/g, '')
+    .trim();
 
   // Column Section Division: Use intelligent multi-column partitioning
   return (
     <div
       dir={dir}
-      className={`resume-paper w-full min-h-0 h-auto min-w-0 break-words ${config.shell} bg-transparent ${
+      className={`resume-paper w-full min-h-0 h-auto min-w-0 break-words ${sanitizedShell} bg-transparent ${
         isDark ? 'text-slate-100' : 'text-slate-900'
       }`}
     >
@@ -1416,7 +1520,10 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
 
         // Render full-width spanning sections at top
         const fullContent = fullSections.length > 0 && (
-          <div className="w-full min-w-0 space-y-4 mb-5">
+          <div
+            className="w-full min-w-0 flex flex-col"
+            style={{ gap: `${sectionGapPx}px`, marginBottom: `${sectionGapPx}px` }}
+          >
             {fullSections.map(renderSection)}
           </div>
         );
@@ -1424,7 +1531,10 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
         if (!columnLayoutConfig.isMultiColumn) {
           // Single Column Layout: All sections render sequentially, filling 100% width
           return (
-            <main className="w-full min-w-0 space-y-4">
+            <main
+              className="w-full min-w-0 flex flex-col"
+              style={{ gap: `${sectionGapPx}px` }}
+            >
               {orderedSections.map(renderSection)}
             </main>
           );
@@ -1468,22 +1578,24 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
             >
               {/* Column 1 */}
               <div
-                className={`min-w-0 space-y-4 ${
+                className={`min-w-0 flex flex-col ${
                   isLeftSidebar && config.sidebar ? config.sidebar : ''
                 }`}
+                style={{ gap: `${sectionGapPx}px` }}
               >
                 {col1Sections.map(renderSection)}
               </div>
 
               {/* Column 2 */}
               <div
-                className={`min-w-0 space-y-4 ${
+                className={`min-w-0 flex flex-col ${
                   isRightSidebar && config.sidebar ? config.sidebar : ''
                 } ${
                   columnLayoutConfig.divider !== 'none'
                     ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}`
                     : ''
                 }`}
+                style={{ gap: `${sectionGapPx}px` }}
               >
                 {col2Sections.map(renderSection)}
               </div>
@@ -1491,11 +1603,12 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
               {/* Column 3 (if 3-column layout) */}
               {columnLayoutConfig.colCount === 3 && (
                 <div
-                  className={`min-w-0 space-y-4 ${
+                  className={`min-w-0 flex flex-col ${
                     columnLayoutConfig.divider !== 'none'
                       ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}`
                       : ''
                   }`}
+                  style={{ gap: `${sectionGapPx}px` }}
                 >
                   {col3Sections.map(renderSection)}
                 </div>
