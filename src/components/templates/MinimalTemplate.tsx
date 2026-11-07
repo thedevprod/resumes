@@ -22,7 +22,10 @@ interface TemplateProps {
 
 export const MinimalTemplate: React.FC<TemplateProps> = ({ content, customization, language }) => {
   const { personalInfo, workExperience, education, skills, languages, projects, customSections } = content;
-  const { style, sectionOrder, customSectionTitles, hiddenSections } = customization;
+  const { style, sectionOrder: rawSectionOrder, customSectionTitles, hiddenSections } = customization;
+  const sectionOrder = rawSectionOrder && rawSectionOrder.length > 0
+    ? rawSectionOrder
+    : ['personal', 'experience', 'education', 'skills', 'projects', 'certifications', 'languages', 'volunteer', 'awards', 'publications', 'custom'];
   const dir = getDir(language);
 
   const {

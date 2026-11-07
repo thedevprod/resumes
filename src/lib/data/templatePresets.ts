@@ -3,6 +3,9 @@ import {
   ResumeStyle,
   FontFamily,
   ResumeLanguage,
+  PageColumns,
+  ColumnGap,
+  ColumnDivider,
 } from '@/lib/types/resume';
 
 export interface TemplatePresetConfig {
@@ -1371,7 +1374,78 @@ export function getSignatureStyleForTemplate(
   language: ResumeLanguage
 ): Partial<ResumeStyle> {
   const preset = getTemplatePreset(templateId);
-  const style = { ...preset.defaultStyle };
+
+  // Determine canonical column layout based on template id and preset archetype
+  const id = (preset.id || templateId).toString().toLowerCase();
+  let defaultPageColumns: PageColumns = 'single';
+  let defaultColumnDivider: ColumnDivider = 'none';
+  let defaultColumnGap: ColumnGap = 'md';
+
+  if (
+    [
+      'modern',
+      'creative',
+      'matrix',
+      'noir',
+      'prism',
+      'vanguard',
+      'film',
+      'architect',
+      'bold',
+      'metrics',
+      'consultant',
+      'product',
+      'cobalt',
+      'aurora',
+      'beacon',
+    ].includes(id)
+  ) {
+    defaultPageColumns = 'two-left-sidebar';
+    if (['vanguard', 'consultant'].includes(id)) {
+      defaultColumnDivider = 'solid';
+    }
+    if (['vanguard', 'bold'].includes(id)) {
+      defaultColumnGap = 'lg';
+    }
+  } else if (['orbit', 'nexus', 'quantum', 'tech', 'startup'].includes(id)) {
+    defaultPageColumns = 'two-right-sidebar';
+    if (['tech', 'startup'].includes(id)) {
+      defaultColumnDivider = 'solid';
+    } else if (id === 'quantum') {
+      defaultColumnDivider = 'dashed';
+    }
+    if (id === 'orbit') {
+      defaultColumnGap = 'lg';
+    }
+  } else if (['gridline', 'contrast'].includes(id)) {
+    defaultPageColumns = 'two-equal';
+    defaultColumnDivider = 'solid';
+  }
+
+  // Base controls profile for full Studio Suite sync
+  const baseDefaults: Partial<ResumeStyle> = {
+    pageColumns: defaultPageColumns,
+    columnGap: defaultColumnGap,
+    columnDivider: defaultColumnDivider,
+    avatarBorderWidth: preset.defaultStyle.photoShape === 'hidden' ? 'none' : 'thin',
+    avatarBorderColor: ['creative', 'matrix'].includes(id) ? 'white' : 'primary',
+    avatarShadow: ['creative', 'vanguard', 'executive'].includes(id) ? 'md' : 'none',
+    customAvatarSizePx: ['compact'].includes(id) ? 72 : ['creative', 'executive'].includes(id) ? 96 : 88,
+    bulletStyle: ['tech', 'compact', 'minimal'].includes(id) ? 'dash' : ['startup'].includes(id) ? 'chevron' : 'disc',
+    headerBorderStyle:
+      ['executive', 'summit'].includes(id)
+        ? 'double'
+        : ['tech'].includes(id)
+        ? 'dashed'
+        : ['creative'].includes(id)
+        ? 'gradient'
+        : 'solid',
+  };
+
+  const style: Partial<ResumeStyle> = {
+    ...baseDefaults,
+    ...preset.defaultStyle,
+  };
 
   if (language === 'ar' && preset.defaultStyle.arabicFontFamily) {
     style.fontFamily = preset.defaultStyle.arabicFontFamily;

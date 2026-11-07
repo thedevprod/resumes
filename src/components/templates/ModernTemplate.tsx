@@ -33,7 +33,10 @@ interface TemplateProps {
 
 export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization, language }) => {
   const { personalInfo, workExperience, education, skills, languages, projects, customSections } = content;
-  const { style, sectionOrder, customSectionTitles, hiddenSections } = customization;
+  const { style, sectionOrder: rawSectionOrder, customSectionTitles, hiddenSections } = customization;
+  const sectionOrder = rawSectionOrder && rawSectionOrder.length > 0
+    ? rawSectionOrder
+    : ['personal', 'experience', 'education', 'skills', 'projects', 'certifications', 'languages', 'volunteer', 'awards', 'publications', 'custom'];
   const dir = getDir(language);
 
   const {
@@ -249,109 +252,36 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           </div>
         );
 
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <div
-      dir={dir}
-      className={`resume-paper w-full min-h-0 h-auto grid grid-cols-12 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
-    >
-      {/* Sidebar - 4 columns (Left by default, Right when two-right-sidebar chosen) */}
-      <aside
-        className={`col-span-4 min-w-0 break-words ${
-          columnLayoutConfig.mode === 'two-right-sidebar' ? 'order-last border-s border-e-0' : 'order-first border-e'
-        } p-4 sm:p-5 flex flex-col justify-start gap-6 ${
-          isDark
-            ? 'bg-white/[0.02] border-white/10'
-            : style?.paperTone && style.paperTone !== 'white'
-            ? 'bg-black/[0.02] border-black/[0.08]'
-            : 'bg-slate-50/70 border-slate-200'
-        }`}
-        style={{
-          borderInlineEndColor: `${primaryColor}25`,
-        }}
-      >
-        {/* Avatar Photo */}
-        {showPhoto && (
-          <div className="flex justify-center mb-1">
-            <img
-              src={personalInfo.avatarUrl}
-              alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-              className={avatarStyleResult.className}
-              style={avatarStyleResult.inlineStyle}
-            />
-          </div>
-        )}
-
-        {/* Contact Details */}
-        {!isSectionHidden('personal', hiddenSections) && (
-          <div className="min-w-0 break-words">
-            <h3
-              className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className} min-w-0 break-words`}
-              style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
-            >
-              {getSectionTitle('personal', language, customSectionTitles)}
-            </h3>
-            <ul className={`space-y-2 text-xs min-w-0 break-words ${mutedColorClass}`}>
-              {personalInfo.email && (
-                <li className="flex items-center gap-2 break-all min-w-0">
-                  <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <span dir="ltr" className="break-all">{personalInfo.email}</span>
-                </li>
-              )}
-              {personalInfo.phone && (
-                <li className="flex items-center gap-2 min-w-0">
-                  <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <span dir="ltr" className="break-words">{personalInfo.phone}</span>
-                </li>
-              )}
-              {personalInfo.location && (
-                <li className="flex items-center gap-2 min-w-0">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <span className="break-words">{personalInfo.location}</span>
-                </li>
-              )}
-              {personalInfo.website && (
-                <li className="flex items-center gap-2 break-all min-w-0">
-                  <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
-                    {personalInfo.website.replace(/^https?:\/\//, '')}
-                  </a>
-                </li>
-              )}
-            </ul>
-          </div>
-        )}
-
-        {/* Skills Section */}
-        {skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) && (
-          <div data-break-id="sidebar-skills" className="resume-card resume-break-avoid min-w-0 break-words">
-            <h3
+      case 'skills':
+        if (!skills || skills.length === 0) return null;
+        return (
+          <section key="skills" data-section-key="skills" className="mb-4 resume-section min-w-0 break-words">
+            <h2
               data-break-id="header-skills"
-              className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className} min-w-0 break-words`}
-              style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
-              {showIcons && <Code2 className="w-3.5 h-3.5 shrink-0" />}
+              {showIcons && <Code2 className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
-            </h3>
-            {renderSkillItems(skills, style?.skillDisplay, primaryColor, mutedColorClass, isDark)}
-          </div>
-        )}
+            </h2>
+            <div className="mt-2 min-w-0 break-words">
+              {renderSkillItems(skills, style?.skillDisplay, primaryColor, mutedColorClass, isDark)}
+            </div>
+          </section>
+        );
 
-        {/* Languages Section */}
-        {languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) && (
-          <div data-break-id="sidebar-languages" className="resume-card resume-break-avoid min-w-0 break-words">
-            <h3
+      case 'languages':
+        if (!languages || languages.length === 0) return null;
+        return (
+          <section key="languages" data-section-key="languages" className="mb-4 resume-section min-w-0 break-words">
+            <h2
               data-break-id="header-languages"
-              className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className} min-w-0 break-words`}
-              style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
+              className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} min-w-0 break-words`}
+              style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
-              {showIcons && <Languages className="w-3.5 h-3.5 shrink-0" />}
+              {showIcons && <Languages className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
-            </h3>
+            </h2>
             <div className="space-y-2.5 text-xs min-w-0 break-words">
               {languages.map((lang) => {
                 const percent = getLanguageFillPercentage(lang);
@@ -374,16 +304,198 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                 );
               })}
             </div>
-          </div>
-        )}
-      </aside>
+          </section>
+        );
 
-      {/* Main Content - 8 columns */}
-      <main className="col-span-8 min-w-0 break-words p-4 sm:p-5 flex flex-col justify-start">
-        {/* Header: Name, Title, Summary */}
+      default:
+        return null;
+    }
+  };
+
+  const renderSidebarContent = () => (
+    <aside
+      className={`h-full min-w-0 break-words p-4 sm:p-5 flex flex-col justify-start gap-6 rounded-lg ${
+        isDark
+          ? 'bg-white/[0.02] border border-white/10'
+          : style?.paperTone && style.paperTone !== 'white'
+          ? 'bg-black/[0.02] border border-black/[0.08]'
+          : 'bg-slate-50/70 border border-slate-200'
+      }`}
+      style={{
+        borderColor: `${primaryColor}25`,
+      }}
+    >
+      {/* Avatar Photo */}
+      {showPhoto && (
+        <div className="flex justify-center mb-1">
+          <img
+            src={personalInfo.avatarUrl}
+            alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
+            className={avatarStyleResult.className}
+            style={avatarStyleResult.inlineStyle}
+          />
+        </div>
+      )}
+
+      {/* Contact Details */}
+      {!isSectionHidden('personal', hiddenSections) && (
+        <div className="min-w-0 break-words">
+          <h3
+            className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className} min-w-0 break-words`}
+            style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
+          >
+            {getSectionTitle('personal', language, customSectionTitles)}
+          </h3>
+          <ul className={`space-y-2 text-xs min-w-0 break-words ${mutedColorClass}`}>
+            {personalInfo.email && (
+              <li className="flex items-center gap-2 break-all min-w-0">
+                <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                <span dir="ltr" className="break-all">{personalInfo.email}</span>
+              </li>
+            )}
+            {personalInfo.phone && (
+              <li className="flex items-center gap-2 min-w-0">
+                <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                <span dir="ltr" className="break-words">{personalInfo.phone}</span>
+              </li>
+            )}
+            {personalInfo.location && (
+              <li className="flex items-center gap-2 min-w-0">
+                <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                <span className="break-words">{personalInfo.location}</span>
+              </li>
+            )}
+            {personalInfo.website && (
+              <li className="flex items-center gap-2 break-all min-w-0">
+                <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
+                  {personalInfo.website.replace(/^https?:\/\//, '')}
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {/* Skills Section */}
+      {skills && skills.length > 0 && !isSectionHidden('skills', hiddenSections) && (
+        <div data-break-id="sidebar-skills" className="resume-card resume-break-avoid min-w-0 break-words">
+          <h3
+            data-break-id="header-skills"
+            className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className} min-w-0 break-words`}
+            style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
+          >
+            {showIcons && <Code2 className="w-3.5 h-3.5 shrink-0" />}
+            <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
+          </h3>
+          {renderSkillItems(skills, style?.skillDisplay, primaryColor, mutedColorClass, isDark)}
+        </div>
+      )}
+
+      {/* Languages Section */}
+      {languages && languages.length > 0 && !isSectionHidden('languages', hiddenSections) && (
+        <div data-break-id="sidebar-languages" className="resume-card resume-break-avoid min-w-0 break-words">
+          <h3
+            data-break-id="header-languages"
+            className={`resume-section-header text-xs font-black uppercase tracking-wider ${headerStyleResult.className} min-w-0 break-words`}
+            style={{ ...headerStyleResult.inlineStyle, borderColor: `${primaryColor}30` }}
+          >
+            {showIcons && <Languages className="w-3.5 h-3.5 shrink-0" />}
+            <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
+          </h3>
+          <div className="space-y-2.5 text-xs min-w-0 break-words">
+            {languages.map((lang) => {
+              const percent = getLanguageFillPercentage(lang);
+              return (
+                <div key={lang.id} className="space-y-1 min-w-0">
+                  <div className="flex justify-between items-baseline min-w-0">
+                    <span className={`font-semibold min-w-0 break-words ${bodyColorClass}`}>{lang.name}</span>
+                    <span className={`text-[10px] font-medium shrink-0 ${mutedColorClass}`}>{lang.proficiency}</span>
+                  </div>
+                  <div className={`w-full rounded-full h-1.5 overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${percent}%`,
+                        backgroundColor: primaryColor,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+
+  const renderMainHeader = () => (
+    <header
+      data-break-id="header-main"
+      className={`mb-5 pb-4 border-b ${borderRuleColor} min-w-0 break-words ${
+        style?.headerLayout === 'centered'
+          ? 'text-center'
+          : style?.headerLayout === 'banner'
+          ? 'p-5 rounded-2xl text-white shadow-sm'
+          : ''
+      }`}
+      style={
+        style?.headerLayout === 'banner'
+          ? { backgroundColor: primaryColor }
+          : undefined
+      }
+    >
+      {style?.headerLayout === 'split' ? (
+        <div className="flex flex-wrap justify-between items-baseline gap-2 min-w-0">
+          <h1 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${headingColorClass}`} style={nameInlineStyle}>
+            {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
+          </h1>
+          <p className="text-sm sm:text-base font-bold break-words" style={{ color: primaryColor }}>
+            {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
+          </p>
+        </div>
+      ) : (
+        <>
+          <h1
+            className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${
+              style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
+            }`}
+            style={nameInlineStyle}
+          >
+            {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
+          </h1>
+          <p
+            className={`text-sm sm:text-base font-bold mt-1 break-words ${
+              style?.headerLayout === 'banner' ? 'text-white/90' : ''
+            }`}
+            style={style?.headerLayout === 'banner' ? undefined : { color: primaryColor }}
+          >
+            {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
+          </p>
+        </>
+      )}
+      {personalInfo.summary && (
+        <p
+          className={`mt-3 whitespace-pre-line break-words leading-relaxed ${style?.headerLayout === 'banner' ? 'text-white/90' : bodyColorClass} ${baseTextSize}`}
+          style={baseInlineStyle}
+        >
+          {personalInfo.summary}
+        </p>
+      )}
+    </header>
+  );
+
+  // Single Column Mode: Full word layout parity
+  if (columnLayoutConfig.mode === 'single') {
+    return (
+      <div
+        dir={dir}
+        className={`resume-paper w-full min-h-0 h-auto space-y-5 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
+      >
         <header
           data-break-id="header-main"
-          className={`mb-5 pb-4 border-b ${borderRuleColor} min-w-0 break-words ${
+          className={`pb-4 border-b ${borderRuleColor} min-w-0 break-words ${
             style?.headerLayout === 'centered'
               ? 'text-center'
               : style?.headerLayout === 'banner'
@@ -396,17 +508,18 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
               : undefined
           }
         >
-          {style?.headerLayout === 'split' ? (
-            <div className="flex flex-wrap justify-between items-baseline gap-2 min-w-0">
-              <h1 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${headingColorClass}`} style={nameInlineStyle}>
-                {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
-              </h1>
-              <p className="text-sm sm:text-base font-bold break-words" style={{ color: primaryColor }}>
-                {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
-              </p>
-            </div>
-          ) : (
-            <>
+          <div className={`flex ${style?.headerLayout === 'centered' ? 'flex-col items-center' : 'items-center gap-5'} min-w-0`}>
+            {showPhoto && (
+              <div className="shrink-0 mb-2">
+                <img
+                  src={personalInfo.avatarUrl}
+                  alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
+                  className={avatarStyleResult.className}
+                  style={avatarStyleResult.inlineStyle}
+                />
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
               <h1
                 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${
                   style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
@@ -423,8 +536,36 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
               >
                 {personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title')}
               </p>
-            </>
-          )}
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                {personalInfo.email && (
+                  <span className="flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <span dir="ltr" className="break-all">{personalInfo.email}</span>
+                  </span>
+                )}
+                {personalInfo.phone && (
+                  <span className="flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <span dir="ltr">{personalInfo.phone}</span>
+                  </span>
+                )}
+                {personalInfo.location && (
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <span>{personalInfo.location}</span>
+                  </span>
+                )}
+                {personalInfo.website && (
+                  <span className="flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
+                    <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline">
+                      {personalInfo.website.replace(/^https?:\/\//, '')}
+                    </a>
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
           {personalInfo.summary && (
             <p
               className={`mt-3 whitespace-pre-line break-words leading-relaxed ${style?.headerLayout === 'banner' ? 'text-white/90' : bodyColorClass} ${baseTextSize}`}
@@ -435,42 +576,71 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           )}
         </header>
 
-        {/* Dynamic Reordered Sections with Column Support */}
-        {columnLayoutConfig.mode === 'two-equal' ? (
-          (() => {
-            const mainKeys = sectionOrder.filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages');
-            const { leftSections, rightSections } = splitSectionsForColumns(mainKeys, 'two-equal');
-            return (
-              <div className={`grid grid-cols-2 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
-                <div className="space-y-4 min-w-0">
-                  {leftSections.map((key) => (
-                    <React.Fragment key={key}>
-                      {renderSection(key)}
-                    </React.Fragment>
-                  ))}
-                </div>
-                <div className={`space-y-4 min-w-0 ${columnLayoutConfig.divider !== 'none' ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
-                  {rightSections.map((key) => (
-                    <React.Fragment key={key}>
-                      {renderSection(key)}
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-            );
-          })()
+        <div className="space-y-4 min-w-0 break-words">
+          {sectionOrder
+            .filter((k) => k !== 'personal')
+            .map((k) => (
+              <React.Fragment key={k}>
+                {renderSection(k)}
+              </React.Fragment>
+            ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Multi-Column Layouts (two-left-sidebar, two-right-sidebar, two-equal)
+  const isLeftSidebar = columnLayoutConfig.mode === 'two-left-sidebar';
+  const isEqual = columnLayoutConfig.mode === 'two-equal';
+
+  const leftSpan = isEqual ? 'col-span-6' : isLeftSidebar ? 'col-span-4' : 'col-span-8';
+  const rightSpan = isEqual ? 'col-span-6' : isLeftSidebar ? 'col-span-8' : 'col-span-4';
+  const mainSections = sectionOrder.filter((k) => k !== 'personal' && k !== 'skills' && k !== 'languages');
+
+  return (
+    <div
+      dir={dir}
+      className={`resume-paper w-full min-h-0 h-auto grid grid-cols-12 ${columnLayoutConfig.gapClass} min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
+    >
+      <div className={`${leftSpan} min-w-0`}>
+        {isLeftSidebar || isEqual ? (
+          renderSidebarContent()
         ) : (
-          <div className="space-y-4 min-w-0 break-words">
-            {sectionOrder
-              .filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages')
-              .map((key) => (
-                <React.Fragment key={key}>
-                  {renderSection(key)}
+          <main className="min-w-0 break-words flex flex-col justify-start">
+            {renderMainHeader()}
+            <div className="space-y-4 min-w-0 break-words">
+              {mainSections.map((k) => (
+                <React.Fragment key={k}>
+                  {renderSection(k)}
                 </React.Fragment>
               ))}
-          </div>
+            </div>
+          </main>
         )}
-      </main>
+      </div>
+
+      <div
+        className={`${rightSpan} min-w-0 ${
+          columnLayoutConfig.divider !== 'none'
+            ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}`
+            : ''
+        }`}
+      >
+        {isLeftSidebar || isEqual ? (
+          <main className="min-w-0 break-words flex flex-col justify-start">
+            {renderMainHeader()}
+            <div className="space-y-4 min-w-0 break-words">
+              {mainSections.map((k) => (
+                <React.Fragment key={k}>
+                  {renderSection(k)}
+                </React.Fragment>
+              ))}
+            </div>
+          </main>
+        ) : (
+          renderSidebarContent()
+        )}
+      </div>
     </div>
   );
 };

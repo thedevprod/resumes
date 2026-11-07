@@ -68,7 +68,7 @@ async function runVerification() {
           templateId={id}
         />
       );
-      if (!enHtml.includes('Alexander Wright') && !enHtml.includes('Senior Full-Stack')) {
+      if (!enHtml.includes(sampleResumes.en.content.personalInfo.fullName)) {
         throw new Error(`EN render missing key content strings for template "${id}"`);
       }
 
@@ -134,7 +134,7 @@ async function runVerification() {
           templateId={legacyId}
         />
       );
-      if (!legacyHtml.includes('Alexander Wright')) {
+      if (!legacyHtml.includes(sampleResumes.en.content.personalInfo.fullName)) {
         throw new Error(`Legacy alias ${legacyId} failed to render candidate name.`);
       }
       legacyPassed++;

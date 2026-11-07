@@ -4,7 +4,7 @@ import { getDb } from '@/lib/db';
 import { resumes } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { EditorInitializer } from '@/components/editor/EditorInitializer';
-import { sampleResumes, getSamplePersona, defaultCustomization } from '@/lib/data/sampleResumes';
+import { sampleResumes, getSamplePersona, getNextAlternatingGender, defaultCustomization } from '@/lib/data/sampleResumes';
 import { ResumeLanguage, TemplateId } from '@/lib/types/resume';
 
 interface Props {
@@ -21,7 +21,7 @@ export default async function EditorPage({ params, searchParams }: Props) {
   if (id === 'guest' || session?.user?.isGuest) {
     const selectedLang: ResumeLanguage = (lang as ResumeLanguage) || 'en';
     const selectedTemplate: TemplateId = (template as TemplateId) || 'modern';
-    const sample = getSamplePersona(selectedLang, 'female');
+    const sample = getSamplePersona(selectedLang, getNextAlternatingGender());
 
     const guestResume: any = {
       id: 'guest',

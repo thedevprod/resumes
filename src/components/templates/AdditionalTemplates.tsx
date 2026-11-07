@@ -1250,49 +1250,70 @@ export function AdditionalTemplate({
           </div>
         )}
 
-      {/* Layout Columns */}
-      {columnLayoutConfig.isMultiColumn && !hasSideContent ? (
+      {/* Layout Columns: Word Columns Parity with Complete User Control */}
+      {columnLayoutConfig.mode === 'single' ? (
+        // Single Column: Always respect single column even if template naturally had side content
+        <main className="w-full min-w-0 space-y-4">
+          {orderedSections.map(renderSection)}
+        </main>
+      ) : (
+        // Multi-Column Layouts (two-left-sidebar, two-right-sidebar, two-equal)
         (() => {
-          const { leftSections, rightSections } = splitSectionsForColumns(orderedSections, columnLayoutConfig.mode);
           const isLeftSidebar = columnLayoutConfig.mode === 'two-left-sidebar';
           const isRightSidebar = columnLayoutConfig.mode === 'two-right-sidebar';
-          const leftSpan = isLeftSidebar ? 'col-span-4' : isRightSidebar ? 'col-span-8' : 'col-span-6';
-          const rightSpan = isLeftSidebar ? 'col-span-8' : isRightSidebar ? 'col-span-4' : 'col-span-6';
+          const isEqual = columnLayoutConfig.mode === 'two-equal';
+
+          let leftList: string[] = [];
+          let rightList: string[] = [];
+
+          if (isEqual) {
+            const split = splitSectionsForColumns(orderedSections, 'two-equal');
+            leftList = split.leftSections;
+            rightList = split.rightSections;
+          } else if (isLeftSidebar) {
+            // Sidebar on Left: 4 cols on Left, 8 cols on Right
+            if (hasSideContent) {
+              leftList = sideSections;
+              rightList = mainSections;
+            } else {
+              const split = splitSectionsForColumns(orderedSections, 'two-left-sidebar');
+              leftList = split.leftSections;
+              rightList = split.rightSections;
+            }
+          } else {
+            // isRightSidebar: Main on Left (8 cols), Sidebar on Right (4 cols)
+            if (hasSideContent) {
+              leftList = mainSections;
+              rightList = sideSections;
+            } else {
+              const split = splitSectionsForColumns(orderedSections, 'two-right-sidebar');
+              leftList = split.leftSections;
+              rightList = split.rightSections;
+            }
+          }
+
+          const leftSpan = isEqual ? 'col-span-6' : isLeftSidebar ? 'col-span-4' : 'col-span-8';
+          const rightSpan = isEqual ? 'col-span-6' : isLeftSidebar ? 'col-span-8' : 'col-span-4';
+          const leftIsSidebar = isLeftSidebar && hasSideContent;
+          const rightIsSidebar = isRightSidebar && hasSideContent;
 
           return (
             <div className={`grid grid-cols-12 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
-              <div className={`${leftSpan} min-w-0 space-y-4`}>
-                {leftSections.map(renderSection)}
+              <div className={`${leftSpan} min-w-0 space-y-4 ${leftIsSidebar ? `${sidebarClass} ${borderRuleColor}` : ''}`}>
+                {leftList.map(renderSection)}
               </div>
-              <div className={`${rightSpan} min-w-0 space-y-4 ${columnLayoutConfig.divider !== 'none' ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
-                {rightSections.map(renderSection)}
+              <div
+                className={`${rightSpan} min-w-0 space-y-4 ${rightIsSidebar ? `${sidebarClass} ${borderRuleColor}` : ''} ${
+                  columnLayoutConfig.divider !== 'none'
+                    ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}`
+                    : ''
+                }`}
+              >
+                {rightList.map(renderSection)}
               </div>
             </div>
           );
         })()
-      ) : hasSideContent ? (
-        config.invertSidebar ? (
-          // Inverted Layout (e.g. Orbit, Nexus, Quantum): Main 8 cols on Left, Sidebar 4 cols on Right
-          <div className="grid grid-cols-12 gap-6 min-w-0">
-            <main className="col-span-8 min-w-0 space-y-4">{mainSections.map(renderSection)}</main>
-            <aside className={`col-span-4 min-w-0 ${sidebarClass} ${borderRuleColor}`}>
-              {sideSections.map(renderSection)}
-            </aside>
-          </div>
-        ) : (
-          // Standard Two-Column Layout: Sidebar 4 cols on Left, Main 8 cols on Right
-          <div className="grid grid-cols-12 gap-6 min-w-0">
-            <aside className={`col-span-4 min-w-0 ${sidebarClass} ${borderRuleColor}`}>
-              {sideSections.map(renderSection)}
-            </aside>
-            <main className="col-span-8 min-w-0 space-y-4">{mainSections.map(renderSection)}</main>
-          </div>
-        )
-      ) : (
-        // Single Column Layout (or fallback when sideSections is empty)
-        <main className="w-full min-w-0 space-y-4">
-          {orderedSections.map(renderSection)}
-        </main>
       )}
     </div>
   );

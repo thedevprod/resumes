@@ -7,7 +7,7 @@ import { PhotoShape, AvatarFilter } from '@/lib/types/resume';
 import { Upload, User, Loader2, Sparkles, X, Sliders } from 'lucide-react';
 
 export const PersonalInfoForm: React.FC = () => {
-  const { content, updatePersonalInfo, uiLanguage, customization, updateStyle, loadPersona, personaGender } = useResumeStore();
+  const { content, updatePersonalInfo, uiLanguage, customization, updateStyle } = useResumeStore();
   const { personalInfo } = content;
   const t = translations[uiLanguage];
   const [isUploading, setIsUploading] = useState(false);
@@ -96,31 +96,6 @@ export const PersonalInfoForm: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
             )}
-          </div>
-          <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
-            <span className="text-[10px] text-slate-400 font-medium">Sample photos:</span>
-            <button
-              type="button"
-              onClick={() => updatePersonalInfo({ avatarUrl: '/women.webp' })}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
-                personalInfo.avatarUrl === '/women.webp'
-                  ? 'bg-purple-100 text-purple-700 border-purple-300'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              👩 Woman
-            </button>
-            <button
-              type="button"
-              onClick={() => updatePersonalInfo({ avatarUrl: '/men.webp' })}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
-                personalInfo.avatarUrl === '/men.webp'
-                  ? 'bg-blue-100 text-blue-700 border-blue-300'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              👨 Man
-            </button>
           </div>
           <p className="text-[11px] text-slate-500">
             JPG, PNG or WebP (max 2MB). Only necessary data, deleted upon account request.

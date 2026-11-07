@@ -242,37 +242,38 @@ export function getBulletSymbol(bulletStyle?: string): string {
   }
 }
 
-export function splitSectionsForColumns(sectionKeys: string[], mode: PageColumns = 'single') {
-  if (mode === 'single' || sectionKeys.length <= 1) {
-    return { leftSections: sectionKeys, rightSections: [] as string[] };
+export function splitSectionsForColumns(sectionKeys: string[] = [], mode: PageColumns = 'single') {
+  const safeKeys = Array.isArray(sectionKeys) ? sectionKeys : [];
+  if (mode === 'single' || safeKeys.length <= 1) {
+    return { leftSections: safeKeys, rightSections: [] as string[] };
   }
 
   if (mode === 'two-left-sidebar') {
     // Left column takes compact metadata (personal, skills, languages), right takes heavier content
     const sideKeys = ['personal', 'skills', 'languages'];
-    const left = sectionKeys.filter((k) => sideKeys.includes(k));
-    const right = sectionKeys.filter((k) => !sideKeys.includes(k));
+    const left = safeKeys.filter((k) => sideKeys.includes(k));
+    const right = safeKeys.filter((k) => !sideKeys.includes(k));
     return {
-      leftSections: left.length > 0 ? left : sectionKeys.slice(0, 2),
-      rightSections: right.length > 0 ? right : sectionKeys.slice(2),
+      leftSections: left.length > 0 ? left : safeKeys.slice(0, 2),
+      rightSections: right.length > 0 ? right : safeKeys.slice(2),
     };
   }
 
   if (mode === 'two-right-sidebar') {
     const sideKeys = ['personal', 'skills', 'languages'];
-    const right = sectionKeys.filter((k) => sideKeys.includes(k));
-    const left = sectionKeys.filter((k) => !sideKeys.includes(k));
+    const right = safeKeys.filter((k) => sideKeys.includes(k));
+    const left = safeKeys.filter((k) => !sideKeys.includes(k));
     return {
-      leftSections: left.length > 0 ? left : sectionKeys.slice(0, Math.ceil(sectionKeys.length / 2)),
-      rightSections: right.length > 0 ? right : sectionKeys.slice(Math.ceil(sectionKeys.length / 2)),
+      leftSections: left.length > 0 ? left : safeKeys.slice(0, Math.ceil(safeKeys.length / 2)),
+      rightSections: right.length > 0 ? right : safeKeys.slice(Math.ceil(safeKeys.length / 2)),
     };
   }
 
   // mode === 'two-equal': Balanced split across items
-  const mid = Math.ceil(sectionKeys.length / 2);
+  const mid = Math.ceil(safeKeys.length / 2);
   return {
-    leftSections: sectionKeys.slice(0, mid),
-    rightSections: sectionKeys.slice(mid),
+    leftSections: safeKeys.slice(0, mid),
+    rightSections: safeKeys.slice(mid),
   };
 }
 
