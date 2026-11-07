@@ -116,10 +116,13 @@ export type MasterTemplateVariant =
   | 'heritage_diplomat'
   | 'startup_founder';
 
-interface TemplateProps {
+export interface TemplateProps {
   content: ResumeContent;
   customization: ResumeCustomization;
   language: ResumeLanguage;
+  pageSections?: string[];
+  pageNumber?: number;
+  showHeader?: boolean;
 }
 
 interface VariantConfig {
@@ -875,6 +878,9 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
   customization,
   language,
   variant,
+  pageSections,
+  pageNumber = 1,
+  showHeader = pageNumber === 1,
 }) => {
   const config = masterVariants[variant] || masterVariants.harvard_ats;
   const { personalInfo, workExperience, education, skills, languages, projects, customSections } =
@@ -1021,7 +1027,11 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
           'custom',
         ];
 
-  const orderedSections = sectionOrder.filter((k) => k !== 'personal');
+  const allOrderedSections = sectionOrder.filter((k) => k !== 'personal');
+  const orderedSections =
+    pageSections && pageSections.length > 0
+      ? pageSections.filter((k) => k !== 'personal')
+      : allOrderedSections;
 
   const name = personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name');
   const title = personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title');
@@ -1506,8 +1516,12 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
       className={`resume-paper w-full min-h-0 h-auto min-w-0 break-words ${sanitizedShell} bg-transparent ${
         isDark ? 'text-slate-100' : 'text-slate-900'
       }`}
+      style={{
+        lineHeight: theme.textSizes.baseInlineStyle.lineHeight,
+        '--line-height': theme.textSizes.baseInlineStyle.lineHeight,
+      } as React.CSSProperties}
     >
-      {headerContent}
+      {showHeader && headerContent}
 
       {/* Page Columns Architecture with Full Studio Suite Control */}
       {(() => {
@@ -1543,23 +1557,31 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
         // Multi-Column Flow Mode (Newspaper / Magazine continuous column flow within page)
         if (columnLayoutConfig.flowMode === 'continuous-flow') {
           const flowItems = orderedSections.filter((k) => !fullSections.includes(k));
-          const colRuleColor = isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1';
+          const numCols = columnLayoutConfig.colCount || 2;
+          const chunkSize = Math.ceil(flowItems.length / numCols);
           return (
             <div className="w-full min-w-0">
               {fullContent}
               <div
-                className="resume-column-flow-container w-full min-w-0 break-words"
-                style={{
-                  columnCount: columnLayoutConfig.colCount || 2,
-                  columnGap: `${columnLayoutConfig.gapPx}px`,
-                  columnRule:
-                    columnLayoutConfig.divider !== 'none'
-                      ? `1px ${columnLayoutConfig.divider} ${colRuleColor}`
-                      : undefined,
-                  columnFill: 'auto',
-                }}
+                className={`grid ${columnLayoutConfig.gapClass} min-w-0 break-words`}
+                style={{ gridTemplateColumns: columnLayoutConfig.gridTemplateColumns }}
               >
-                {flowItems.map(renderSection)}
+                {Array.from({ length: numCols }).map((_, cIdx) => {
+                  const items = flowItems.slice(cIdx * chunkSize, (cIdx + 1) * chunkSize);
+                  return (
+                    <div
+                      key={cIdx}
+                      className={`min-w-0 flex flex-col ${
+                        cIdx > 0 && columnLayoutConfig.divider !== 'none'
+                          ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}`
+                          : ''
+                      }`}
+                      style={{ gap: `${sectionGapPx}px` }}
+                    >
+                      {items.map(renderSection)}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );

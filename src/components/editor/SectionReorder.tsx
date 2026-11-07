@@ -240,32 +240,30 @@ export const SectionReorder: React.FC = () => {
           </div>
         )}
 
-        {/* Page Mover Controls (Shown when document has multiple pages) */}
-        {pageCount > 1 && (
-          <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
-            <span className="text-slate-400 font-medium">Page:</span>
-            <div className="flex items-center gap-1">
-              {Array.from({ length: Math.min(5, Math.max(2, pageCount)) }).map((_, pIdx) => {
-                const pageNum = pIdx + 1;
-                const active = currentSectionPage === pageNum;
-                return (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => setSectionPage(sectionKey, pageNum)}
-                    className={`px-2 py-0.5 rounded font-bold border transition-all cursor-pointer ${
-                      active
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    Page {pageNum}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Page Mover Controls: Allows instant assignment to Page 1, Page 2, or Page 3 */}
+        <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
+          <span className="text-slate-400 font-medium">Page:</span>
+          <div className="flex items-center gap-1">
+            {Array.from({ length: Math.min(4, Math.max(2, pageCount)) }).map((_, pIdx) => {
+              const pageNum = pIdx + 1;
+              const active = currentSectionPage === pageNum;
+              return (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => setSectionPage(sectionKey, pageNum)}
+                  className={`px-2 py-0.5 rounded font-bold border transition-all cursor-pointer ${
+                    active
+                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  Page {pageNum}
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
       </div>
     );
   };

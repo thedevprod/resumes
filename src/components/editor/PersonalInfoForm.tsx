@@ -3,29 +3,18 @@
 import React, { useRef, useState } from 'react';
 import { useResumeStore } from '@/lib/store/useResumeStore';
 import { translations } from '@/lib/i18n/translations';
-import { PhotoShape, AvatarFilter, PersonalInfoLayout, PersonalInfoDirection } from '@/lib/types/resume';
+import { AvatarFilter } from '@/lib/types/resume';
 import {
   Upload,
   User,
   Loader2,
   X,
-  Sliders,
   Crop,
-  Layers,
-  AlignLeft,
-  AlignCenter,
-  Split,
-  Maximize2,
-  RotateCw,
-  Eye,
-  EyeOff,
-  Sparkles,
-  ArrowLeftRight,
 } from 'lucide-react';
 import { ImageCropModal } from './ImageCropModal';
 
 export const PersonalInfoForm: React.FC = () => {
-  const { content, updatePersonalInfo, uiLanguage, customization, updateStyle } = useResumeStore();
+  const { content, updatePersonalInfo, uiLanguage, customization } = useResumeStore();
   const { personalInfo } = content;
   const t = translations[uiLanguage];
   const [isUploading, setIsUploading] = useState(false);
@@ -34,7 +23,6 @@ export const PersonalInfoForm: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const style = customization.style || {};
-  const isPhotoHidden = style.photoShape === 'hidden';
   const hasPhoto = Boolean(personalInfo.avatarUrl);
 
   const getFilterCss = (flt?: string): string | undefined => {
@@ -70,18 +58,11 @@ export const PersonalInfoForm: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleCropApply = async (croppedDataUrl: string, selectedFilter: AvatarFilter) => {
+  const handleCropApply = async (croppedDataUrl: string, _selectedFilter: AvatarFilter) => {
     updatePersonalInfo({ avatarUrl: croppedDataUrl });
-    updateStyle({
-      // Filter is baked directly into the croppedDataUrl pixels via canvas
-      avatarFilter: 'none',
-      // If photo was previously hidden, unhide it automatically when user applies an image
-      photoShape: isPhotoHidden ? 'circle' : (style.photoShape || 'circle'),
-    });
 
     // Also attempt remote upload in background if user is authenticated
     try {
-      // Convert base64 Data URL to Blob
       const fetchRes = await fetch(croppedDataUrl);
       const blob = await fetchRes.blob();
       const formData = new FormData();
@@ -97,127 +78,21 @@ export const PersonalInfoForm: React.FC = () => {
             updatePersonalInfo({ avatarUrl: data.url });
           }
         })
-        .catch(() => { });
-    } catch { }
+        .catch(() => {});
+    } catch {}
   };
 
   return (
     <div className="space-y-5">
-      {/* 1. Header Layout & Text Direction Studio Controls */}
-      <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl space-y-3.5 shadow-2xs">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-blue-600" />
-            <span>Personal Information Layout & Direction</span>
-          </span>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 capitalize">
-            {style.personalInfoLayout || style.headerLayout || 'classic'}
-          </span>
-        </div>
-
-        {/* Layout Presets */}
-        <div className="space-y-1.5">
-          <span className="text-[11px] font-bold text-slate-600 block">Header Presentation Layout</span>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
-            {[
-              { id: 'classic', label: 'Classic', sub: 'Photo + Title', icon: <AlignLeft className="w-3.5 h-3.5" /> },
-              { id: 'split', label: 'Split', sub: 'Name & Contact', icon: <Split className="w-3.5 h-3.5" /> },
-              { id: 'centered', label: 'Centered', sub: 'Balanced Axis', icon: <AlignCenter className="w-3.5 h-3.5" /> },
-              { id: 'banner', label: 'Banner', sub: 'High Contrast', icon: <Maximize2 className="w-3.5 h-3.5" /> },
-              { id: 'compact-inline', label: 'Compact', sub: '1-Line Flow', icon: <Sliders className="w-3.5 h-3.5" /> },
-            ].map((layout) => {
-              const activeLayout = style.personalInfoLayout || style.headerLayout || 'classic';
-              const isSelected = activeLayout === layout.id;
-              return (
-                <button
-                  key={layout.id}
-                  type="button"
-                  onClick={() =>
-                    updateStyle({
-                      personalInfoLayout: layout.id as PersonalInfoLayout,
-                      headerLayout: (layout.id === 'compact-inline' ? 'classic' : layout.id) as any,
-                    })
-                  }
-                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${isSelected
-                      ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                    }`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <span className={isSelected ? 'text-blue-600' : 'text-slate-400'}>{layout.icon}</span>
-                    <span className="text-[11px] font-bold leading-tight">{layout.label}</span>
-                  </div>
-                  <span className="text-[9px] text-slate-400 mt-1">{layout.sub}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Text Direction Controls */}
-        <div className="pt-2.5 border-t border-slate-200/80 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <ArrowLeftRight className="w-3.5 h-3.5 text-slate-500" />
-            <span className="text-[11px] font-bold text-slate-700">Text Reading Direction</span>
-          </div>
-          <div className="grid grid-cols-3 gap-1 text-[11px] font-bold">
-            {[
-              { id: 'auto', label: 'Auto (Lang)' },
-              { id: 'ltr', label: 'LTR (Left)' },
-              { id: 'rtl', label: 'RTL (Right)' },
-            ].map((d) => {
-              const isSelected = (style.personalInfoDirection || 'auto') === d.id;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => updateStyle({ personalInfoDirection: d.id as PersonalInfoDirection })}
-                  className={`px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${isSelected
-                      ? 'border-blue-600 bg-blue-600 text-white font-black shadow-2xs'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                    }`}
-                >
-                  {d.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Avatar Studio & Image Uploader */}
-      <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <User className="w-3.5 h-3.5 text-blue-600" />
-            <span>Profile Photo & Avatar Studio</span>
-          </span>
-          {hasPhoto && (
-            <button
-              type="button"
-              onClick={() =>
-                updateStyle({
-                  photoShape: isPhotoHidden ? 'circle' : 'hidden',
-                })
-              }
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer flex items-center gap-1 ${isPhotoHidden
-                  ? 'border-amber-300 bg-amber-50 text-amber-800'
-                  : 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                }`}
-            >
-              {isPhotoHidden ? <EyeOff className="w-3 h-3 text-amber-600" /> : <Eye className="w-3 h-3 text-emerald-600" />}
-              <span>{isPhotoHidden ? 'Photo Hidden (Layout Fills)' : 'Photo Visible'}</span>
-            </button>
-          )}
-        </div>
-
+      {/* Profile Photo Management (Strictly Content Focused) */}
+      <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl">
         <div className="flex items-center gap-4">
           <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-slate-200 border-2 border-slate-300 shrink-0 flex items-center justify-center shadow-xs">
             {hasPhoto ? (
               <img
                 src={personalInfo.avatarUrl}
                 alt={personalInfo.fullName ? `${personalInfo.fullName} resume profile photo` : 'Candidate resume profile photo'}
-                className={`w-full h-full object-cover ${isPhotoHidden ? 'opacity-40 grayscale' : ''}`}
+                className="w-full h-full object-cover"
                 style={activeFilterCss ? { filter: activeFilterCss } : undefined}
               />
             ) : (
@@ -226,11 +101,6 @@ export const PersonalInfoForm: React.FC = () => {
             {isUploading && (
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                 <Loader2 className="w-5 h-5 text-white animate-spin" />
-              </div>
-            )}
-            {isPhotoHidden && hasPhoto && (
-              <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-[9px] font-bold text-white uppercase text-center px-1">
-                Hidden
               </div>
             )}
           </div>
@@ -282,95 +152,13 @@ export const PersonalInfoForm: React.FC = () => {
               )}
             </div>
             <p className="text-[11px] text-slate-500">
-              JPG, PNG or WebP. Photo can be added, cropped, or hidden at any time without losing position.
+              JPG, PNG or WebP. Photo framing, shape, scale and filters are customized in the <strong>Design</strong> tab.
             </p>
           </div>
         </div>
-
-        {/* Avatar Shape & 10 Pro Filters Quick Strip */}
-        {hasPhoto && (
-          <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Photo Shapes */}
-              <div className="space-y-1">
-                <span className="text-[11px] font-bold text-slate-600 block">Photo Frame Shape</span>
-                <div className="grid grid-cols-4 gap-1 text-xs">
-                  {[
-                    { id: 'circle', label: 'Circle' },
-                    { id: 'rounded', label: 'Rounded' },
-                    { id: 'square', label: 'Square' },
-                    { id: 'hidden', label: 'Hidden' },
-                  ].map((ps) => (
-                    <button
-                      key={ps.id}
-                      type="button"
-                      onClick={() => updateStyle({ photoShape: ps.id as PhotoShape })}
-                      className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${(style.photoShape || 'circle') === ps.id
-                          ? 'border-blue-600 bg-blue-600 text-white shadow-2xs font-black'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                        }`}
-                    >
-                      {ps.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Photo Size Slider */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-slate-600">Avatar Scale Size</span>
-                  <span className="font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">
-                    {style.customAvatarSizePx || (style.avatarSize === 'sm' ? 64 : style.avatarSize === 'lg' ? 112 : 88)}px
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="48"
-                  max="160"
-                  step="4"
-                  value={style.customAvatarSizePx || (style.avatarSize === 'sm' ? 64 : style.avatarSize === 'lg' ? 112 : 88)}
-                  onChange={(e) => updateStyle({ customAvatarSizePx: parseInt(e.target.value, 10) })}
-                  className="w-full accent-blue-600 cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Quick 10 Filters Strip */}
-            <div className="space-y-1 pt-1">
-              <span className="text-[11px] font-bold text-slate-600 block">10 Pro Color & Lighting Filters</span>
-              <div className="grid grid-cols-5 gap-1 text-[10px]">
-                {[
-                  { id: 'none', label: 'Natural' },
-                  { id: 'grayscale', label: 'B & W' },
-                  { id: 'warm', label: 'Warm' },
-                  { id: 'cool', label: 'Cool' },
-                  { id: 'contrast', label: 'Crisp' },
-                  { id: 'sepia', label: 'Sepia' },
-                  { id: 'vintage', label: 'Vintage' },
-                  { id: 'dramatic', label: 'Dramatic' },
-                  { id: 'noir', label: 'Noir' },
-                  { id: 'vivid', label: 'Vivid' },
-                ].map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => updateStyle({ avatarFilter: f.id as AvatarFilter })}
-                    className={`py-1 text-center rounded-md border font-bold transition-all cursor-pointer ${(style.avatarFilter || 'none') === f.id
-                        ? 'border-blue-600 bg-blue-100 text-blue-900 font-black ring-1 ring-blue-500/20'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                      }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* 3. Text Fields (Full Name, Title, Contact Info) */}
+      {/* Content Form Fields */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
           <label htmlFor="field-fullname" className="block text-xs font-bold text-slate-700 mb-1">

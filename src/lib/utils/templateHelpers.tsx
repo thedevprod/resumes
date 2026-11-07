@@ -286,15 +286,23 @@ export function getColumnLayoutConfig(style?: ResumeStyle) {
 
 export function getBulletSymbol(bulletStyle?: string): string {
   switch (bulletStyle) {
+    case 'none':
+      return '';
     case 'dash':
+    case 'hyphen':
       return '—';
     case 'square':
       return '▪';
     case 'chevron':
       return '›';
     case 'arrow':
-      return '→';
+      return '▸';
+    case 'diamond':
+      return '◆';
+    case 'star':
+      return '★';
     case 'disc':
+    case 'bullet':
     default:
       return '•';
   }
@@ -443,10 +451,14 @@ export function splitSectionsForColumns(
  */
 export function formatDescriptionBullets(text?: string, bulletStyle?: string): string {
   if (!text) return '';
+  if (bulletStyle === 'none') {
+    // Strip leading bullet symbols and leading bullet spaces completely
+    return text.replace(/^[ \t]*[•\-\*⁃–—▪›→▸◆★][ \t]*/gm, '');
+  }
   const symbol = getBulletSymbol(bulletStyle);
-  if (symbol === '•') return text;
-  // Replace leading bullets (•, -, *, ⁃) at line starts with chosen symbol
-  return text.replace(/^([ \t]*)[•\-\*⁃][ \t]+/gm, `$1${symbol} `);
+  if (symbol === '•' && (!bulletStyle || bulletStyle === 'disc' || bulletStyle === 'bullet')) return text;
+  // Replace leading bullets (•, -, *, ⁃, etc.) at line starts with chosen symbol
+  return text.replace(/^([ \t]*)[•\-\*⁃–—▪›→▸◆★][ \t]+/gm, `$1${symbol} `);
 }
 
 export function getAvatarStyles(style?: ResumeStyle, defaultPrimaryColor = '#1e40af') {
@@ -814,6 +826,13 @@ export function getCardClasses(
   paperTone = 'white',
   cardRadius?: string
 ) {
+  if (cardStyle === 'none') {
+    return 'bg-transparent border-0 shadow-none p-0';
+  }
+
+  const normalizedCardStyle =
+    cardStyle === 'flat-minimal' ? 'flat' : cardStyle === 'tinted' ? 'filled' : cardStyle;
+
   const radiusClass =
     cardRadius === 'none'
       ? 'rounded-none'
@@ -824,7 +843,7 @@ export function getCardClasses(
       : 'rounded-xl';
 
   if (isDark) {
-    switch (cardStyle) {
+    switch (normalizedCardStyle) {
       case 'flat':
         return 'pb-3.5 border-b border-white/10 last:border-0';
       case 'filled':
@@ -839,7 +858,7 @@ export function getCardClasses(
 
   const isOffWhite = paperTone !== 'white';
 
-  switch (cardStyle) {
+  switch (normalizedCardStyle) {
     case 'flat':
       return isOffWhite
         ? 'pb-3.5 border-b border-black/[0.08] last:border-0'
@@ -885,7 +904,14 @@ export function renderSkillItems(
   const safePrimary = getContrastSafeColor(primaryColor, isDark);
   const effectiveMuted = mutedClass || (isDark ? 'text-slate-200' : 'text-slate-800');
 
-  if (skillDisplay === 'bars') {
+  const normalizedDisplay =
+    skillDisplay === 'minimal-dots'
+      ? 'dots'
+      : skillDisplay === 'inline-comma'
+      ? 'inline'
+      : skillDisplay;
+
+  if (normalizedDisplay === 'bars') {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0 break-words">
         {skills.map((skill) => {
@@ -911,34 +937,58 @@ export function renderSkillItems(
     );
   }
 
-  if (skillDisplay === 'dots') {
+  if (normalizedDisplay === 'dots') {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs min-w-0 break-words">
-        {skills.map((skill) => {
-          const lvl = skill.level || 4;
-          return (
-            <div key={skill.id} data-break-id={`skill-${skill.id}`} className="flex justify-between items-center py-0.5 resume-card resume-break-avoid min-w-0 gap-2">
-              <span className="font-semibold truncate">{skill.name}</span>
-              <div className="flex gap-1 shrink-0">
-                {[1, 2, 3, 4, 5].map((d) => (
-                  <span
-                    key={d}
-                    className={`w-2 h-2 rounded-full ${d <= lvl ? '' : (isDark ? 'bg-slate-800' : 'bg-slate-200')}`}
-                    style={d <= lvl ? { backgroundColor: safePrimary } : {}}
-                  />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      <div className={`resume-card resume-break-avoid flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs font-semibold leading-relaxed ${effectiveMuted} break-words`}>
+        {skills.map((skill, index) => (
+          <span key={skill.id} className="inline-flex items-center gap-2.5">
+            <span className={isDark ? 'text-slate-100' : 'text-slate-900'}>{skill.name}</span>
+            {index < skills.length - 1 && (
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: safePrimary }}
+              />
+            )}
+          </span>
+        ))}
       </div>
     );
   }
 
-  if (skillDisplay === 'tags') {
+  if (normalizedDisplay === 'inline') {
     return (
-      <div className={`resume-card resume-break-avoid text-xs font-semibold ${effectiveMuted} leading-relaxed break-words`}>
-        {skills.map((s) => s.name).join(' · ')}
+      <div className={`resume-card resume-break-avoid text-xs font-medium leading-relaxed ${effectiveMuted} break-words`}>
+        {skills.map((skill, index) => (
+          <span key={skill.id}>
+            <span className={`font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{skill.name}</span>
+            {index < skills.length - 1 ? (
+              <span className="text-slate-400 dark:text-slate-500 font-normal">, </span>
+            ) : (
+              <span className="text-slate-400 dark:text-slate-500 font-normal">.</span>
+            )}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  if (normalizedDisplay === 'tags') {
+    return (
+      <div className="flex flex-wrap gap-1.5 min-w-0 break-words">
+        {skills.map((skill) => (
+          <span
+            key={skill.id}
+            data-break-id={`skill-${skill.id}`}
+            className={`resume-card resume-break-avoid inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border ${
+              isDark
+                ? 'bg-white/[0.04] text-slate-200 border-white/10'
+                : 'bg-black/[0.025] text-slate-800 border-black/10'
+            }`}
+          >
+            <span className="font-bold me-1 text-[11px]" style={{ color: safePrimary }}>#</span>
+            <span>{skill.name}</span>
+          </span>
+        ))}
       </div>
     );
   }
@@ -950,11 +1000,11 @@ export function renderSkillItems(
         <span
           key={skill.id}
           data-break-id={`skill-${skill.id}`}
-          className={`resume-card resume-break-avoid rounded-md border px-2.5 py-0.5 text-xs font-semibold shadow-2xs break-words max-w-full ${
-            isDark ? 'bg-slate-800/80 text-slate-200' : 'bg-slate-50 text-slate-800'
+          className={`resume-card resume-break-avoid inline-flex items-center rounded-lg border px-2.5 py-0.5 text-xs font-bold shadow-2xs break-words max-w-full ${
+            isDark ? 'bg-slate-800/80 text-slate-100' : 'bg-slate-50 text-slate-850'
           }`}
           style={{
-            borderColor: `${safePrimary}50`,
+            borderColor: `${safePrimary}45`,
           }}
         >
           {skill.name}

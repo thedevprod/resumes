@@ -148,11 +148,35 @@
   font-family: 'Source Code Pro', monospace;
 }
 
-/* Document Font Engine: Ensure user-selected fonts cascade cleanly through all resume elements */
+/* Document Font & Leading Engine: Ensure user-selected fonts and line-height cascade cleanly through all resume elements */
 .resume-paper,
 .resume-paper-sheet,
 .resume-preview-container {
   font-family: var(--font-family-body, inherit);
+  line-height: var(--line-height, 1.45);
+}
+
+.resume-paper,
+.resume-paper p,
+.resume-paper span:not(.resume-badge):not(.resume-pill),
+.resume-paper li,
+.resume-paper article,
+.resume-paper .resume-card,
+.resume-paper .resume-section {
+  line-height: var(--line-height, 1.45);
+}
+
+/* Ensure user-selected Line Height overrides hardcoded Tailwind leading-* utilities inside resume elements */
+.resume-paper .leading-relaxed,
+.resume-paper .leading-tight,
+.resume-paper .leading-normal,
+.resume-paper .leading-snug,
+.resume-paper .leading-none,
+.resume-paper .leading-3,
+.resume-paper .leading-4,
+.resume-paper .leading-5,
+.resume-paper .leading-6 {
+  line-height: var(--line-height, 1.45) !important;
 }
 
 .resume-paper h1,
@@ -161,6 +185,7 @@
 .resume-paper h4,
 .resume-paper .resume-section-header {
   font-family: var(--heading-font-family, var(--font-family-body, inherit));
+  line-height: calc(var(--line-height, 1.45) * 0.9) !important;
 }
 
 /* Ensure document font overrides Tailwind default sans/serif/mono utilities inside resume templates */

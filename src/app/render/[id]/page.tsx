@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ResumeDocument } from '@/components/templates/ResumeDocument';
 import { ResumeContent, ResumeCustomization, ResumeLanguage } from '@/lib/types/resume';
 import { getServerSession } from '@/lib/auth';
+import { getPageBackgroundPreset } from '@/lib/data/pageBackgrounds';
 
 function getInternalSecret(): string {
   let secret = process.env.INTERNAL_SECRET;
@@ -112,6 +113,10 @@ export default async function RenderPage({ params, searchParams }: Props) {
     }
   };
   const paperToneHex = getPaperToneHex(customization.style?.paperTone);
+  const pageBgType = customization.style?.pageBackgroundType || 'none';
+  const pageBgPreset = pageBgType !== 'none' ? getPageBackgroundPreset(customization.style?.pageBackgroundPreset) : undefined;
+  const hasBackgroundCover = Boolean(pageBgPreset && pageBgPreset.cssBackground);
+  const effectiveSheetBg = hasBackgroundCover ? pageBgPreset!.cssBackground : paperToneHex;
 
   return (
     <main
@@ -156,8 +161,7 @@ export default async function RenderPage({ params, searchParams }: Props) {
         #render-page-main,
         #resume-document-root,
         .resume-paper-wrapper,
-        .resume-paper-sheet,
-        .resume-paper {
+        .resume-paper-sheet {
           width: 100% !important;
           height: auto !important;
           min-height: auto !important;
@@ -165,9 +169,12 @@ export default async function RenderPage({ params, searchParams }: Props) {
           overflow: visible !important;
           box-shadow: none !important;
           border: none !important;
-          background: ${paperToneHex} !important;
+          background: ${effectiveSheetBg} !important;
           padding-top: 0 !important;
           padding-bottom: 0 !important;
+        }
+        .resume-paper {
+          background: transparent !important;
         }
         .resume-section,
         section {

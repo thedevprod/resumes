@@ -38,8 +38,8 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'أمواج تجريدية انسيابية',
     category: 'abstract',
     description: 'Dynamic flowing topographic curves across outer margins with slate-indigo tone.',
-    cssBackground: `linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 20 Q 25 5, 50 20 T 100 20 M0 50 Q 25 35, 50 50 T 100 50 M0 80 Q 25 65, 50 80 T 100 80' fill='none' stroke='%233b82f6' stroke-width='0.75' stroke-opacity='0.22'/%3E%3C/svg%3E")`,
-    previewSwatch: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)',
+    cssBackground: `linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 20 Q 25 5, 50 20 T 100 20 M0 50 Q 25 35, 50 50 T 100 50 M0 80 Q 25 65, 50 80 T 100 80' fill='none' stroke='%233b82f6' stroke-width='1.2' stroke-opacity='0.45'/%3E%3C/svg%3E")`,
+    previewSwatch: 'linear-gradient(135deg, #c7d2fe, #93c5fd)',
     suggestedFrameColor: '#2563eb',
   },
   {
@@ -48,9 +48,9 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'شبيكة هندسية ثلاثية الأبعاد',
     category: 'abstract',
     description: 'Technical isometric grid with soft subtle architectural lines.',
-    cssBackground: `linear-gradient(120deg, #f1f5f9 0%, #e2e8f0 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M20 0 L40 10 L40 30 L20 40 L0 30 L0 10 Z' fill='none' stroke='%23475569' stroke-width='0.6' stroke-opacity='0.16'/%3E%3C/svg%3E")`,
+    cssBackground: `linear-gradient(120deg, #e2e8f0 0%, #cbd5e1 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M20 0 L40 10 L40 30 L20 40 L0 30 L0 10 Z' fill='none' stroke='%23334155' stroke-width='0.9' stroke-opacity='0.35'/%3E%3C/svg%3E")`,
     previewSwatch: 'linear-gradient(120deg, #cbd5e1, #94a3b8)',
-    suggestedFrameColor: '#475569',
+    suggestedFrameColor: '#334155',
   },
   {
     id: 'abstract_circuit_matrix',
@@ -82,8 +82,8 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'أوراق نباتية طبيعية',
     category: 'nature',
     description: 'Subtle sage eucalyptus leaf silhouettes in organic framing.',
-    cssBackground: `linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M20 40 C 20 20, 40 20, 40 40 C 40 60, 20 60, 20 40 Z M60 20 C 60 5, 75 10, 70 25 C 65 35, 55 30, 60 20 Z' fill='%2316a34a' fill-opacity='0.12'/%3E%3C/svg%3E")`,
-    previewSwatch: 'linear-gradient(135deg, #dcfce7, #86efac)',
+    cssBackground: `linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M20 40 C 20 20, 40 20, 40 40 C 40 60, 20 60, 20 40 Z M60 20 C 60 5, 75 10, 70 25 C 65 35, 55 30, 60 20 Z' fill='%2315803d' fill-opacity='0.28'/%3E%3C/svg%3E")`,
+    previewSwatch: 'linear-gradient(135deg, #bbf7d0, #86efac)',
     suggestedFrameColor: '#15803d',
   },
   {
@@ -92,7 +92,7 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'ظلال الغابة الخضراء',
     category: 'nature',
     description: 'Deep evergreen pine foliage frame with serene natural luxury.',
-    cssBackground: `linear-gradient(160deg, #064e3b 0%, #022c22 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 70 70'%3E%3Cpath d='M35 5 L50 35 L40 35 L55 60 L15 60 L30 35 L20 35 Z' fill='%2334d399' fill-opacity='0.09'/%3E%3C/svg%3E")`,
+    cssBackground: `linear-gradient(160deg, #064e3b 0%, #022c22 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 70 70'%3E%3Cpath d='M35 5 L50 35 L40 35 L55 60 L15 60 L30 35 L20 35 Z' fill='%2334d399' fill-opacity='0.16'/%3E%3C/svg%3E")`,
     previewSwatch: 'linear-gradient(160deg, #064e3b, #047857)',
     suggestedFrameColor: '#34d399',
   },
@@ -102,8 +102,8 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'رخام كرارا الإيطالي',
     category: 'nature',
     description: 'Classic luxury Italian Carrara stone veining with golden veins.',
-    cssBackground: `linear-gradient(135deg, #fafaf9 0%, #f5f5f4 50%, #e7e5e4 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 30 Q 50 80, 110 50 T 160 120 M20 160 Q 90 110, 130 160' fill='none' stroke='%23d97706' stroke-width='0.8' stroke-opacity='0.15'/%3E%3Cpath d='M10 0 Q 80 40, 140 10' fill='none' stroke='%23a8a29e' stroke-width='0.6' stroke-opacity='0.25'/%3E%3C/svg%3E")`,
-    previewSwatch: 'linear-gradient(135deg, #f5f5f4, #d6d3d1)',
+    cssBackground: `linear-gradient(135deg, #f5f5f4 0%, #e7e5e4 50%, #d6d3d1 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 30 Q 50 80, 110 50 T 160 120 M20 160 Q 90 110, 130 160' fill='none' stroke='%23d97706' stroke-width='1.2' stroke-opacity='0.35'/%3E%3Cpath d='M10 0 Q 80 40, 140 10' fill='none' stroke='%2378716c' stroke-width='0.9' stroke-opacity='0.4'/%3E%3C/svg%3E")`,
+    previewSwatch: 'linear-gradient(135deg, #e7e5e4, #d6d3d1)',
     suggestedFrameColor: '#b45309',
   },
   {
@@ -112,8 +112,8 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'تراب تيراكوتا الدافئ',
     category: 'nature',
     description: 'Mediterranean warm clay tone with subtle terracotta floral branches.',
-    cssBackground: `linear-gradient(140deg, #fff7ed 0%, #ffedd5 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cpath d='M10 80 Q 40 40, 80 20 M40 50 C 45 40, 55 45, 50 55 C 45 60, 35 55, 40 50 Z' fill='none' stroke='%23ea580c' stroke-width='0.9' stroke-opacity='0.16'/%3E%3C/svg%3E")`,
-    previewSwatch: 'linear-gradient(140deg, #ffedd5, #fdba74)',
+    cssBackground: `linear-gradient(140deg, #ffedd5 0%, #fed7aa 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cpath d='M10 80 Q 40 40, 80 20 M40 50 C 45 40, 55 45, 50 55 C 45 60, 35 55, 40 50 Z' fill='none' stroke='%23ea580c' stroke-width='1.2' stroke-opacity='0.35'/%3E%3C/svg%3E")`,
+    previewSwatch: 'linear-gradient(140deg, #fed7aa, #fdba74)',
     suggestedFrameColor: '#c2410c',
   },
 
@@ -126,7 +126,7 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'أمواج المحيط الهادئ العميقة',
     category: 'ocean',
     description: 'Layered marine oceanic waves in deep sapphire and turquoise.',
-    cssBackground: `linear-gradient(160deg, #0c4a6e 0%, #082f49 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 30 C 30 15, 60 45, 90 30 C 105 22, 115 25, 120 30 L 120 60 L 0 60 Z' fill='%2338bdf8' fill-opacity='0.12'/%3E%3C/svg%3E")`,
+    cssBackground: `linear-gradient(160deg, #0c4a6e 0%, #082f49 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 30 C 30 15, 60 45, 90 30 C 105 22, 115 25, 120 30 L 120 60 L 0 60 Z' fill='%2338bdf8' fill-opacity='0.16'/%3E%3C/svg%3E")`,
     previewSwatch: 'linear-gradient(160deg, #0284c7, #075985)',
     suggestedFrameColor: '#38bdf8',
   },
@@ -136,8 +136,8 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'أزرق ساحلي منعش',
     category: 'ocean',
     description: 'Fresh breezy Mediterranean coastal sea mist with soft cyan undertones.',
-    cssBackground: `linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='20' fill='none' stroke='%230284c7' stroke-width='0.6' stroke-opacity='0.15'/%3E%3Ccircle cx='30' cy='30' r='10' fill='none' stroke='%230284c7' stroke-width='0.6' stroke-opacity='0.12'/%3E%3C/svg%3E")`,
-    previewSwatch: 'linear-gradient(135deg, #e0f2fe, #7dd3fc)',
+    cssBackground: `linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='20' fill='none' stroke='%230284c7' stroke-width='0.9' stroke-opacity='0.32'/%3E%3Ccircle cx='30' cy='30' r='10' fill='none' stroke='%230284c7' stroke-width='0.8' stroke-opacity='0.25'/%3E%3C/svg%3E")`,
+    previewSwatch: 'linear-gradient(135deg, #bae6fd, #7dd3fc)',
     suggestedFrameColor: '#0284c7',
   },
   {
@@ -156,8 +156,8 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'تموجات المياه المشمسة',
     category: 'ocean',
     description: 'Gentle pool caustic light reflections in crystalline aqua blue.',
-    cssBackground: `linear-gradient(125deg, #ecfeff 0%, #cffafe 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M0 40 Q 20 20, 40 40 T 80 40 Q 60 60, 40 40 T 0 40' fill='none' stroke='%230891b2' stroke-width='0.7' stroke-opacity='0.18'/%3E%3C/svg%3E")`,
-    previewSwatch: 'linear-gradient(125deg, #cffafe, #67e8f9)',
+    cssBackground: `linear-gradient(125deg, #cffafe 0%, #a5f3fc 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M0 40 Q 20 20, 40 40 T 80 40 Q 60 60, 40 40 T 0 40' fill='none' stroke='%230891b2' stroke-width='1.1' stroke-opacity='0.35'/%3E%3C/svg%3E")`,
+    previewSwatch: 'linear-gradient(125deg, #a5f3fc, #67e8f9)',
     suggestedFrameColor: '#0891b2',
   },
 
@@ -254,8 +254,8 @@ export const PAGE_BACKGROUND_PRESETS: PageBackgroundPreset[] = [
     nameAr: 'فضي موشوري هولوغرافي',
     category: 'gradient',
     description: 'Soft metallic iridescent pastel highlights running through paper margins.',
-    cssBackground: 'linear-gradient(135deg, #f1f5f9 0%, #e0e7ff 35%, #fae8ff 70%, #e0f2fe 100%)',
-    previewSwatch: 'linear-gradient(135deg, #cbd5e1, #c7d2fe, #f5d0fe)',
+    cssBackground: 'linear-gradient(135deg, #e0e7ff 0%, #fae8ff 35%, #e0f2fe 70%, #dbeafe 100%)',
+    previewSwatch: 'linear-gradient(135deg, #c7d2fe, #f5d0fe, #bae6fd)',
     suggestedFrameColor: '#6366f1',
   },
   {
@@ -323,11 +323,11 @@ export const PageFrameSvg: React.FC<PageFrameSvgProps> = ({
   if (frameStyle === 'full-border') {
     return (
       <svg
-        className="pointer-events-none absolute inset-0 z-10"
+        className="pointer-events-none absolute inset-0 z-20"
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 20 }}
       >
         <rect
           x={rectX}
@@ -346,11 +346,11 @@ export const PageFrameSvg: React.FC<PageFrameSvgProps> = ({
     const gap = Math.max(3, Math.round(sw * 2.5));
     return (
       <svg
-        className="pointer-events-none absolute inset-0 z-10"
+        className="pointer-events-none absolute inset-0 z-20"
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 20 }}
       >
         {/* Outer Frame */}
         <rect
@@ -380,11 +380,11 @@ export const PageFrameSvg: React.FC<PageFrameSvgProps> = ({
     const arm = Math.min(32, Math.max(16, Math.round(marginSide * 0.55)));
     return (
       <svg
-        className="pointer-events-none absolute inset-0 z-10"
+        className="pointer-events-none absolute inset-0 z-20"
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 20 }}
       >
         {/* Top-Left */}
         <path
@@ -434,11 +434,11 @@ export const PageFrameSvg: React.FC<PageFrameSvgProps> = ({
     const diamond = Math.max(4, Math.round(sw * 2.5));
     return (
       <svg
-        className="pointer-events-none absolute inset-0 z-10"
+        className="pointer-events-none absolute inset-0 z-20"
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 20 }}
       >
         <rect
           x={rectX}
@@ -483,11 +483,11 @@ export const PageFrameSvg: React.FC<PageFrameSvgProps> = ({
     const tick = 6;
     return (
       <svg
-        className="pointer-events-none absolute inset-0 z-10"
+        className="pointer-events-none absolute inset-0 z-20"
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 20 }}
       >
         <rect
           x={rectX}

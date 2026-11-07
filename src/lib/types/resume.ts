@@ -166,7 +166,7 @@ export type PageMargin = 'compact' | 'normal' | 'spacious';
 export type PaperFormat = 'a4' | 'letter';
 export type HeaderStyle = 'underlined' | 'double-underline' | 'left-accent' | 'filled' | 'minimal' | 'badge';
 export type HeaderBorderStyle = 'solid' | 'dashed' | 'dotted' | 'double' | 'gradient' | 'none';
-export type BulletStyle = 'disc' | 'dash' | 'square' | 'chevron' | 'arrow';
+export type BulletStyle = 'none' | 'disc' | 'dash' | 'square' | 'chevron' | 'arrow' | 'diamond' | 'star' | 'bullet' | 'hyphen';
 export type CardRadius = 'none' | 'sm' | 'md' | 'lg';
 export type NameTransform = 'none' | 'uppercase' | 'capitalize';
 export type PhotoShape = 'circle' | 'rounded' | 'square' | 'hidden';
@@ -186,8 +186,8 @@ export type PersonalInfoDirection = 'auto' | 'ltr' | 'rtl';
 export type AvatarBorderWidth = 'none' | 'thin' | 'medium' | 'thick';
 export type AvatarBorderColor = 'primary' | 'white' | 'slate' | 'none';
 export type AvatarShadow = 'none' | 'sm' | 'md' | 'lg';
-export type CardStyle = 'bordered' | 'flat' | 'filled' | 'elevated';
-export type SkillDisplay = 'pills' | 'bars' | 'dots' | 'tags';
+export type CardStyle = 'none' | 'bordered' | 'flat' | 'filled' | 'elevated' | 'flat-minimal' | 'tinted';
+export type SkillDisplay = 'pills' | 'bars' | 'dots' | 'tags' | 'inline' | 'minimal-dots' | 'inline-comma';
 export type HeaderLayout = 'classic' | 'split' | 'banner' | 'centered';
 export type PaperTone = 'white' | 'cream' | 'linen' | 'slate' | 'obsidian' | 'nordic';
 export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -548,7 +548,7 @@ export const resumeCustomizationSchema = z.object({
       .optional()
       .default('solid'),
     headerLineThickness: z.enum(['thin', 'medium', 'thick']).optional().default('medium'),
-    bulletStyle: z.enum(['disc', 'dash', 'square', 'chevron', 'arrow']).optional().default('disc'),
+    bulletStyle: z.enum(['none', 'disc', 'dash', 'square', 'chevron', 'arrow', 'diamond', 'star', 'bullet', 'hyphen']).optional().default('disc'),
     cardRadius: z.enum(['none', 'sm', 'md', 'lg']).optional().default('md'),
     nameTransform: z.enum(['none', 'uppercase', 'capitalize']).optional().default('none'),
     showIcons: z.boolean().optional().default(true),
@@ -557,8 +557,8 @@ export const resumeCustomizationSchema = z.object({
     sectionTitleAlign: z.enum(['left', 'center', 'right']).optional().default('left'),
     headerAlign: z.enum(['left', 'center', 'right']).optional().default('left'),
     showLanguageBars: z.boolean().optional().default(true),
-    cardStyle: z.enum(['bordered', 'flat', 'filled', 'elevated']).optional().default('bordered'),
-    skillDisplay: z.enum(['pills', 'bars', 'dots', 'tags']).optional().default('pills'),
+    cardStyle: z.enum(['none', 'bordered', 'flat', 'filled', 'elevated', 'flat-minimal', 'tinted']).optional().default('bordered'),
+    skillDisplay: z.enum(['pills', 'bars', 'dots', 'tags', 'inline', 'minimal-dots', 'inline-comma']).optional().default('pills'),
     headerLayout: z.enum(['classic', 'split', 'banner', 'centered']).optional().default('classic'),
     personalInfoLayout: z.enum(['classic', 'split', 'centered', 'banner', 'compact-inline']).optional().default('classic'),
     personalInfoDirection: z.enum(['auto', 'ltr', 'rtl']).optional().default('auto'),

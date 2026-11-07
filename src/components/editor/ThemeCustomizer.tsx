@@ -155,7 +155,7 @@ export const ThemeCustomizer: React.FC = () => {
   const currentFonts = language === 'ar' ? arabicFonts : latinFonts;
   const activeBodyFont = style.fontFamily || (language === 'ar' ? 'cairo' : 'inter');
 
-  type StudioTab = 'all' | 'colors' | 'columns' | 'background' | 'typography' | 'spacing' | 'components';
+  type StudioTab = 'all' | 'header' | 'colors' | 'columns' | 'background' | 'typography' | 'spacing' | 'components';
   const [studioTab, setStudioTab] = useState<StudioTab>('all');
   const [bgCategoryFilter, setBgCategoryFilter] = useState<string>('all');
 
@@ -166,12 +166,13 @@ export const ThemeCustomizer: React.FC = () => {
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-bold">
           {[
             { id: 'all', label: 'All Studio', icon: <Sparkles className="w-3.5 h-3.5 text-blue-600" /> },
+            { id: 'header', label: 'Header & Photo', icon: <User className="w-3.5 h-3.5 text-cyan-600" />, badge: 'Layout' },
             { id: 'colors', label: 'Colors & Canvas', icon: <Palette className="w-3.5 h-3.5 text-blue-600" />, badge: 'Base' },
             { id: 'columns', label: 'Page Columns', icon: <Columns className="w-3.5 h-3.5 text-purple-600" />, badge: 'Word' },
             { id: 'background', label: 'Cover & Frames', icon: <Frame className="w-3.5 h-3.5 text-rose-600" />, badge: 'Margin' },
             { id: 'typography', label: 'Fonts & Text', icon: <Type className="w-3.5 h-3.5 text-emerald-600" />, badge: `${currentFonts.length}` },
             { id: 'spacing', label: 'Spacing & Margins', icon: <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" /> },
-            { id: 'components', label: 'Header & Elements', icon: <Layers className="w-3.5 h-3.5 text-cyan-600" /> },
+            { id: 'components', label: 'Cards & Elements', icon: <Layers className="w-3.5 h-3.5 text-cyan-600" /> },
           ].map((tab) => {
             const active = studioTab === tab.id;
             return (
@@ -977,9 +978,9 @@ export const ThemeCustomizer: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* SUITE 6: 🧩 COMPONENTS, HEADER & AVATAR (Cyan / Sky)                       */}
+      {/* SUITE 6: 🧩 HEADER, AVATAR & COMPONENTS (Cyan / Sky)                       */}
       {/* ========================================================================= */}
-      {(studioTab === 'all' || studioTab === 'components') && (
+      {(studioTab === 'all' || studioTab === 'header' || studioTab === 'components') && (
         <section className="border-s-4 border-s-cyan-600 bg-white border border-slate-200/90 shadow-2xs rounded-2xl p-4 sm:p-5 space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -988,31 +989,37 @@ export const ThemeCustomizer: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-xs font-black text-cyan-950 uppercase tracking-wider">
-                  Header & Element Design Suite
+                  Personal Information & Avatar Suite
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Header presentation, photo studio, card containers, date badges, and bullets
+                  Header layout architecture, photo framing, filters, and cards
                 </p>
               </div>
             </div>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800">
-              Elements
+              Header
             </span>
           </div>
 
-          {/* 6.1 Header Presentation Layout */}
-          <div className="space-y-2">
+          {/* 6.1 Personal Information Layout & Direction */}
+          <div className="space-y-2.5 bg-cyan-50/40 p-3.5 rounded-xl border border-cyan-100">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800">Header Presentation Layout</span>
+              <span className="text-xs font-black text-cyan-950 uppercase tracking-wider flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-cyan-600" />
+                <span>Personal Information Layout & Direction</span>
+              </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 capitalize">
                 {style.headerLayout || style.personalInfoLayout || 'classic'}
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
+            <p className="text-[11px] text-slate-600">
+              Choose how your personal information, name, professional title, and contacts are arranged in the header.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs pt-1">
               {[
-                { id: 'classic', label: 'Classic', sub: 'Avatar + Info' },
+                { id: 'classic', label: 'Classic', sub: 'Photo + Title' },
                 { id: 'split', label: 'Split', sub: 'Name & Contact' },
-                { id: 'banner', label: 'Banner', sub: 'Brand Fill' },
+                { id: 'banner', label: 'Banner', sub: 'High Contrast' },
                 { id: 'centered', label: 'Centered', sub: 'Balanced Axis' },
                 { id: 'compact-inline', label: 'Compact', sub: '1-Line Flow' },
               ].map((hl) => {
@@ -1029,8 +1036,8 @@ export const ThemeCustomizer: React.FC = () => {
                     }
                     className={`py-2 px-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer text-center flex flex-col items-center justify-center ${
                       isSelected
-                        ? 'border-cyan-600 bg-cyan-50 text-cyan-950 shadow-2xs font-black ring-1 ring-cyan-500/20'
-                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                        ? 'border-cyan-600 bg-white text-cyan-950 shadow-2xs font-black ring-2 ring-cyan-500/20'
+                        : 'border-cyan-200/80 bg-white/70 hover:border-cyan-300 text-slate-700'
                     }`}
                   >
                     <span className="text-[11px] font-bold">{hl.label}</span>
@@ -1040,17 +1047,17 @@ export const ThemeCustomizer: React.FC = () => {
               })}
             </div>
 
-            {/* Header Text Direction */}
-            <div className="pt-2 flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+            {/* Header Text Reading Direction */}
+            <div className="pt-2.5 border-t border-cyan-100 flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                 <ArrowLeftRight className="w-3.5 h-3.5 text-slate-500" />
-                <span>Header Reading Direction</span>
+                <span>Text Reading Direction</span>
               </span>
               <div className="grid grid-cols-3 gap-1 text-[11px] font-bold">
                 {[
-                  { id: 'auto', label: 'Auto' },
-                  { id: 'ltr', label: 'LTR' },
-                  { id: 'rtl', label: 'RTL' },
+                  { id: 'auto', label: 'Auto (Lang)' },
+                  { id: 'ltr', label: 'LTR (Left)' },
+                  { id: 'rtl', label: 'RTL (Right)' },
                 ].map((d) => {
                   const isSelected = (style.personalInfoDirection || 'auto') === d.id;
                   return (
@@ -1169,26 +1176,33 @@ export const ThemeCustomizer: React.FC = () => {
               {/* Card Container Style */}
               <div className="space-y-1">
                 <span className="text-[11px] font-bold text-slate-700 block">Card Container Style</span>
-                <div className="grid grid-cols-2 gap-1 text-xs">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 text-xs">
                   {[
+                    { id: 'none', label: 'None' },
                     { id: 'bordered', label: 'Bordered' },
-                    { id: 'flat-minimal', label: 'Minimal' },
+                    { id: 'flat', label: 'Flat' },
+                    { id: 'filled', label: 'Filled' },
                     { id: 'elevated', label: 'Elevated' },
-                    { id: 'tinted', label: 'Tinted' },
-                  ].map((cs) => (
-                    <button
-                      key={cs.id}
-                      type="button"
-                      onClick={() => updateStyle({ cardStyle: cs.id as CardStyle })}
-                      className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
-                        (style.cardStyle || 'bordered') === cs.id
-                          ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
-                          : 'border-slate-200 bg-white text-slate-700'
-                      }`}
-                    >
-                      {cs.label}
-                    </button>
-                  ))}
+                  ].map((cs) => {
+                    const isActive =
+                      (style.cardStyle || 'bordered') === cs.id ||
+                      (cs.id === 'flat' && style.cardStyle === 'flat-minimal') ||
+                      (cs.id === 'filled' && style.cardStyle === 'tinted');
+                    return (
+                      <button
+                        key={cs.id}
+                        type="button"
+                        onClick={() => updateStyle({ cardStyle: cs.id as CardStyle })}
+                        className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                          isActive
+                            ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        }`}
+                      >
+                        {cs.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1226,28 +1240,36 @@ export const ThemeCustomizer: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
               <div className="space-y-1">
                 <span className="text-[11px] font-bold text-slate-700 block">Bullet Symbol</span>
-                <div className="grid grid-cols-6 gap-1 text-xs">
+                <div className="grid grid-cols-7 gap-1 text-xs">
                   {[
-                    { id: 'bullet', symbol: '•' },
-                    { id: 'hyphen', symbol: '–' },
-                    { id: 'diamond', symbol: '◆' },
-                    { id: 'arrow', symbol: '▸' },
-                    { id: 'square', symbol: '▪' },
-                    { id: 'star', symbol: '★' },
-                  ].map((b) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      onClick={() => updateStyle({ bulletStyle: b.id as BulletStyle })}
-                      className={`py-1 text-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                        (style.bulletStyle || 'bullet') === b.id
-                          ? 'border-cyan-600 bg-cyan-600 text-white font-black'
-                          : 'border-slate-200 bg-white text-slate-700'
-                      }`}
-                    >
-                      {b.symbol}
-                    </button>
-                  ))}
+                    { id: 'none', symbol: '∅', label: 'None' },
+                    { id: 'disc', symbol: '•', label: 'Disc' },
+                    { id: 'dash', symbol: '—', label: 'Dash' },
+                    { id: 'diamond', symbol: '◆', label: 'Diamond' },
+                    { id: 'arrow', symbol: '▸', label: 'Arrow' },
+                    { id: 'square', symbol: '▪', label: 'Square' },
+                    { id: 'star', symbol: '★', label: 'Star' },
+                  ].map((b) => {
+                    const isActive =
+                      (style.bulletStyle || 'disc') === b.id ||
+                      (b.id === 'disc' && style.bulletStyle === 'bullet') ||
+                      (b.id === 'dash' && style.bulletStyle === 'hyphen');
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => updateStyle({ bulletStyle: b.id as BulletStyle })}
+                        title={b.label}
+                        className={`py-1 text-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                          isActive
+                            ? 'border-cyan-600 bg-cyan-600 text-white font-black'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        }`}
+                      >
+                        {b.symbol}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1257,22 +1279,28 @@ export const ThemeCustomizer: React.FC = () => {
                   {[
                     { id: 'pills', label: 'Pills' },
                     { id: 'tags', label: 'Tags' },
-                    { id: 'minimal-dots', label: 'Dots' },
-                    { id: 'inline-comma', label: 'Inline' },
-                  ].map((sk) => (
-                    <button
-                      key={sk.id}
-                      type="button"
-                      onClick={() => updateStyle({ skillDisplay: sk.id as SkillDisplay })}
-                      className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
-                        (style.skillDisplay || 'pills') === sk.id
-                          ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
-                          : 'border-slate-200 bg-white text-slate-700'
-                      }`}
-                    >
-                      {sk.label}
-                    </button>
-                  ))}
+                    { id: 'dots', label: 'Dots' },
+                    { id: 'inline', label: 'Inline' },
+                  ].map((sk) => {
+                    const isActive =
+                      (style.skillDisplay || 'pills') === sk.id ||
+                      (sk.id === 'dots' && style.skillDisplay === 'minimal-dots') ||
+                      (sk.id === 'inline' && style.skillDisplay === 'inline-comma');
+                    return (
+                      <button
+                        key={sk.id}
+                        type="button"
+                        onClick={() => updateStyle({ skillDisplay: sk.id as SkillDisplay })}
+                        className={`py-1 text-center rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                          isActive
+                            ? 'border-cyan-600 bg-cyan-50 text-cyan-950 font-black'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        }`}
+                      >
+                        {sk.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
