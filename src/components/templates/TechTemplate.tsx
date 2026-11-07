@@ -24,6 +24,8 @@ import {
   renderSkillItems,
   getTemplateTheme,
   getContrastSafeColor,
+  getColumnLayoutConfig,
+  splitSectionsForColumns,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -49,19 +51,13 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
     textSizes,
     headerStyleResult,
     cardClassName,
+    avatarStyleResult,
   } = getTemplateTheme(style, '#0284c7');
 
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = textSizes;
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = textSizes;
 
   // For the dark terminal banner
   const terminalAccent = getContrastSafeColor(primaryColor, true);
-
-  const photoBorderRadius =
-    style?.photoShape === 'square'
-      ? 'rounded-none'
-      : style?.photoShape === 'rounded'
-      ? 'rounded-xl'
-      : 'rounded-full';
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
@@ -322,7 +318,8 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
               <img
                 src={personalInfo.avatarUrl}
                 alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-                className={`w-16 h-16 object-cover border-2 border-slate-700 shrink-0 ${photoBorderRadius}`}
+                className={avatarStyleResult.className}
+                style={avatarStyleResult.inlineStyle}
               />
             )}
             <div className="min-w-0 break-words">
@@ -330,7 +327,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
                 <Code2 className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">root@developer:~$ cat profile.json</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight font-mono text-white break-words">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight font-mono text-white break-words" style={nameInlineStyle}>
                 {personalInfo.fullName}
               </h1>
               <div className="text-xs font-mono font-bold mt-1 break-words" style={{ color: terminalAccent }}>

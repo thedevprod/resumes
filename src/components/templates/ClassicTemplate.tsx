@@ -22,6 +22,7 @@ import {
   getLanguageFillPercentage,
   renderSkillItems,
   getTemplateTheme,
+  splitSectionsForColumns,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -42,21 +43,18 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
     bodyColorClass,
     mutedColorClass,
     badgeColorClass,
+    dateBadgeStyle,
     borderRuleColor,
     itemGap,
     textSizes,
     headerStyleResult,
     cardClassName,
+    avatarStyleResult,
+    columnLayoutConfig,
+    formatDescription,
   } = getTemplateTheme(style, '#1e40af');
 
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = textSizes;
-
-  const photoBorderRadius =
-    style?.photoShape === 'square'
-      ? 'rounded-none'
-      : style?.photoShape === 'rounded'
-      ? 'rounded-2xl'
-      : 'rounded-full';
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = textSizes;
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
@@ -82,7 +80,10 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
                 <div key={exp.id} data-break-id={`exp-${exp.id}`} className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
                     <span className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>{exp.position}</span>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}
+                      style={style?.accentColor ? dateBadgeStyle : undefined}
+                    >
                       {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
                     </span>
                   </div>
@@ -94,7 +95,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
                   </div>
                   {exp.description && (
                     <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
-                      {exp.description}
+                      {formatDescription(exp.description)}
                     </p>
                   )}
                 </div>
@@ -122,7 +123,10 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
                     <span className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </span>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}
+                      style={style?.accentColor ? dateBadgeStyle : undefined}
+                    >
                       {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
                     </span>
                   </div>
@@ -131,7 +135,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
                   </div>
                   {edu.description && (
                     <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
-                      {edu.description}
+                      {formatDescription(edu.description)}
                     </p>
                   )}
                 </div>
@@ -229,7 +233,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
                   </div>
                   {proj.description && (
                     <p className={`mt-1 whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
-                      {proj.description}
+                      {formatDescription(proj.description)}
                     </p>
                   )}
                   {proj.technologies && proj.technologies.length > 0 && (
@@ -280,7 +284,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
                       )}
                       {item.description && (
                         <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
-                          {item.description}
+                          {formatDescription(item.description)}
                         </p>
                       )}
                     </div>
@@ -319,14 +323,18 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
             <img
               src={personalInfo.avatarUrl}
               alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-              className={`w-20 h-20 object-cover border-2 shadow-xs shrink-0 ${photoBorderRadius} ${isDark ? 'border-slate-700' : 'border-slate-300'}`}
+              className={avatarStyleResult.className}
+              style={avatarStyleResult.inlineStyle}
             />
           )}
 
           <div className="flex-1 text-center sm:text-start min-w-0 break-words">
-            <h1 className={`text-3xl font-black tracking-tight break-words ${
-              style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
-            }`}>
+            <h1
+              className={`text-3xl font-black tracking-tight break-words ${
+                style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
+              }`}
+              style={nameInlineStyle}
+            >
               {personalInfo.fullName}
             </h1>
             <div className={`text-base font-bold mt-1 break-words ${
@@ -379,14 +387,43 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ content, customizatio
         )}
       </header>
 
-      {/* Ordered Sections */}
-      <div className="min-w-0 break-words space-y-4">
-        {sectionOrder.map((secKey) => (
-          <React.Fragment key={secKey}>
-            {renderSection(secKey)}
-          </React.Fragment>
-        ))}
-      </div>
+      {/* Ordered Sections with Multi-Column MS Word Support */}
+      {columnLayoutConfig.isMultiColumn ? (
+        (() => {
+          const { leftSections, rightSections } = splitSectionsForColumns(sectionOrder, columnLayoutConfig.mode);
+          const isLeftSidebar = columnLayoutConfig.mode === 'two-left-sidebar';
+          const isRightSidebar = columnLayoutConfig.mode === 'two-right-sidebar';
+          const leftSpan = isLeftSidebar ? 'col-span-4' : isRightSidebar ? 'col-span-8' : 'col-span-6';
+          const rightSpan = isLeftSidebar ? 'col-span-8' : isRightSidebar ? 'col-span-4' : 'col-span-6';
+
+          return (
+            <div className={`grid grid-cols-12 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
+              <div className={`${leftSpan} min-w-0 space-y-4`}>
+                {leftSections.map((secKey) => (
+                  <React.Fragment key={secKey}>
+                    {renderSection(secKey)}
+                  </React.Fragment>
+                ))}
+              </div>
+              <div className={`${rightSpan} min-w-0 space-y-4 ${columnLayoutConfig.divider !== 'none' ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
+                {rightSections.map((secKey) => (
+                  <React.Fragment key={secKey}>
+                    {renderSection(secKey)}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          );
+        })()
+      ) : (
+        <div className="min-w-0 break-words space-y-4">
+          {sectionOrder.map((secKey) => (
+            <React.Fragment key={secKey}>
+              {renderSection(secKey)}
+            </React.Fragment>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

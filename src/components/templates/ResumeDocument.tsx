@@ -56,7 +56,11 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   const dir = getDir(language);
   const fontClass = getFontFamilyClass(customization.style?.fontFamily || 'inter');
   const fontCss = getFontFamilyCss(customization.style?.fontFamily || 'inter');
+  const headingFontCss = customization.style?.headingFontFamily
+    ? getFontFamilyCss(customization.style.headingFontFamily)
+    : fontCss;
   const primaryColor = customization.style?.primaryColor || '#1e40af';
+  const accentColor = customization.style?.accentColor || primaryColor;
 
   const isLetter = customization.style?.paperFormat === 'letter';
   const paperWidthPx = isLetter ? 816 : 794;
@@ -88,7 +92,9 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
   const sharedRootStyle: React.CSSProperties = {
     fontFamily: fontCss,
+    '--heading-font-family': headingFontCss,
     '--primary-color': primaryColor,
+    '--accent-color': accentColor,
     lineHeight: calculatedLineHeight,
     ...(calculatedLetterSpacing ? { letterSpacing: calculatedLetterSpacing } : {}),
   } as React.CSSProperties;
@@ -257,9 +263,20 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         return;
       }
 
-      const elements = Array.from(
-        el.querySelectorAll('.resume-card, .resume-section-header, [data-break-id], h1, h2, h3, h4, section, article, li')
+      // Query candidate breakable elements: individual cards, list items, and section headers.
+      // Exclude outer container elements like <section> or wrappers that contain nested cards/headers.
+      const rawElements = Array.from(
+        el.querySelectorAll<HTMLElement>(
+          '.resume-card, .resume-break-avoid, .resume-section-header, article, li, tr, [data-break-id]'
+        )
       );
+
+      const elements = rawElements.filter(elem => {
+        if (elem.tagName.toLowerCase() === 'section') return false;
+        // Avoid selecting wrapper elements that contain nested cards or headers
+        return !elem.querySelector('.resume-card, article, tr, .resume-section-header');
+      });
+
       const elRect = el.getBoundingClientRect();
       const breaks: number[] = [0];
       let currentStart = 0;
@@ -278,25 +295,62 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         const crossingElements = elements
           .map(child => {
             const rect = child.getBoundingClientRect();
+            const isHeader =
+              child.classList.contains('resume-section-header') ||
+              /^h[1-4]$/i.test(child.tagName) ||
+              (child.getAttribute('data-break-id') || '').startsWith('header-');
             return {
+              element: child,
               top: rect.top - elRect.top,
               bottom: rect.bottom - elRect.top,
+              isHeader,
             };
           })
-          .filter(e => e.top > currentStart + 30 && e.top < idealBreak - 8 && e.bottom > idealBreak)
+          .filter(e => e.top > currentStart + 20 && e.top < idealBreak - 4 && e.bottom > idealBreak)
           .sort((a, b) => a.top - b.top);
 
         if (crossingElements.length > 0) {
           const first = crossingElements[0];
           const elHeight = first.bottom - first.top;
+
           // Snap only if the element can fit on the next page
           if (elHeight <= printableHeightPx) {
-            breakY = first.top;
+            let snapTarget = first.top;
+
+            // Orphan header prevention:
+            // If the element is a card/item, check if a section header immediately precedes it
+            // on this page, leaving no items on this page for that section.
+            if (!first.isHeader) {
+              const headersOnPage = elements
+                .map(child => {
+                  const rect = child.getBoundingClientRect();
+                  const isHeader =
+                    child.classList.contains('resume-section-header') ||
+                    /^h[1-4]$/i.test(child.tagName) ||
+                    (child.getAttribute('data-break-id') || '').startsWith('header-');
+                  return {
+                    top: rect.top - elRect.top,
+                    bottom: rect.bottom - elRect.top,
+                    isHeader,
+                  };
+                })
+                .filter(h => h.isHeader && h.top > currentStart && h.bottom <= first.top + 20)
+                .sort((a, b) => b.top - a.top);
+
+              if (headersOnPage.length > 0) {
+                const closestHeader = headersOnPage[0];
+                if (first.top - closestHeader.bottom < 60) {
+                  snapTarget = closestHeader.top;
+                }
+              }
+            }
+
+            breakY = snapTarget;
           }
         }
 
         // Ensure strictly forward progress
-        if (breakY > currentStart + 60) {
+        if (breakY > currentStart + 40 && breakY <= idealBreak) {
           breaks.push(breakY);
           currentStart = breakY;
         } else {
@@ -412,6 +466,13 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         }}
       >
         {pageBreaks.map((startY, idx) => {
+          const nextStartY = pageBreaks[idx + 1];
+          // Strictly clip content to this page's calculated range so content pushed to next page is never duplicated at the bottom
+          const pageContentHeight =
+            nextStartY !== undefined
+              ? Math.max(0, Math.min(printableHeightPx, nextStartY - startY))
+              : printableHeightPx;
+
           return (
             <div
               key={idx}
@@ -433,7 +494,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                   top: marginPx,
                   left: marginSidePx,
                   width: printableWidthPx,
-                  height: printableHeightPx,
+                  height: pageContentHeight,
                   overflow: 'hidden',
                 }}
               >

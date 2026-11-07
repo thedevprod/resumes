@@ -13,6 +13,10 @@ import {
   PageMargin,
   PaperFormat,
   HeaderStyle,
+  HeaderBorderStyle,
+  BulletStyle,
+  CardRadius,
+  NameTransform,
   PhotoShape,
   Alignment,
   CardStyle,
@@ -20,6 +24,13 @@ import {
   HeaderLayout,
   PaperTone,
   AvatarSize,
+  AvatarFilter,
+  AvatarBorderWidth,
+  AvatarBorderColor,
+  AvatarShadow,
+  PageColumns,
+  ColumnGap,
+  ColumnDivider,
 } from '@/lib/types/resume';
 import {
   Palette,
@@ -37,6 +48,17 @@ import {
   Sparkles,
   Calendar,
   User,
+  Zap,
+  List,
+  Square,
+  Columns,
+  SplitSquareVertical,
+  Columns2,
+  Columns3,
+  Divide,
+  Maximize2,
+  Minimize2,
+  CaseSensitive,
 } from 'lucide-react';
 import { getTemplatePreset } from '@/lib/data/templatePresets';
 import { getContrastSafeColor, getLuminance, isDarkPaper } from '@/lib/utils/templateHelpers';
@@ -89,21 +111,41 @@ export const ThemeCustomizer: React.FC = () => {
 
   // Language-based font library
   const arabicFonts: { id: FontFamily; name: string; fontClass: string; badge: string }[] = [
-    { id: 'cairo', name: 'Cairo (Modern Sans)', fontClass: 'font-cairo', badge: 'Geometric Sans' },
-    { id: 'tajawal', name: 'Tajawal (Contemporary)', fontClass: 'font-tajawal', badge: 'Clean Sans' },
-    { id: 'amiri', name: 'Amiri (Classic Naskh)', fontClass: 'font-amiri', badge: 'Formal Serif' },
-    { id: 'almarai', name: 'Almarai (Crisp UI)', fontClass: 'font-almarai', badge: 'High Legibility' },
-    { id: 'changa', name: 'Changa (Tech Headline)', fontClass: 'font-changa', badge: 'Headline & Tech' },
+    { id: 'alexandria', name: 'Alexandria', fontClass: 'font-alexandria', badge: 'Modern Geometric' },
+    { id: 'cairo', name: 'Cairo', fontClass: 'font-cairo', badge: 'Modern Sans' },
+    { id: 'tajawal', name: 'Tajawal', fontClass: 'font-tajawal', badge: 'Contemporary' },
+    { id: 'readex', name: 'Readex Pro', fontClass: 'font-readex', badge: 'High Legibility' },
+    { id: 'almarai', name: 'Almarai', fontClass: 'font-almarai', badge: 'Crisp UI' },
+    { id: 'ibm-arabic', name: 'IBM Plex Arabic', fontClass: 'font-ibm-arabic', badge: 'Corporate Tech' },
+    { id: 'noto-arabic', name: 'Noto Sans Arabic', fontClass: 'font-noto-arabic', badge: 'Universal Sans' },
+    { id: 'noto-kufi', name: 'Noto Kufi Arabic', fontClass: 'font-noto-kufi', badge: 'Modern Kufic' },
+    { id: 'changa', name: 'Changa', fontClass: 'font-changa', badge: 'Headline & Tech' },
+    { id: 'mada', name: 'Mada', fontClass: 'font-mada', badge: 'Humanist Sans' },
+    { id: 'rubik', name: 'Rubik', fontClass: 'font-rubik', badge: 'Bilingual Rounded' },
+    { id: 'amiri', name: 'Amiri', fontClass: 'font-amiri', badge: 'Formal Naskh' },
+    { id: 'el-messiri', name: 'El Messiri', fontClass: 'font-el-messiri', badge: 'Calligraphic' },
   ];
 
   const latinFonts: { id: FontFamily; name: string; fontClass: string; badge: string }[] = [
+    { id: 'jakarta', name: 'Plus Jakarta Sans', fontClass: 'font-jakarta', badge: 'Modern UI' },
     { id: 'inter', name: 'Inter', fontClass: 'font-inter', badge: 'Clean Sans' },
-    { id: 'roboto', name: 'Roboto', fontClass: 'font-roboto', badge: 'Geometric Sans' },
-    { id: 'merriweather', name: 'Merriweather', fontClass: 'font-merriweather', badge: 'Classic Serif' },
-    { id: 'playfair', name: 'Playfair Display', fontClass: 'font-playfair', badge: 'Luxury Serif' },
+    { id: 'poppins', name: 'Poppins', fontClass: 'font-poppins', badge: 'Geometric Sans' },
+    { id: 'dm-sans', name: 'DM Sans', fontClass: 'font-dm-sans', badge: 'Clean Corporate' },
+    { id: 'roboto', name: 'Roboto', fontClass: 'font-roboto', badge: 'Neutral Sans' },
+    { id: 'montserrat', name: 'Montserrat', fontClass: 'font-montserrat', badge: 'Architectural' },
+    { id: 'open-sans', name: 'Open Sans', fontClass: 'font-open-sans', badge: 'Global ATS' },
+    { id: 'lato', name: 'Lato', fontClass: 'font-lato', badge: 'Warm Humanist' },
+    { id: 'raleway', name: 'Raleway', fontClass: 'font-raleway', badge: 'Refined Display' },
     { id: 'outfit', name: 'Outfit', fontClass: 'font-outfit', badge: 'Futuristic' },
-    { id: 'lora', name: 'Lora', fontClass: 'font-lora', badge: 'Editorial Serif' },
-    { id: 'jetbrains', name: 'JetBrains Mono', fontClass: 'font-jetbrains', badge: 'Monospace' },
+    { id: 'space-grotesk', name: 'Space Grotesk', fontClass: 'font-space-grotesk', badge: 'Tech Minimal' },
+    { id: 'playfair', name: 'Playfair Display', fontClass: 'font-playfair', badge: 'Luxury Serif' },
+    { id: 'cormorant', name: 'Cormorant Garamond', fontClass: 'font-cormorant', badge: 'Prestige Serif' },
+    { id: 'eb-garamond', name: 'EB Garamond', fontClass: 'font-eb-garamond', badge: 'Classical Serif' },
+    { id: 'merriweather', name: 'Merriweather', fontClass: 'font-merriweather', badge: 'Editorial Serif' },
+    { id: 'lora', name: 'Lora', fontClass: 'font-lora', badge: 'Contemporary Serif' },
+    { id: 'cinzel', name: 'Cinzel', fontClass: 'font-cinzel', badge: 'Classical Roman' },
+    { id: 'jetbrains', name: 'JetBrains Mono', fontClass: 'font-jetbrains', badge: 'Developer Mono' },
+    { id: 'fira-code', name: 'Fira Code', fontClass: 'font-fira-code', badge: 'Code Ligatures' },
   ];
 
   const currentFonts = language === 'ar' ? arabicFonts : latinFonts;
@@ -172,6 +214,64 @@ export const ThemeCustomizer: React.FC = () => {
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset Signature</span>
         </button>
+      </div>
+
+      {/* Smart Page-Fit Optimizer */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 rounded-2xl p-4 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-black text-blue-950 uppercase tracking-wider flex items-center gap-2">
+            <Zap className="w-4 h-4 text-blue-600 fill-blue-500" />
+            <span>Smart Page-Fit Optimizer</span>
+          </label>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-200/70 text-blue-800">
+            One-Click Tuning
+          </span>
+        </div>
+        <p className="text-[11px] text-slate-600 leading-relaxed">
+          Instantly calibrate margins, typography scale, and row density to keep your content neatly contained on your target page count.
+        </p>
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() =>
+              updateStyle({
+                density: 'compact',
+                pageMargin: 'compact',
+                customMarginMm: 10,
+                fontSize: 'sm',
+                customFontSizePx: 12,
+                customHeadingSizePx: 15,
+                lineHeight: 'tight',
+                customLineHeight: 1.25,
+                customSectionGapPx: 10,
+              })
+            }
+            className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-900 font-black text-xs shadow-2xs transition-all cursor-pointer hover:border-blue-400"
+          >
+            <Minimize2 className="w-3.5 h-3.5 text-blue-600" />
+            <span>Fit to 1 Page</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              updateStyle({
+                density: 'normal',
+                pageMargin: 'normal',
+                customMarginMm: 15,
+                fontSize: 'base',
+                customFontSizePx: 13.5,
+                customHeadingSizePx: 17,
+                lineHeight: 'normal',
+                customLineHeight: 1.45,
+                customSectionGapPx: 16,
+              })
+            }
+            className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-900 font-black text-xs shadow-2xs transition-all cursor-pointer hover:border-indigo-400"
+          >
+            <Maximize2 className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Fit to 2 Pages</span>
+          </button>
+        </div>
       </div>
 
       {/* 3. Paper Tone / Canvas Theme */}
@@ -276,6 +376,40 @@ export const ThemeCustomizer: React.FC = () => {
             </label>
           </div>
         </div>
+
+        {/* Secondary Accent Color */}
+        <div className="pt-2 border-t border-slate-200/80">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[11px] font-bold text-slate-700">Secondary Accent Color</span>
+            <span className="text-[10px] font-mono font-bold uppercase text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+              {style.accentColor || style.primaryColor || '#64748b'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              {['#64748b', '#0284c7', '#0d9488', '#ea580c', '#7c3aed', '#e11d48'].map((ac) => (
+                <button
+                  key={ac}
+                  type="button"
+                  onClick={() => updateStyle({ accentColor: ac })}
+                  className="w-5 h-5 rounded-full border border-white shadow-2xs cursor-pointer ring-1 ring-slate-200 hover:scale-110 transition-transform"
+                  style={{ backgroundColor: ac }}
+                  title={ac}
+                />
+              ))}
+            </div>
+            <label className="h-6 px-2 rounded border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-2xs bg-white text-[10px] font-mono font-bold text-slate-700">
+              <span className="w-2.5 h-2.5 rounded-full border border-slate-300" style={{ backgroundColor: style.accentColor || '#64748b' }} />
+              <input
+                type="color"
+                value={style.accentColor || '#64748b'}
+                onChange={(e) => updateStyle({ accentColor: e.target.value })}
+                className="opacity-0 w-0 h-0 cursor-pointer absolute"
+              />
+              <span>Pick Custom</span>
+            </label>
+          </div>
+        </div>
       </div>
 
       {/* 5. Section Divider Accent Style & Header Line Thickness */}
@@ -307,28 +441,56 @@ export const ThemeCustomizer: React.FC = () => {
           ))}
         </div>
 
-        {/* Thickness Controls */}
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-[11px] font-bold text-slate-600">Line Thickness</span>
-          <div className="flex gap-1">
-            {[
-              { id: 'thin', label: 'Thin' },
-              { id: 'medium', label: 'Medium' },
-              { id: 'thick', label: 'Thick' },
-            ].map((th) => (
-              <button
-                key={th.id}
-                type="button"
-                onClick={() => updateStyle({ headerLineThickness: th.id as any })}
-                className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
-                  (style.headerLineThickness || 'medium') === th.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                }`}
-              >
-                {th.label}
-              </button>
-            ))}
+        {/* Line Thickness & Divider Line Border Style */}
+        <div className="pt-2 border-t border-slate-100 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-600">Line Thickness</span>
+            <div className="flex gap-1">
+              {[
+                { id: 'thin', label: 'Thin' },
+                { id: 'medium', label: 'Medium' },
+                { id: 'thick', label: 'Thick' },
+              ].map((th) => (
+                <button
+                  key={th.id}
+                  type="button"
+                  onClick={() => updateStyle({ headerLineThickness: th.id as any })}
+                  className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
+                    (style.headerLineThickness || 'medium') === th.id
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                  }`}
+                >
+                  {th.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-600">Divider Border Aesthetic</span>
+            <div className="flex gap-1">
+              {[
+                { id: 'solid', label: 'Solid' },
+                { id: 'dashed', label: 'Dashed' },
+                { id: 'dotted', label: 'Dotted' },
+                { id: 'double', label: 'Double' },
+                { id: 'gradient', label: 'Gradient' },
+              ].map((bs) => (
+                <button
+                  key={bs.id}
+                  type="button"
+                  onClick={() => updateStyle({ headerBorderStyle: bs.id as HeaderBorderStyle })}
+                  className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
+                    (style.headerBorderStyle || 'solid') === bs.id
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                  }`}
+                >
+                  {bs.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -408,32 +570,91 @@ export const ThemeCustomizer: React.FC = () => {
           </div>
         </div>
 
-        {/* Card Container Architecture */}
-        <div className="pt-2 border-t border-slate-100 space-y-1.5">
-          <span className="text-[11px] font-bold text-slate-700 block">Card Container Style</span>
-          <div className="grid grid-cols-4 gap-1.5 text-xs">
-            {[
-              { id: 'bordered', label: 'Bordered' },
-              { id: 'flat', label: 'Flat' },
-              { id: 'filled', label: 'Filled' },
-              { id: 'elevated', label: 'Elevated' },
-            ].map((cs) => {
-              const isSelected = (style.cardStyle || 'bordered') === cs.id;
-              return (
+        {/* Card Container Architecture & Corner Rounding */}
+        <div className="pt-2 border-t border-slate-100 space-y-2">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-slate-700 block">Card Container Style</span>
+            <div className="grid grid-cols-4 gap-1.5 text-xs">
+              {[
+                { id: 'bordered', label: 'Bordered' },
+                { id: 'flat', label: 'Flat' },
+                { id: 'filled', label: 'Filled' },
+                { id: 'elevated', label: 'Elevated' },
+              ].map((cs) => {
+                const isSelected = (style.cardStyle || 'bordered') === cs.id;
+                return (
+                  <button
+                    key={cs.id}
+                    type="button"
+                    onClick={() => updateStyle({ cardStyle: cs.id as CardStyle })}
+                    className={`py-1.5 px-1 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center ${
+                      isSelected
+                        ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    {cs.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Corner Rounding Slider / Toggle */}
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-[11px] font-bold text-slate-600">Card Corner Rounding</span>
+            <div className="flex gap-1 text-xs">
+              {[
+                { id: 'none', label: 'Sharp' },
+                { id: 'sm', label: 'Subtle' },
+                { id: 'md', label: 'Rounded' },
+                { id: 'lg', label: 'Pill' },
+              ].map((cr) => (
                 <button
-                  key={cs.id}
+                  key={cr.id}
                   type="button"
-                  onClick={() => updateStyle({ cardStyle: cs.id as CardStyle })}
-                  className={`py-1.5 px-1 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center ${
-                    isSelected
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  onClick={() => updateStyle({ cardRadius: cr.id as CardRadius })}
+                  className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
+                    (style.cardRadius || 'md') === cr.id
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
                   }`}
                 >
-                  {cs.label}
+                  {cr.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Bullet Point Styles */}
+        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+          <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+            <List className="w-3.5 h-3.5 text-blue-600" />
+            <span>List Bullet Style</span>
+          </span>
+          <div className="flex gap-1 text-xs">
+            {[
+              { id: 'disc', symbol: '•', label: 'Disc' },
+              { id: 'dash', symbol: '—', label: 'Dash' },
+              { id: 'square', symbol: '▪', label: 'Square' },
+              { id: 'chevron', symbol: '›', label: 'Chevron' },
+              { id: 'arrow', symbol: '→', label: 'Arrow' },
+            ].map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => updateStyle({ bulletStyle: b.id as BulletStyle })}
+                className={`w-7 h-7 flex items-center justify-center font-bold text-xs rounded-lg border transition-all cursor-pointer ${
+                  (style.bulletStyle || 'disc') === b.id
+                    ? 'border-blue-600 bg-blue-50 text-blue-900 font-black ring-1 ring-blue-500/20'
+                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                }`}
+                title={b.label}
+              >
+                <span>{b.symbol}</span>
+              </button>
+            ))}
           </div>
         </div>
 
@@ -467,43 +688,181 @@ export const ThemeCustomizer: React.FC = () => {
         </div>
       </div>
 
-      {/* 6. Typography Font Family (Language Dependent) */}
-      <div>
-        <div className="flex items-center justify-between mb-2.5">
+      {/* 6. Typography Font Pairing: Heading Font vs Body Font */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <Type className="w-4 h-4 text-blue-600" />
-            <span>Document Font ({language.toUpperCase()})</span>
+            <span>Document Font Pairing ({language.toUpperCase()})</span>
           </label>
           <span className="text-[10px] font-semibold text-slate-500">
             {language === 'ar' ? 'Arabic Font Library' : 'Latin Font Library'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          {currentFonts.map((f) => (
+        {/* Curated Font Pairing Quick Picks */}
+        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 space-y-1.5">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+            {language === 'ar' ? 'تشكيلات خطوط متناسقة مقترحة' : 'Curated Designer Combos'}
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+            {(language === 'ar'
+              ? [
+                  { name: 'الهوية العصرية', heading: 'changa', body: 'cairo' },
+                  { name: 'الرسمية التنفيذية', heading: 'noto-kufi', body: 'almarai' },
+                  { name: 'التقنية الحديثة', heading: 'alexandria', body: 'tajawal' },
+                  { name: 'الأكاديمية الرفيعة', heading: 'amiri', body: 'mada' },
+                  { name: 'المؤسسية الذكية', heading: 'ibm-arabic', body: 'readex' },
+                  { name: 'التصميم الإبداعي', heading: 'el-messiri', body: 'rubik' },
+                ]
+              : [
+                  { name: 'Tech Elite', heading: 'jakarta', body: 'inter' },
+                  { name: 'Modern Startup', heading: 'space-grotesk', body: 'dm-sans' },
+                  { name: 'Executive Luxury', heading: 'playfair', body: 'inter' },
+                  { name: 'Classical Prestige', heading: 'cormorant', body: 'eb-garamond' },
+                  { name: 'Developer Pro', heading: 'jetbrains', body: 'roboto' },
+                  { name: 'Clean Corporate', heading: 'montserrat', body: 'open-sans' },
+                ]
+            ).map((combo) => (
+              <button
+                key={combo.name}
+                type="button"
+                onClick={() =>
+                  updateStyle({
+                    headingFontFamily: combo.heading as FontFamily,
+                    fontFamily: combo.body as FontFamily,
+                  })
+                }
+                className="p-1.5 rounded-lg border border-slate-200 bg-white hover:border-blue-400 text-start cursor-pointer text-[11px] transition-all hover:shadow-2xs"
+              >
+                <div className="font-bold text-slate-800 line-clamp-1">{combo.name}</div>
+                <div className="text-[9px] text-slate-500 capitalize line-clamp-1">
+                  {combo.heading} + {combo.body}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Body Font Selection */}
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-bold text-slate-700">1. Body Copy Font</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            {currentFonts.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => updateStyle({ fontFamily: f.id })}
+                className={`p-2 text-start rounded-xl border transition-all cursor-pointer ${
+                  style.fontFamily === f.id
+                    ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold shadow-2xs ring-1 ring-blue-500/20'
+                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
+                } ${f.fontClass}`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="truncate text-xs font-bold">{f.name}</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-sans shrink-0">
+                    {f.badge}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Heading Font Selection */}
+        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-700">2. Headings & Name Font</span>
+            <span className="text-[10px] text-blue-600 font-bold">
+              {style.headingFontFamily ? `Custom: ${style.headingFontFamily}` : 'Matching Body'}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <button
-              key={f.id}
               type="button"
-              onClick={() => updateStyle({ fontFamily: f.id })}
-              className={`p-2.5 text-start rounded-xl border transition-all cursor-pointer ${
-                style.fontFamily === f.id
+              onClick={() => updateStyle({ headingFontFamily: undefined })}
+              className={`p-2 text-start rounded-xl border transition-all cursor-pointer ${
+                !style.headingFontFamily
                   ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold shadow-2xs ring-1 ring-blue-500/20'
                   : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
-              } ${f.fontClass}`}
+              }`}
             >
               <div className="flex items-center justify-between">
-                <span className="truncate text-xs font-bold">{f.name}</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-sans shrink-0">
-                  {f.badge}
-                </span>
+                <span className="text-xs font-bold">Inherit from Body Font</span>
+                <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">Auto</span>
               </div>
             </button>
-          ))}
+            {currentFonts.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => updateStyle({ headingFontFamily: f.id })}
+                className={`p-2 text-start rounded-xl border transition-all cursor-pointer ${
+                  style.headingFontFamily === f.id
+                    ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold shadow-2xs ring-1 ring-blue-500/20'
+                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
+                } ${f.fontClass}`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="truncate text-xs font-bold">{f.name}</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-sans shrink-0">
+                    {f.badge}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* 7. Font Size Adjustments (Base Body + Section Headings) */}
+      {/* 7. Typography Scale & Heading Hierarchy */}
       <div className="space-y-3.5">
+        {/* Name Header Typography & Scale */}
+        <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <CaseSensitive className="w-3.5 h-3.5 text-blue-600" />
+              <span>Full Name Styling</span>
+            </span>
+            <div className="flex items-center gap-1">
+              {[
+                { id: 'none', label: 'Normal' },
+                { id: 'uppercase', label: 'UPPER' },
+                { id: 'capitalize', label: 'Title' },
+              ].map((tr) => (
+                <button
+                  key={tr.id}
+                  type="button"
+                  onClick={() => updateStyle({ nameTransform: tr.id as NameTransform })}
+                  className={`px-2 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${
+                    (style.nameTransform || 'none') === tr.id
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                  }`}
+                >
+                  {tr.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold text-slate-600 shrink-0">Name Size:</span>
+            <input
+              type="range"
+              min="20"
+              max="44"
+              step="1"
+              value={style.customNameSizePx || 28}
+              onChange={(e) => updateStyle({ customNameSizePx: parseInt(e.target.value, 10) })}
+              className="w-full accent-blue-600 cursor-pointer"
+            />
+            <span className="font-mono text-xs font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
+              {style.customNameSizePx || 28}px
+            </span>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* Base Body Size */}
           <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
@@ -610,6 +969,50 @@ export const ThemeCustomizer: React.FC = () => {
                 className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
               />
             </div>
+          </div>
+        </div>
+
+        {/* Section Spacing & Vertical Gap Slider */}
+        <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black text-slate-800 uppercase tracking-wider block">
+              Vertical Section Spacing & Density
+            </span>
+            <div className="flex items-center gap-1">
+              {[
+                { id: 'compact', label: 'Compact', px: 10 },
+                { id: 'normal', label: 'Balanced', px: 16 },
+                { id: 'spacious', label: 'Spacious', px: 24 },
+              ].map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => updateStyle({ density: d.id as Density, customSectionGapPx: d.px })}
+                  className={`px-2 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${
+                    (style.customSectionGapPx ? style.customSectionGapPx === d.px : (style.density || 'normal') === d.id)
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                  }`}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold text-slate-600 shrink-0">Item Gap:</span>
+            <input
+              type="range"
+              min="6"
+              max="36"
+              step="2"
+              value={style.customSectionGapPx || (style.density === 'compact' ? 10 : style.density === 'spacious' ? 24 : 16)}
+              onChange={(e) => updateStyle({ customSectionGapPx: parseInt(e.target.value, 10) })}
+              className="w-full accent-blue-600 cursor-pointer"
+            />
+            <span className="font-mono text-xs font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
+              {style.customSectionGapPx || (style.density === 'compact' ? 10 : style.density === 'spacious' ? 24 : 16)}px
+            </span>
           </div>
         </div>
 
@@ -800,14 +1203,116 @@ export const ThemeCustomizer: React.FC = () => {
             ))}
           </div>
         </div>
+
+        {/* Page Columns Architecture (MS Word Layout Parity) */}
+        <div className="pt-3 border-t border-slate-200 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <Columns className="w-3.5 h-3.5 text-blue-600" />
+              <span>Page Columns (Word Layout)</span>
+            </span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 capitalize">
+              {style.pageColumns || 'single'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1.5 text-xs">
+            {[
+              { id: 'single', label: 'One Col', sub: 'Full width' },
+              { id: 'two-equal', label: 'Two Equal', sub: '50% / 50%' },
+              { id: 'two-left-sidebar', label: 'Left Rail', sub: '1/3 + 2/3' },
+              { id: 'two-right-sidebar', label: 'Right Rail', sub: '2/3 + 1/3' },
+            ].map((col) => {
+              const isSelected = (style.pageColumns || 'single') === col.id;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  onClick={() => updateStyle({ pageColumns: col.id as PageColumns })}
+                  className={`p-2 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  <div className="leading-tight">{col.label}</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">{col.sub}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Column Gap & Column Divider Line */}
+          {style.pageColumns && style.pageColumns !== 'single' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
+              <div>
+                <span className="text-[11px] font-bold text-slate-600 block mb-1">Column Gutter (Gap)</span>
+                <div className="grid grid-cols-4 gap-1">
+                  {[
+                    { id: 'sm', label: 'Tight', px: '12px' },
+                    { id: 'md', label: 'Normal', px: '16px' },
+                    { id: 'lg', label: 'Wide', px: '24px' },
+                    { id: 'xl', label: 'Max', px: '32px' },
+                  ].map((cg) => (
+                    <button
+                      key={cg.id}
+                      type="button"
+                      onClick={() => updateStyle({ columnGap: cg.id as ColumnGap })}
+                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
+                        (style.columnGap || 'md') === cg.id
+                          ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                      }`}
+                    >
+                      {cg.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-bold text-slate-600 block mb-1">Between-Column Divider</span>
+                <div className="grid grid-cols-4 gap-1">
+                  {[
+                    { id: 'none', label: 'None' },
+                    { id: 'solid', label: 'Solid' },
+                    { id: 'dashed', label: 'Dashed' },
+                    { id: 'dotted', label: 'Dotted' },
+                  ].map((cd) => (
+                    <button
+                      key={cd.id}
+                      type="button"
+                      onClick={() => updateStyle({ columnDivider: cd.id as ColumnDivider })}
+                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
+                        (style.columnDivider || 'none') === cd.id
+                          ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                      }`}
+                    >
+                      {cd.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* 9. Profile Photo Shape & Avatar Size */}
-      <div className="space-y-3">
-        <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-          {t.photoStyle} & Avatar Size
-        </label>
-        <div className="grid grid-cols-4 gap-2 text-xs">
+      {/* 9. Profile Photo & Avatar Studio Suite */}
+      <div className="space-y-3.5 bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/90">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <User className="w-4 h-4 text-blue-600" />
+            <span>Profile Photo & Avatar Studio</span>
+          </label>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 capitalize">
+            {style.photoShape || 'circle'}
+          </span>
+        </div>
+
+        {/* 1. Shape Selector */}
+        <div className="grid grid-cols-4 gap-1.5 text-xs">
           {[
             { id: 'circle', label: 'Circle' },
             { id: 'rounded', label: 'Rounded' },
@@ -818,7 +1323,7 @@ export const ThemeCustomizer: React.FC = () => {
               key={ps.id}
               type="button"
               onClick={() => updateStyle({ photoShape: ps.id as PhotoShape })}
-              className={`py-2 px-2 text-center rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+              className={`py-2 px-1 text-center rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                 (style.photoShape || 'circle') === ps.id
                   ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
                   : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
@@ -829,33 +1334,152 @@ export const ThemeCustomizer: React.FC = () => {
           ))}
         </div>
 
-        {/* Avatar Size */}
         {style.photoShape !== 'hidden' && (
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-blue-600" />
-              <span>Avatar Size</span>
-            </span>
-            <div className="flex gap-1">
-              {[
-                { id: 'sm', label: 'Small' },
-                { id: 'md', label: 'Medium' },
-                { id: 'lg', label: 'Large' },
-                { id: 'xl', label: 'XL' },
-              ].map((as) => (
-                <button
-                  key={as.id}
-                  type="button"
-                  onClick={() => updateStyle({ avatarSize: as.id as AvatarSize })}
-                  className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
-                    (style.avatarSize || 'md') === as.id
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
-                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
-                  }`}
-                >
-                  {as.label}
-                </button>
-              ))}
+          <div className="space-y-3 pt-2 border-t border-slate-200/80">
+            {/* 2. Avatar Size Presets & Numeric Slider */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-600">Avatar Scale</span>
+                <span className="font-mono text-xs font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+                  {style.customAvatarSizePx || (style.avatarSize === 'sm' ? 64 : style.avatarSize === 'lg' ? 112 : style.avatarSize === 'xl' ? 144 : 88)}px
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {[
+                  { id: 'sm', label: 'Small', px: 64 },
+                  { id: 'md', label: 'Medium', px: 88 },
+                  { id: 'lg', label: 'Large', px: 112 },
+                  { id: 'xl', label: 'XL', px: 144 },
+                ].map((as) => (
+                  <button
+                    key={as.id}
+                    type="button"
+                    onClick={() => updateStyle({ avatarSize: as.id as AvatarSize, customAvatarSizePx: as.px })}
+                    className={`py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
+                      (style.customAvatarSizePx ? style.customAvatarSizePx === as.px : (style.avatarSize || 'md') === as.id)
+                        ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                    }`}
+                  >
+                    {as.label}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="range"
+                min="48"
+                max="160"
+                step="4"
+                value={style.customAvatarSizePx || (style.avatarSize === 'sm' ? 64 : style.avatarSize === 'lg' ? 112 : style.avatarSize === 'xl' ? 144 : 88)}
+                onChange={(e) => updateStyle({ customAvatarSizePx: parseInt(e.target.value, 10) })}
+                className="w-full accent-blue-600 cursor-pointer pt-1"
+              />
+            </div>
+
+            {/* 3. Border Thickness & Border Color Tone */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+              <div>
+                <span className="text-[11px] font-bold text-slate-600 block mb-1">Border Width</span>
+                <div className="grid grid-cols-4 gap-1">
+                  {[
+                    { id: 'none', label: 'None' },
+                    { id: 'thin', label: '2px' },
+                    { id: 'medium', label: '3px' },
+                    { id: 'thick', label: '4px' },
+                  ].map((bw) => (
+                    <button
+                      key={bw.id}
+                      type="button"
+                      onClick={() => updateStyle({ avatarBorderWidth: bw.id as AvatarBorderWidth })}
+                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
+                        (style.avatarBorderWidth || 'medium') === bw.id
+                          ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                      }`}
+                    >
+                      {bw.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-bold text-slate-600 block mb-1">Border Tint</span>
+                <div className="grid grid-cols-4 gap-1">
+                  {[
+                    { id: 'primary', label: 'Brand' },
+                    { id: 'white', label: 'White' },
+                    { id: 'slate', label: 'Slate' },
+                    { id: 'none', label: 'Clear' },
+                  ].map((bc) => (
+                    <button
+                      key={bc.id}
+                      type="button"
+                      onClick={() => updateStyle({ avatarBorderColor: bc.id as AvatarBorderColor })}
+                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
+                        (style.avatarBorderColor || 'primary') === bc.id
+                          ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                      }`}
+                    >
+                      {bc.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* 4. Professional Photo Filter */}
+            <div className="pt-2 border-t border-slate-100 space-y-1.5">
+              <span className="text-[11px] font-bold text-slate-700 block">Color & Lighting Filter</span>
+              <div className="grid grid-cols-5 gap-1 text-xs">
+                {[
+                  { id: 'none', label: 'Natural' },
+                  { id: 'grayscale', label: 'B & W' },
+                  { id: 'warm', label: 'Warm' },
+                  { id: 'cool', label: 'Cool' },
+                  { id: 'contrast', label: 'Crisp' },
+                ].map((flt) => (
+                  <button
+                    key={flt.id}
+                    type="button"
+                    onClick={() => updateStyle({ avatarFilter: flt.id as AvatarFilter })}
+                    className={`py-1 px-1 rounded-lg border text-[11px] font-bold transition-all cursor-pointer text-center ${
+                      (style.avatarFilter || 'none') === flt.id
+                        ? 'border-blue-600 bg-blue-50 text-blue-900 font-black shadow-2xs'
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                    }`}
+                  >
+                    {flt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 5. Avatar Elevation / Shadow */}
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-600">Shadow Elevation</span>
+              <div className="flex gap-1 text-xs">
+                {[
+                  { id: 'none', label: 'Flat' },
+                  { id: 'sm', label: 'Subtle' },
+                  { id: 'md', label: 'Medium' },
+                  { id: 'lg', label: 'Deep' },
+                ].map((sh) => (
+                  <button
+                    key={sh.id}
+                    type="button"
+                    onClick={() => updateStyle({ avatarShadow: sh.id as AvatarShadow })}
+                    className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
+                      (style.avatarShadow || 'sm') === sh.id
+                        ? 'border-blue-600 bg-blue-50 text-blue-900 font-black'
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600'
+                    }`}
+                  >
+                    {sh.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}

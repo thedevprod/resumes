@@ -2,62 +2,89 @@ import { FontFamily, ResumeLanguage } from '../types/resume';
 
 export function getFontFamilyCss(font: FontFamily): string {
   switch (font) {
+    // Arabic Modern & Geometric Sans
     case 'cairo':
       return "'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
     case 'tajawal':
       return "'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
-    case 'amiri':
-      return "'Amiri', Georgia, 'Times New Roman', serif";
     case 'almarai':
       return "'Almarai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'alexandria':
+      return "'Alexandria', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'readex':
+      return "'Readex Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'ibm-arabic':
+      return "'IBM Plex Sans Arabic', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'noto-arabic':
+      return "'Noto Sans Arabic', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'rubik':
+      return "'Rubik', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'mada':
+      return "'Mada', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+
+    // Arabic Headline & Kufi
     case 'changa':
       return "'Changa', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'noto-kufi':
+      return "'Noto Kufi Arabic', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+
+    // Arabic Classical & Naskh
+    case 'amiri':
+      return "'Amiri', Georgia, 'Times New Roman', serif";
+    case 'el-messiri':
+      return "'El Messiri', 'Amiri', Georgia, serif";
+
+    // Latin Sans-Serif
+    case 'inter':
+      return "'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
     case 'roboto':
       return "'Roboto', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'outfit':
+      return "'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'jakarta':
+      return "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'poppins':
+      return "'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'montserrat':
+      return "'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'dm-sans':
+      return "'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'open-sans':
+      return "'Open Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'lato':
+      return "'Lato', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'raleway':
+      return "'Raleway', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    case 'space-grotesk':
+      return "'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+
+    // Latin Serif
     case 'merriweather':
       return "'Merriweather', Georgia, 'Times New Roman', serif";
     case 'playfair':
       return "'Playfair Display', Georgia, 'Times New Roman', serif";
-    case 'outfit':
-      return "'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
     case 'lora':
       return "'Lora', Georgia, 'Times New Roman', serif";
+    case 'cormorant':
+      return "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
+    case 'eb-garamond':
+      return "'EB Garamond', Georgia, 'Times New Roman', serif";
+    case 'cinzel':
+      return "'Cinzel', Georgia, 'Times New Roman', serif";
+
+    // Latin Monospace
     case 'jetbrains':
       return "'JetBrains Mono', 'Courier New', monospace";
-    case 'inter':
+    case 'fira-code':
+      return "'Fira Code', 'Courier New', monospace";
+
     default:
       return "'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   }
 }
 
 export function getFontFamilyClass(font: FontFamily): string {
-  switch (font) {
-    case 'cairo':
-      return 'font-cairo';
-    case 'tajawal':
-      return 'font-tajawal';
-    case 'amiri':
-      return 'font-amiri';
-    case 'almarai':
-      return 'font-almarai';
-    case 'changa':
-      return 'font-changa';
-    case 'roboto':
-      return 'font-roboto';
-    case 'merriweather':
-      return 'font-merriweather';
-    case 'playfair':
-      return 'font-playfair';
-    case 'outfit':
-      return 'font-outfit';
-    case 'lora':
-      return 'font-lora';
-    case 'jetbrains':
-      return 'font-jetbrains';
-    case 'inter':
-    default:
-      return 'font-inter';
-  }
+  return `font-${font}`;
 }
 
 export function getDefaultFontForLanguage(lang: ResumeLanguage): FontFamily {

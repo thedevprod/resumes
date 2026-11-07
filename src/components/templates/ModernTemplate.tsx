@@ -22,6 +22,7 @@ import {
   getLanguageFillPercentage,
   renderSkillItems,
   getTemplateTheme,
+  splitSectionsForColumns,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -38,25 +39,23 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
   const {
     isDark,
     primaryColor,
+    accentColor,
     headingColorClass,
     bodyColorClass,
     mutedColorClass,
     badgeColorClass,
+    dateBadgeStyle,
     borderRuleColor,
     itemGap,
     textSizes,
     headerStyleResult,
     cardClassName,
+    avatarStyleResult,
+    columnLayoutConfig,
+    formatDescription,
   } = getTemplateTheme(style, '#1e40af');
 
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = textSizes;
-
-  const photoBorderRadius =
-    style?.photoShape === 'square'
-      ? 'rounded-none'
-      : style?.photoShape === 'rounded'
-      ? 'rounded-2xl'
-      : 'rounded-full';
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = textSizes;
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
@@ -82,7 +81,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                 <div key={exp.id} data-break-id={`exp-${exp.id}`} className={`relative resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
                     <h3 className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>{exp.position}</h3>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}
+                      style={style?.accentColor ? dateBadgeStyle : undefined}
+                    >
                       {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present') : exp.endDate}
                     </span>
                   </div>
@@ -95,7 +97,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                       className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`}
                       style={baseInlineStyle}
                     >
-                      {exp.description}
+                      {formatDescription(exp.description)}
                     </p>
                   )}
                 </div>
@@ -123,7 +125,10 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                     <h3 className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </h3>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}
+                      style={style?.accentColor ? dateBadgeStyle : undefined}
+                    >
                       {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
                     </span>
                   </div>
@@ -135,7 +140,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                       className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`}
                       style={baseInlineStyle}
                     >
-                      {edu.description}
+                      {formatDescription(edu.description)}
                     </p>
                   )}
                 </div>
@@ -179,7 +184,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                       className={`mt-1 whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`}
                       style={baseInlineStyle}
                     >
-                      {proj.description}
+                      {formatDescription(proj.description)}
                     </p>
                   )}
                   {proj.technologies && proj.technologies.length > 0 && (
@@ -233,7 +238,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                           className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`}
                           style={baseInlineStyle}
                         >
-                          {item.description}
+                          {formatDescription(item.description)}
                         </p>
                       )}
                     </div>
@@ -273,8 +278,8 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
             <img
               src={personalInfo.avatarUrl}
               alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-              className={`w-28 h-28 object-cover border-4 shadow-sm shrink-0 ${photoBorderRadius}`}
-              style={{ borderColor: primaryColor }}
+              className={avatarStyleResult.className}
+              style={avatarStyleResult.inlineStyle}
             />
           </div>
         )}
@@ -391,7 +396,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         >
           {style?.headerLayout === 'split' ? (
             <div className="flex flex-wrap justify-between items-baseline gap-2 min-w-0">
-              <h1 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${headingColorClass}`}>
+              <h1 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${headingColorClass}`} style={nameInlineStyle}>
                 {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
               </h1>
               <p className="text-sm sm:text-base font-bold break-words" style={{ color: primaryColor }}>
@@ -404,6 +409,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${
                   style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
                 }`}
+                style={nameInlineStyle}
               >
                 {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
               </h1>
@@ -427,16 +433,41 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
           )}
         </header>
 
-        {/* Dynamic Reordered Sections */}
-        <div className="space-y-4 min-w-0 break-words">
-          {sectionOrder
-            .filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages')
-            .map((key) => (
-              <React.Fragment key={key}>
-                {renderSection(key)}
-              </React.Fragment>
-            ))}
-        </div>
+        {/* Dynamic Reordered Sections with Column Support */}
+        {columnLayoutConfig.mode === 'two-equal' ? (
+          (() => {
+            const mainKeys = sectionOrder.filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages');
+            const { leftSections, rightSections } = splitSectionsForColumns(mainKeys, 'two-equal');
+            return (
+              <div className={`grid grid-cols-2 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
+                <div className="space-y-4 min-w-0">
+                  {leftSections.map((key) => (
+                    <React.Fragment key={key}>
+                      {renderSection(key)}
+                    </React.Fragment>
+                  ))}
+                </div>
+                <div className={`space-y-4 min-w-0 ${columnLayoutConfig.divider !== 'none' ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
+                  {rightSections.map((key) => (
+                    <React.Fragment key={key}>
+                      {renderSection(key)}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            );
+          })()
+        ) : (
+          <div className="space-y-4 min-w-0 break-words">
+            {sectionOrder
+              .filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages')
+              .map((key) => (
+                <React.Fragment key={key}>
+                  {renderSection(key)}
+                </React.Fragment>
+              ))}
+          </div>
+        )}
       </main>
     </div>
   );

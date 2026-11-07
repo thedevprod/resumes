@@ -7,6 +7,7 @@ import {
   LanguageItem,
   Alignment,
   SkillDisplay,
+  PageColumns,
 } from '../types/resume';
 
 export function isDarkPaper(style?: ResumeStyle): boolean {
@@ -67,10 +68,13 @@ export function getTemplateTheme(style?: ResumeStyle, defaultColor = '#1e40af') 
   const isDark = isDarkPaper(style);
   const paperTone = style?.paperTone || 'white';
   const primaryColor = getContrastSafeColor(style?.primaryColor || defaultColor, isDark);
-  const itemGap = getDensityGap(style?.density);
+  const accentColor = style?.accentColor ? getContrastSafeColor(style.accentColor, isDark) : undefined;
+  const itemGap = getDensityGap(style?.density, style?.customSectionGapPx);
   const textSizes = getTextSizes(style);
   const headerStyleResult = getHeaderStyles(style, primaryColor);
-  const cardClassName = getCardClasses(style?.cardStyle, undefined, isDark, paperTone);
+  const cardClassName = getCardClasses(style?.cardStyle, undefined, isDark, paperTone, style?.cardRadius);
+  const avatarStyleResult = getAvatarStyles(style, primaryColor);
+  const columnLayoutConfig = getColumnLayoutConfig(style);
 
   const isOffWhite = paperTone !== 'white' && !isDark;
 
@@ -78,6 +82,7 @@ export function getTemplateTheme(style?: ResumeStyle, defaultColor = '#1e40af') 
     isDark,
     paperTone,
     primaryColor,
+    accentColor: accentColor || primaryColor,
     headingColorClass: isDark ? 'text-white' : 'text-slate-950',
     bodyColorClass: isDark ? 'text-slate-200' : 'text-slate-800',
     mutedColorClass: isDark ? 'text-slate-400' : isOffWhite ? 'text-stone-600' : 'text-slate-600',
@@ -92,10 +97,18 @@ export function getTemplateTheme(style?: ResumeStyle, defaultColor = '#1e40af') 
       : isOffWhite
       ? 'bg-black/[0.04] text-slate-800 border border-black/[0.08] shadow-2xs'
       : 'bg-slate-100 text-slate-700 border border-slate-200/90 shadow-2xs',
+    dateBadgeStyle: {
+      backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : `${accentColor || primaryColor}18`,
+      color: isDark ? '#ffffff' : (accentColor || primaryColor),
+      borderColor: `${accentColor || primaryColor}40`,
+    },
     itemGap,
     textSizes,
     headerStyleResult,
     cardClassName,
+    avatarStyleResult,
+    columnLayoutConfig,
+    formatDescription: (desc?: string) => formatDescriptionBullets(desc, style?.bulletStyle),
     marginStyle: getMarginStyle(style),
   };
 }
@@ -154,7 +167,16 @@ export function isSectionHidden(sectionKey: string, hiddenSections?: string[]): 
   return hiddenSections.includes(sectionKey);
 }
 
-export function getDensityGap(density?: Density): string {
+export function getDensityGap(density?: Density, customGapPx?: number): string {
+  if (customGapPx !== undefined && customGapPx !== null) {
+    // Return standard Tailwind class closest or inline spacing can be applied
+    if (customGapPx <= 8) return 'space-y-1.5';
+    if (customGapPx <= 12) return 'space-y-2';
+    if (customGapPx <= 16) return 'space-y-3';
+    if (customGapPx <= 22) return 'space-y-4';
+    if (customGapPx <= 28) return 'space-y-5';
+    return 'space-y-6';
+  }
   switch (density) {
     case 'compact':
       return 'space-y-2';
@@ -164,6 +186,193 @@ export function getDensityGap(density?: Density): string {
     default:
       return 'space-y-3';
   }
+}
+
+export function getColumnLayoutConfig(style?: ResumeStyle) {
+  const mode = style?.pageColumns || 'single';
+  const gapChoice = style?.columnGap || 'md';
+  const divider = style?.columnDivider || 'none';
+
+  // Gap sizing
+  const gapClass =
+    gapChoice === 'sm'
+      ? 'gap-3'
+      : gapChoice === 'lg'
+      ? 'gap-6'
+      : gapChoice === 'xl'
+      ? 'gap-8'
+      : 'gap-4';
+
+  const gapPx = gapChoice === 'sm' ? 12 : gapChoice === 'lg' ? 24 : gapChoice === 'xl' ? 32 : 16;
+
+  // Divider styling
+  const dividerBorderClass =
+    divider === 'solid'
+      ? 'border-solid border-slate-300 dark:border-white/10'
+      : divider === 'dashed'
+      ? 'border-dashed border-slate-300 dark:border-white/10'
+      : divider === 'dotted'
+      ? 'border-dotted border-slate-300 dark:border-white/10'
+      : '';
+
+  return {
+    mode,
+    isMultiColumn: mode !== 'single',
+    gapClass,
+    gapPx,
+    divider,
+    dividerBorderClass,
+  };
+}
+
+export function getBulletSymbol(bulletStyle?: string): string {
+  switch (bulletStyle) {
+    case 'dash':
+      return '—';
+    case 'square':
+      return '▪';
+    case 'chevron':
+      return '›';
+    case 'arrow':
+      return '→';
+    case 'disc':
+    default:
+      return '•';
+  }
+}
+
+export function splitSectionsForColumns(sectionKeys: string[], mode: PageColumns = 'single') {
+  if (mode === 'single' || sectionKeys.length <= 1) {
+    return { leftSections: sectionKeys, rightSections: [] as string[] };
+  }
+
+  if (mode === 'two-left-sidebar') {
+    // Left column takes compact metadata (personal, skills, languages), right takes heavier content
+    const sideKeys = ['personal', 'skills', 'languages'];
+    const left = sectionKeys.filter((k) => sideKeys.includes(k));
+    const right = sectionKeys.filter((k) => !sideKeys.includes(k));
+    return {
+      leftSections: left.length > 0 ? left : sectionKeys.slice(0, 2),
+      rightSections: right.length > 0 ? right : sectionKeys.slice(2),
+    };
+  }
+
+  if (mode === 'two-right-sidebar') {
+    const sideKeys = ['personal', 'skills', 'languages'];
+    const right = sectionKeys.filter((k) => sideKeys.includes(k));
+    const left = sectionKeys.filter((k) => !sideKeys.includes(k));
+    return {
+      leftSections: left.length > 0 ? left : sectionKeys.slice(0, Math.ceil(sectionKeys.length / 2)),
+      rightSections: right.length > 0 ? right : sectionKeys.slice(Math.ceil(sectionKeys.length / 2)),
+    };
+  }
+
+  // mode === 'two-equal': Balanced split across items
+  const mid = Math.ceil(sectionKeys.length / 2);
+  return {
+    leftSections: sectionKeys.slice(0, mid),
+    rightSections: sectionKeys.slice(mid),
+  };
+}
+
+/**
+ * Transforms bullet points in text descriptions using the configured bullet symbol
+ */
+export function formatDescriptionBullets(text?: string, bulletStyle?: string): string {
+  if (!text) return '';
+  const symbol = getBulletSymbol(bulletStyle);
+  if (symbol === '•') return text;
+  // Replace leading bullets (•, -, *, ⁃) at line starts with chosen symbol
+  return text.replace(/^([ \t]*)[•\-\*⁃][ \t]+/gm, `$1${symbol} `);
+}
+
+export function getAvatarStyles(style?: ResumeStyle, defaultPrimaryColor = '#1e40af') {
+  const shape = style?.photoShape || 'circle';
+  const size = style?.avatarSize || 'md';
+  const customPx = style?.customAvatarSizePx;
+  const filter = style?.avatarFilter || 'none';
+  const borderWidth = style?.avatarBorderWidth || 'medium';
+  const borderColorChoice = style?.avatarBorderColor || 'primary';
+  const shadow = style?.avatarShadow || 'sm';
+  const primaryColor = style?.primaryColor || defaultPrimaryColor;
+
+  // 1. Shape / Border Radius
+  const borderRadiusClass =
+    shape === 'square'
+      ? 'rounded-none'
+      : shape === 'rounded'
+      ? 'rounded-2xl'
+      : 'rounded-full';
+
+  // 2. Size Class (or Custom Pixels)
+  const defaultSizePx = size === 'sm' ? 64 : size === 'lg' ? 112 : size === 'xl' ? 144 : 88;
+  const effectiveSizePx = customPx || defaultSizePx;
+
+  // 3. Border Width
+  const borderWidthPx =
+    borderWidth === 'none' ? 0 : borderWidth === 'thin' ? 2 : borderWidth === 'thick' ? 4 : 3;
+
+  // 4. Border Color
+  let effectiveBorderColor = 'transparent';
+  if (borderWidthPx > 0) {
+    if (borderColorChoice === 'primary') {
+      effectiveBorderColor = primaryColor;
+    } else if (borderColorChoice === 'white') {
+      effectiveBorderColor = '#ffffff';
+    } else if (borderColorChoice === 'slate') {
+      effectiveBorderColor = '#94a3b8';
+    }
+  }
+
+  // 5. CSS Filter
+  let filterCss: string | undefined = undefined;
+  switch (filter) {
+    case 'grayscale':
+      filterCss = 'grayscale(100%)';
+      break;
+    case 'warm':
+      filterCss = 'sepia(25%) saturate(120%) brightness(102%)';
+      break;
+    case 'cool':
+      filterCss = 'hue-rotate(185deg) saturate(90%) brightness(105%)';
+      break;
+    case 'contrast':
+      filterCss = 'contrast(115%) brightness(102%)';
+      break;
+    case 'none':
+    default:
+      filterCss = undefined;
+      break;
+  }
+
+  // 6. Shadow
+  const shadowClass =
+    shadow === 'none'
+      ? 'shadow-none'
+      : shadow === 'md'
+      ? 'shadow-md'
+      : shadow === 'lg'
+      ? 'shadow-xl'
+      : 'shadow-xs';
+
+  const inlineStyle: React.CSSProperties = {
+    width: `${effectiveSizePx}px`,
+    height: `${effectiveSizePx}px`,
+    borderWidth: `${borderWidthPx}px`,
+    borderColor: effectiveBorderColor,
+    borderStyle: borderWidthPx > 0 ? 'solid' : 'none',
+    ...(filterCss ? { filter: filterCss } : {}),
+  };
+
+  const className = `object-cover shrink-0 ${borderRadiusClass} ${shadowClass}`;
+
+  return {
+    className,
+    inlineStyle,
+    effectiveSizePx,
+    borderRadiusClass,
+    shadowClass,
+  };
 }
 
 export function getTextSizes(
@@ -212,6 +421,8 @@ export function getTextSizes(
       ? '0.05em'
       : undefined;
 
+  const headingFontCss = style?.headingFontFamily ? `var(--heading-font-family, inherit)` : undefined;
+
   const baseInlineStyle: React.CSSProperties = {
     ...(customFontSizePx ? { fontSize: `${customFontSizePx}px` } : {}),
     lineHeight: calculatedLineHeight,
@@ -222,6 +433,13 @@ export function getTextSizes(
     ...(customHeadingSizePx ? { fontSize: `${customHeadingSizePx}px` } : {}),
     lineHeight: 1.25,
     ...(calculatedLetterSpacing ? { letterSpacing: calculatedLetterSpacing } : {}),
+    ...(headingFontCss ? { fontFamily: headingFontCss } : {}),
+  };
+
+  const nameInlineStyle: React.CSSProperties = {
+    ...(style?.customNameSizePx ? { fontSize: `${style.customNameSizePx}px` } : {}),
+    ...(style?.nameTransform && style.nameTransform !== 'none' ? { textTransform: style.nameTransform } : {}),
+    ...(headingFontCss ? { fontFamily: headingFontCss } : {}),
   };
 
   return {
@@ -229,8 +447,10 @@ export function getTextSizes(
     headingTextSize,
     baseInlineStyle,
     headingInlineStyle,
+    nameInlineStyle,
     calculatedLineHeight,
     calculatedLetterSpacing,
+    headingFontCss,
   };
 }
 
@@ -270,6 +490,7 @@ export function getSectionTitleAlignment(align?: Alignment) {
 
 export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
   const headerStyle = style?.headerStyle || 'underlined';
+  const borderStyle = style?.headerBorderStyle || 'solid';
   const thickness = style?.headerLineThickness || 'medium';
   const alignClass = getSectionTitleAlignment(style?.sectionTitleAlign);
   const isDark = isDarkPaper(style);
@@ -280,9 +501,34 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
   const accentThicknessClass =
     thickness === 'thin' ? 'border-s-2' : thickness === 'thick' ? 'border-s-4' : 'border-s-[3px]';
 
+  const borderStyleClass =
+    borderStyle === 'dashed'
+      ? 'border-dashed'
+      : borderStyle === 'dotted'
+      ? 'border-dotted'
+      : borderStyle === 'double'
+      ? 'border-double'
+      : borderStyle === 'none'
+      ? 'border-none'
+      : 'border-solid';
+
   // Ensure high contrast for header title
   const effectiveColor = getContrastSafeColor(primaryColor, isDark);
   const isLightAccent = getLuminance(effectiveColor) > 0.65;
+
+  if (borderStyle === 'gradient') {
+    return {
+      className: `w-full pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass} relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-gradient-to-r after:from-current after:via-current/40 after:to-transparent`,
+      inlineStyle: { color: effectiveColor },
+    };
+  }
+
+  if (borderStyle === 'none') {
+    return {
+      className: `w-full pb-1 mb-2.5 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
+      inlineStyle: { color: effectiveColor },
+    };
+  }
 
   switch (headerStyle) {
     case 'double-underline':
@@ -292,7 +538,7 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
       };
     case 'left-accent':
       return {
-        className: `w-full ${accentThicknessClass} ps-2.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
+        className: `w-full ${accentThicknessClass} ${borderStyleClass} ps-2.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
         inlineStyle: { color: effectiveColor, borderColor: effectiveColor },
       };
     case 'filled':
@@ -319,7 +565,7 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
     case 'underlined':
     default:
       return {
-        className: `w-full ${borderThicknessClass} pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
+        className: `w-full ${borderThicknessClass} ${borderStyleClass} pb-1.5 mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
         inlineStyle: { color: effectiveColor, borderColor: `${effectiveColor}50` },
       };
   }
@@ -380,19 +626,29 @@ export function getCardClasses(
   cardStyle?: string,
   customDefaultClass?: string,
   isDark = false,
-  paperTone = 'white'
+  paperTone = 'white',
+  cardRadius?: string
 ) {
+  const radiusClass =
+    cardRadius === 'none'
+      ? 'rounded-none'
+      : cardRadius === 'sm'
+      ? 'rounded-md'
+      : cardRadius === 'lg'
+      ? 'rounded-2xl'
+      : 'rounded-xl';
+
   if (isDark) {
     switch (cardStyle) {
       case 'flat':
         return 'pb-3.5 border-b border-white/10 last:border-0';
       case 'filled':
-        return 'p-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-slate-100';
+        return `p-3.5 ${radiusClass} bg-white/[0.05] border border-white/10 text-slate-100`;
       case 'elevated':
-        return 'p-4 rounded-xl bg-slate-900 shadow-md border border-white/15 text-slate-100';
+        return `p-4 ${radiusClass} bg-slate-900 shadow-md border border-white/15 text-slate-100`;
       case 'bordered':
       default:
-        return 'p-3.5 rounded-xl border border-white/10 bg-white/[0.02] text-slate-100';
+        return `p-3.5 ${radiusClass} border border-white/10 bg-white/[0.02] text-slate-100`;
     }
   }
 
@@ -405,27 +661,31 @@ export function getCardClasses(
         : 'pb-3.5 border-b border-slate-200/90 last:border-0';
     case 'filled':
       return isOffWhite
-        ? 'p-3.5 rounded-xl bg-black/[0.035] border border-black/[0.06] text-slate-900'
-        : 'p-3.5 rounded-xl bg-slate-100/70 border border-slate-200/60 text-slate-900';
+        ? `p-3.5 ${radiusClass} bg-black/[0.035] border border-black/[0.06] text-slate-900`
+        : `p-3.5 ${radiusClass} bg-slate-100/70 border border-slate-200/60 text-slate-900`;
     case 'elevated':
       return isOffWhite
-        ? 'p-4 rounded-xl bg-black/[0.02] shadow-xs border border-black/[0.08] text-slate-900'
-        : 'p-4 rounded-xl bg-white shadow-xs border border-slate-200/80 text-slate-900';
+        ? `p-4 ${radiusClass} bg-black/[0.02] shadow-xs border border-black/[0.08] text-slate-900`
+        : `p-4 ${radiusClass} bg-white shadow-xs border border-slate-200/80 text-slate-900`;
     case 'bordered':
     default:
       if (customDefaultClass) {
+        let res = customDefaultClass;
+        if (cardRadius) {
+          res = res.replace(/rounded-[a-z0-9]+/g, radiusClass);
+        }
         if (isOffWhite) {
-          return customDefaultClass
+          return res
             .replace(/bg-white\/?\d*/g, 'bg-black/[0.015]')
             .replace(/bg-slate-[0-9]+\/?\d*/g, 'bg-black/[0.015]')
             .replace(/bg-\[[^\]]+\]/g, 'bg-black/[0.015]')
             .replace(/border-slate-[0-9]+/g, 'border-black/[0.08]');
         }
-        return customDefaultClass;
+        return res;
       }
       return isOffWhite
-        ? 'p-3.5 rounded-xl border border-black/[0.08] bg-black/[0.015] shadow-2xs'
-        : 'p-3.5 rounded-xl border border-slate-200/90 bg-white/70 shadow-2xs';
+        ? `p-3.5 ${radiusClass} border border-black/[0.08] bg-black/[0.015] shadow-2xs`
+        : `p-3.5 ${radiusClass} border border-slate-200/90 bg-white/70 shadow-2xs`;
   }
 }
 

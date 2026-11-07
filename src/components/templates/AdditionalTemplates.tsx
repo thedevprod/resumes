@@ -44,6 +44,10 @@ import {
   renderSkillItems,
   isSectionHidden,
   getContrastSafeColor,
+  getAvatarStyles,
+  formatDescriptionBullets,
+  getColumnLayoutConfig,
+  splitSectionsForColumns,
 } from '@/lib/utils/templateHelpers';
 
 export type AdditionalTemplateVariant =
@@ -645,12 +649,18 @@ export function AdditionalTemplate({
   const bodyColorClass = isDark ? 'text-slate-200' : 'text-slate-800';
   const borderRuleColor = isDark ? 'border-slate-800' : 'border-slate-200';
 
-  const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
+  const itemGap = getDensityGap(style?.density, style?.customSectionGapPx);
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = getTextSizes(style);
   const marginStyle = getMarginStyle(style);
   const headerStyleResult = getHeaderStyles(style, primaryColor);
   const alignClass = getSectionTitleAlignment(style?.sectionTitleAlign);
-  const cardClassName = getCardClasses(style?.cardStyle, config.card, isDark, style?.paperTone || 'white');
+  const cardClassName = getCardClasses(style?.cardStyle, config.card, isDark, style?.paperTone || 'white', style?.cardRadius);
+  const dateBadgeStyle = {
+    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : `${style?.accentColor || primaryColor}18`,
+    color: isDark ? '#ffffff' : (style?.accentColor || primaryColor),
+    borderColor: `${style?.accentColor || primaryColor}40`,
+  };
+  const formatDescription = (desc?: string) => formatDescriptionBullets(desc, style?.bulletStyle);
 
   const isOffWhite = style?.paperTone && style.paperTone !== 'white' && !isDark;
   const sidebarClass = isDark
@@ -668,21 +678,8 @@ export function AdditionalTemplate({
     : config.sidebar;
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
-  const photoBorderRadius =
-    style?.photoShape === 'square'
-      ? 'rounded-none'
-      : style?.photoShape === 'rounded'
-      ? 'rounded-2xl'
-      : 'rounded-full';
-
-  const photoSizeClass =
-    style?.avatarSize === 'sm'
-      ? 'w-16 h-16'
-      : style?.avatarSize === 'lg'
-      ? 'w-28 h-28'
-      : style?.avatarSize === 'xl'
-      ? 'w-36 h-36'
-      : 'w-24 h-24';
+  const avatarStyleResult = getAvatarStyles(style, primaryColor);
+  const columnLayoutConfig = getColumnLayoutConfig(style);
 
   const showIcons = style?.showIcons !== false;
   const skillDisplay = style?.skillDisplay || 'pills';
@@ -846,7 +843,7 @@ export function AdditionalTemplate({
                 {item.subtitle && <div className={`text-xs font-semibold ${mutedColorClass} mb-1 break-words`}>{item.subtitle}</div>}
                 {item.description && (
                   <p className={`mt-1 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
-                    {item.description}
+                    {formatDescription(item.description)}
                   </p>
                 )}
               </article>
@@ -960,7 +957,7 @@ export function AdditionalTemplate({
                   </div>
                   {item.description && (
                     <p className={`mt-1.5 whitespace-pre-line leading-relaxed ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
-                      {item.description}
+                      {formatDescription(item.description)}
                     </p>
                   )}
                 </article>
@@ -993,7 +990,7 @@ export function AdditionalTemplate({
                   </div>
                   {item.description && (
                     <p className={`mt-1.5 whitespace-pre-line leading-relaxed ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
-                      {item.description}
+                      {formatDescription(item.description)}
                     </p>
                   )}
                 </article>
@@ -1026,7 +1023,7 @@ export function AdditionalTemplate({
                 </div>
                 {item.description && (
                   <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
-                    {item.description}
+                    {formatDescription(item.description)}
                   </p>
                 )}
                 {item.technologies && item.technologies.length > 0 && (
@@ -1093,7 +1090,7 @@ export function AdditionalTemplate({
             <span className={`font-bold ${headingColorClass}`}>THE CURRICULUM VITAE</span>
             <span>WORLD PROFESSIONAL EDITION</span>
           </div>
-          <h1 className={`text-4xl sm:text-5xl font-black font-serif uppercase tracking-tight break-words ${headingColorClass}`}>
+          <h1 className={`text-4xl sm:text-5xl font-black font-serif uppercase tracking-tight break-words ${headingColorClass}`} style={nameInlineStyle}>
             {name}
           </h1>
           <p className="text-base font-serif italic mt-1 break-words" style={{ color: primaryColor }}>
@@ -1108,7 +1105,7 @@ export function AdditionalTemplate({
           <div className={`text-[10px] font-bold uppercase tracking-widest ${mutedColorClass} mb-1`}>
             CURRICULUM VITAE ET STUDIORUM
           </div>
-          <h1 className={`text-3xl font-black uppercase tracking-wider break-words ${headingColorClass}`}>{name}</h1>
+          <h1 className={`text-3xl font-black uppercase tracking-wider break-words ${headingColorClass}`} style={nameInlineStyle}>{name}</h1>
           <p className="text-sm font-semibold italic mt-1 break-words" style={{ color: primaryColor }}>
             {title}
           </p>
@@ -1123,14 +1120,15 @@ export function AdditionalTemplate({
         >
           <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
             <div className="flex-1 min-w-0 break-words">
-              <h1 className="text-3xl font-black tracking-tight text-white break-words">{name}</h1>
+              <h1 className="text-3xl font-black tracking-tight text-white break-words" style={nameInlineStyle}>{name}</h1>
               <p className="mt-1 text-base font-bold text-white/90 break-words">{title}</p>
             </div>
             {showPhoto && (
               <img
                 src={personalInfo.avatarUrl}
                 alt={name}
-                className={`object-cover border-2 border-white/40 shadow-sm shrink-0 ${photoSizeClass} ${photoBorderRadius}`}
+                className={avatarStyleResult.className}
+                style={avatarStyleResult.inlineStyle}
               />
             )}
           </div>
@@ -1151,12 +1149,12 @@ export function AdditionalTemplate({
               <img
                 src={personalInfo.avatarUrl}
                 alt={name}
-                className={`object-cover border-2 shadow-sm shrink-0 ${photoSizeClass} ${photoBorderRadius}`}
-                style={{ borderColor: primaryColor }}
+                className={avatarStyleResult.className}
+                style={avatarStyleResult.inlineStyle}
               />
             </div>
           )}
-          <h1 className={`text-3xl font-black tracking-tight break-words ${headingColorClass}`}>{name}</h1>
+          <h1 className={`text-3xl font-black tracking-tight break-words ${headingColorClass}`} style={nameInlineStyle}>{name}</h1>
           <p className="mt-1 text-base font-bold break-words" style={{ color: primaryColor }}>
             {title}
           </p>
@@ -1174,7 +1172,7 @@ export function AdditionalTemplate({
         <header className={`mb-6 pb-5 border-b ${borderRuleColor} min-w-0 break-words`}>
           <div className="flex flex-wrap items-start justify-between gap-4 min-w-0">
             <div className="flex-1 min-w-0 break-words">
-              <h1 className={`text-3xl font-black tracking-tight break-words ${headingColorClass}`}>{name}</h1>
+              <h1 className={`text-3xl font-black tracking-tight break-words ${headingColorClass}`} style={nameInlineStyle}>{name}</h1>
               <p className="mt-1 text-base font-bold break-words" style={{ color: primaryColor }}>
                 {title}
               </p>
@@ -1189,8 +1187,8 @@ export function AdditionalTemplate({
                 <img
                   src={personalInfo.avatarUrl}
                   alt={name}
-                  className={`object-cover border-2 shadow-sm shrink-0 ${photoSizeClass} ${photoBorderRadius}`}
-                  style={{ borderColor: primaryColor }}
+                  className={avatarStyleResult.className}
+                  style={avatarStyleResult.inlineStyle}
                 />
               )}
               <div className="text-end">{contact}</div>
@@ -1206,7 +1204,7 @@ export function AdditionalTemplate({
           <header className={`${config.header} min-w-0 break-words`}>
             <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
               <div className="flex-1 min-w-0 break-words">
-                <h1 className={`break-words ${headingColorClass} ${config.headerName}`}>{name}</h1>
+                <h1 className={`break-words ${headingColorClass} ${config.headerName}`} style={nameInlineStyle}>{name}</h1>
                 <p className={`break-words ${config.headerTitle}`} style={{ color: primaryColor }}>
                   {title}
                 </p>
@@ -1215,8 +1213,8 @@ export function AdditionalTemplate({
                 <img
                   src={personalInfo.avatarUrl}
                   alt={name}
-                  className={`object-cover border-2 shadow-sm shrink-0 ${photoSizeClass} ${photoBorderRadius}`}
-                  style={{ borderColor: primaryColor }}
+                  className={avatarStyleResult.className}
+                  style={avatarStyleResult.inlineStyle}
                 />
               )}
             </div>
@@ -1246,7 +1244,26 @@ export function AdditionalTemplate({
         )}
 
       {/* Layout Columns */}
-      {hasSideContent ? (
+      {columnLayoutConfig.isMultiColumn && !hasSideContent ? (
+        (() => {
+          const { leftSections, rightSections } = splitSectionsForColumns(orderedSections, columnLayoutConfig.mode);
+          const isLeftSidebar = columnLayoutConfig.mode === 'two-left-sidebar';
+          const isRightSidebar = columnLayoutConfig.mode === 'two-right-sidebar';
+          const leftSpan = isLeftSidebar ? 'col-span-4' : isRightSidebar ? 'col-span-8' : 'col-span-6';
+          const rightSpan = isLeftSidebar ? 'col-span-8' : isRightSidebar ? 'col-span-4' : 'col-span-6';
+
+          return (
+            <div className={`grid grid-cols-12 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
+              <div className={`${leftSpan} min-w-0 space-y-4`}>
+                {leftSections.map(renderSection)}
+              </div>
+              <div className={`${rightSpan} min-w-0 space-y-4 ${columnLayoutConfig.divider !== 'none' ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
+                {rightSections.map(renderSection)}
+              </div>
+            </div>
+          );
+        })()
+      ) : hasSideContent ? (
         config.invertSidebar ? (
           // Inverted Layout (e.g. Orbit, Nexus, Quantum): Main 8 cols on Left, Sidebar 4 cols on Right
           <div className="grid grid-cols-12 gap-6 min-w-0">

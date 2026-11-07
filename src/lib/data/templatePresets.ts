@@ -219,8 +219,8 @@ export const TEMPLATE_PRESETS: TemplatePresetConfig[] = [
     defaultStyle: {
       primaryColor: '#0f766e',
       accentColor: '#14b8a6',
-      fontFamily: 'inter',
-      arabicFontFamily: 'cairo',
+      fontFamily: 'dm-sans',
+      arabicFontFamily: 'ibm-arabic',
       fontSize: 'base',
       headingSize: 'base',
       cardStyle: 'flat',
@@ -597,8 +597,8 @@ export const TEMPLATE_PRESETS: TemplatePresetConfig[] = [
     defaultStyle: {
       primaryColor: '#dc2626',
       accentColor: '#ef4444',
-      fontFamily: 'inter',
-      arabicFontFamily: 'cairo',
+      fontFamily: 'cinzel',
+      arabicFontFamily: 'el-messiri',
       fontSize: 'base',
       headingSize: 'lg',
       cardStyle: 'bordered',
@@ -840,7 +840,7 @@ export const TEMPLATE_PRESETS: TemplatePresetConfig[] = [
     defaultStyle: {
       primaryColor: '#dc2626',
       accentColor: '#ef4444',
-      fontFamily: 'inter',
+      fontFamily: 'montserrat',
       arabicFontFamily: 'cairo',
       fontSize: 'base',
       headingSize: 'lg',
@@ -894,7 +894,7 @@ export const TEMPLATE_PRESETS: TemplatePresetConfig[] = [
     defaultStyle: {
       primaryColor: '#1c1917',
       accentColor: '#44403c',
-      fontFamily: 'merriweather',
+      fontFamily: 'cormorant',
       arabicFontFamily: 'amiri',
       fontSize: 'base',
       headingSize: 'lg',
@@ -1029,7 +1029,7 @@ export const TEMPLATE_PRESETS: TemplatePresetConfig[] = [
     defaultStyle: {
       primaryColor: '#1e3a8a',
       accentColor: '#3b82f6',
-      fontFamily: 'merriweather',
+      fontFamily: 'eb-garamond',
       arabicFontFamily: 'amiri',
       fontSize: 'base',
       headingSize: 'base',
@@ -1218,8 +1218,8 @@ export const TEMPLATE_PRESETS: TemplatePresetConfig[] = [
     defaultStyle: {
       primaryColor: '#d97706',
       accentColor: '#b45309',
-      fontFamily: 'inter',
-      arabicFontFamily: 'cairo',
+      fontFamily: 'jakarta',
+      arabicFontFamily: 'alexandria',
       fontSize: 'base',
       headingSize: 'lg',
       cardStyle: 'bordered',

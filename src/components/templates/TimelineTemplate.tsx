@@ -48,16 +48,10 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
     textSizes,
     headerStyleResult,
     cardClassName,
+    avatarStyleResult,
   } = getTemplateTheme(style, '#0d9488');
 
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = textSizes;
-
-  const photoBorderRadius =
-    style?.photoShape === 'square'
-      ? 'rounded-none'
-      : style?.photoShape === 'rounded'
-      ? 'rounded-2xl'
-      : 'rounded-full';
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = textSizes;
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
@@ -328,15 +322,18 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
             <img
               src={personalInfo.avatarUrl}
               alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-              className={`w-20 h-20 object-cover border-2 shadow-xs shrink-0 ${photoBorderRadius}`}
-              style={{ borderColor: primaryColor }}
+              className={avatarStyleResult.className}
+              style={avatarStyleResult.inlineStyle}
             />
           )}
 
           <div className="flex-1 text-center sm:text-start min-w-0 break-words">
-            <h1 className={`text-3xl font-black tracking-tight break-words ${
-              style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
-            }`}>
+            <h1
+              className={`text-3xl font-black tracking-tight break-words ${
+                style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
+              }`}
+              style={nameInlineStyle}
+            >
               {personalInfo.fullName}
             </h1>
             <div className={`text-base font-bold mt-1 break-words ${

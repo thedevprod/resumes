@@ -22,6 +22,8 @@ import {
   getLanguageFillPercentage,
   renderSkillItems,
   getTemplateTheme,
+  getColumnLayoutConfig,
+  splitSectionsForColumns,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -47,16 +49,12 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
     textSizes,
     headerStyleResult,
     cardClassName,
+    avatarStyleResult,
   } = getTemplateTheme(style, '#7c3aed');
 
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = textSizes;
-
-  const photoBorderRadius =
-    style?.photoShape === 'square'
-      ? 'rounded-none'
-      : style?.photoShape === 'rounded'
-      ? 'rounded-2xl'
-      : 'rounded-full';
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = textSizes;
+  const columnLayoutConfig = getColumnLayoutConfig(style);
+  const isRightSidebar = columnLayoutConfig.mode === 'two-right-sidebar';
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
@@ -269,9 +267,13 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
       dir={dir}
       className={`resume-paper w-full min-h-0 h-auto grid grid-cols-12 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
     >
-      {/* Creative Gradient Left Sidebar */}
+      {/* Creative Gradient Sidebar */}
       <aside
-        className="col-span-4 min-w-0 break-words bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white p-4 sm:p-5 flex flex-col justify-start gap-6 rounded-s-md shadow-2xs border-e border-slate-800"
+        className={`col-span-4 min-w-0 break-words bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white p-4 sm:p-5 flex flex-col justify-start gap-6 shadow-2xs ${
+          isRightSidebar
+            ? 'order-last border-s border-e-0 rounded-e-md rounded-s-none'
+            : 'order-first border-e rounded-s-md'
+        } border-slate-800`}
       >
         {/* Avatar Photo */}
         {showPhoto && (
@@ -279,7 +281,8 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
             <img
               src={personalInfo.avatarUrl}
               alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-              className={`w-28 h-28 object-cover border-4 border-purple-400/80 shadow-lg shrink-0 ${photoBorderRadius}`}
+              className={avatarStyleResult.className}
+              style={avatarStyleResult.inlineStyle}
             />
           </div>
         )}
@@ -382,7 +385,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
         >
           {style?.headerLayout === 'split' ? (
             <div className="flex flex-wrap justify-between items-baseline gap-2 min-w-0">
-              <h1 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${headingColorClass}`}>
+              <h1 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${headingColorClass}`} style={nameInlineStyle}>
                 {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
               </h1>
               <p className="text-sm sm:text-base font-bold break-words" style={{ color: primaryColor }}>
@@ -395,6 +398,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
                 className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words ${
                   style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
                 }`}
+                style={nameInlineStyle}
               >
                 {personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name')}
               </h1>
@@ -418,16 +422,41 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
           )}
         </header>
 
-        {/* Dynamic Reordered Sections */}
-        <div className="space-y-4 min-w-0 break-words">
-          {sectionOrder
-            .filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages')
-            .map((key) => (
-              <React.Fragment key={key}>
-                {renderSection(key)}
-              </React.Fragment>
-            ))}
-        </div>
+        {/* Dynamic Reordered Sections with Multi-Column Support */}
+        {columnLayoutConfig.mode === 'two-equal' ? (
+          (() => {
+            const mainKeys = sectionOrder.filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages');
+            const { leftSections, rightSections } = splitSectionsForColumns(mainKeys, 'two-equal');
+            return (
+              <div className={`grid grid-cols-2 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
+                <div className="space-y-4 min-w-0">
+                  {leftSections.map((key) => (
+                    <React.Fragment key={key}>
+                      {renderSection(key)}
+                    </React.Fragment>
+                  ))}
+                </div>
+                <div className={`space-y-4 min-w-0 ${columnLayoutConfig.divider !== 'none' ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
+                  {rightSections.map((key) => (
+                    <React.Fragment key={key}>
+                      {renderSection(key)}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            );
+          })()
+        ) : (
+          <div className="space-y-4 min-w-0 break-words">
+            {sectionOrder
+              .filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages')
+              .map((key) => (
+                <React.Fragment key={key}>
+                  {renderSection(key)}
+                </React.Fragment>
+              ))}
+          </div>
+        )}
       </main>
     </div>
   );

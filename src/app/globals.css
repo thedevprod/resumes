@@ -6,52 +6,104 @@
   --primary-color: #2563eb;
 }
 
+/* Arabic Fonts */
 .font-cairo {
   font-family: 'Cairo', system-ui, -apple-system, sans-serif;
 }
-
 .font-tajawal {
   font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
 }
-
-.font-amiri {
-  font-family: 'Amiri', Georgia, serif;
-}
-
 .font-almarai {
   font-family: 'Almarai', system-ui, -apple-system, sans-serif;
 }
-
+.font-alexandria {
+  font-family: 'Alexandria', system-ui, -apple-system, sans-serif;
+}
+.font-readex {
+  font-family: 'Readex Pro', system-ui, -apple-system, sans-serif;
+}
+.font-ibm-arabic {
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+}
+.font-noto-arabic {
+  font-family: 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+}
+.font-rubik {
+  font-family: 'Rubik', system-ui, -apple-system, sans-serif;
+}
+.font-mada {
+  font-family: 'Mada', system-ui, -apple-system, sans-serif;
+}
 .font-changa {
   font-family: 'Changa', system-ui, -apple-system, sans-serif;
 }
+.font-noto-kufi {
+  font-family: 'Noto Kufi Arabic', system-ui, -apple-system, sans-serif;
+}
+.font-amiri {
+  font-family: 'Amiri', Georgia, serif;
+}
+.font-el-messiri {
+  font-family: 'El Messiri', 'Amiri', Georgia, serif;
+}
 
+/* Latin Fonts */
 .font-inter {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
-
 .font-roboto {
   font-family: 'Roboto', system-ui, -apple-system, sans-serif;
 }
-
-.font-merriweather {
-  font-family: 'Merriweather', Georgia, serif;
-}
-
-.font-playfair {
-  font-family: 'Playfair Display', Georgia, serif;
-}
-
 .font-outfit {
   font-family: 'Outfit', system-ui, -apple-system, sans-serif;
 }
-
+.font-jakarta {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+.font-poppins {
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+}
+.font-montserrat {
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+}
+.font-dm-sans {
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+.font-open-sans {
+  font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+}
+.font-lato {
+  font-family: 'Lato', system-ui, -apple-system, sans-serif;
+}
+.font-raleway {
+  font-family: 'Raleway', system-ui, -apple-system, sans-serif;
+}
+.font-space-grotesk {
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+}
+.font-merriweather {
+  font-family: 'Merriweather', Georgia, serif;
+}
+.font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
+}
 .font-lora {
   font-family: 'Lora', Georgia, serif;
 }
-
+.font-cormorant {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+.font-eb-garamond {
+  font-family: 'EB Garamond', Georgia, serif;
+}
+.font-cinzel {
+  font-family: 'Cinzel', Georgia, serif;
+}
 .font-jetbrains {
   font-family: 'JetBrains Mono', monospace;
+}
+.font-fira-code {
+  font-family: 'Fira Code', monospace;
 }
 
 /* Ensure proper Arabic Bidirectional Shaping and Ligatures */

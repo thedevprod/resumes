@@ -90,35 +90,74 @@ export type TemplateId =
 export type Density = 'compact' | 'normal' | 'spacious';
 export type Alignment = 'left' | 'center' | 'right';
 export type FontFamily =
+  // Latin Sans-Serif
   | 'inter'
   | 'roboto'
+  | 'outfit'
+  | 'jakarta'
+  | 'poppins'
+  | 'montserrat'
+  | 'dm-sans'
+  | 'open-sans'
+  | 'lato'
+  | 'raleway'
+  | 'space-grotesk'
+  // Latin Serif
   | 'merriweather'
   | 'playfair'
-  | 'outfit'
   | 'lora'
+  | 'cormorant'
+  | 'eb-garamond'
+  | 'cinzel'
+  // Latin Monospace
   | 'jetbrains'
+  | 'fira-code'
+  // Arabic Modern & Geometric Sans
   | 'cairo'
   | 'tajawal'
-  | 'amiri'
   | 'almarai'
-  | 'changa';
+  | 'alexandria'
+  | 'readex'
+  | 'ibm-arabic'
+  | 'noto-arabic'
+  | 'rubik'
+  | 'mada'
+  // Arabic Headline & Kufi
+  | 'changa'
+  | 'noto-kufi'
+  // Arabic Classical & Naskh
+  | 'amiri'
+  | 'el-messiri';
 export type FontSize = 'sm' | 'base' | 'lg';
 export type LineHeight = 'tight' | 'normal' | 'relaxed';
 export type LetterSpacing = 'tight' | 'normal' | 'wide';
 export type PageMargin = 'compact' | 'normal' | 'spacious';
 export type PaperFormat = 'a4' | 'letter';
 export type HeaderStyle = 'underlined' | 'double-underline' | 'left-accent' | 'filled' | 'minimal' | 'badge';
+export type HeaderBorderStyle = 'solid' | 'dashed' | 'dotted' | 'double' | 'gradient' | 'none';
+export type BulletStyle = 'disc' | 'dash' | 'square' | 'chevron' | 'arrow';
+export type CardRadius = 'none' | 'sm' | 'md' | 'lg';
+export type NameTransform = 'none' | 'uppercase' | 'capitalize';
 export type PhotoShape = 'circle' | 'rounded' | 'square' | 'hidden';
+export type AvatarFilter = 'none' | 'grayscale' | 'warm' | 'cool' | 'contrast';
+export type AvatarBorderWidth = 'none' | 'thin' | 'medium' | 'thick';
+export type AvatarBorderColor = 'primary' | 'white' | 'slate' | 'none';
+export type AvatarShadow = 'none' | 'sm' | 'md' | 'lg';
 export type CardStyle = 'bordered' | 'flat' | 'filled' | 'elevated';
 export type SkillDisplay = 'pills' | 'bars' | 'dots' | 'tags';
 export type HeaderLayout = 'classic' | 'split' | 'banner' | 'centered';
 export type PaperTone = 'white' | 'cream' | 'linen' | 'slate' | 'obsidian' | 'nordic';
 export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
+export type PageColumns = 'single' | 'two-equal' | 'two-left-sidebar' | 'two-right-sidebar';
+export type ColumnGap = 'sm' | 'md' | 'lg' | 'xl';
+export type ColumnDivider = 'none' | 'solid' | 'dashed' | 'dotted';
+export type ContentDensityMode = 'compact' | 'balanced' | 'generous';
 
 export interface ResumeStyle {
   primaryColor: string;
   accentColor?: string;
   fontFamily: FontFamily;
+  headingFontFamily?: FontFamily;
   density: Density;
   fontSize: FontSize;
   headingSize?: 'sm' | 'base' | 'lg' | 'xl';
@@ -127,7 +166,11 @@ export interface ResumeStyle {
   pageMargin?: PageMargin;
   paperFormat?: PaperFormat;
   headerStyle?: HeaderStyle;
+  headerBorderStyle?: HeaderBorderStyle;
   headerLineThickness?: 'thin' | 'medium' | 'thick';
+  bulletStyle?: BulletStyle;
+  cardRadius?: CardRadius;
+  nameTransform?: NameTransform;
   showIcons?: boolean;
   photoShape?: PhotoShape;
   showPageNumbers?: boolean;
@@ -139,11 +182,22 @@ export interface ResumeStyle {
   headerLayout?: HeaderLayout;
   paperTone?: PaperTone;
   avatarSize?: AvatarSize;
+  avatarFilter?: AvatarFilter;
+  avatarBorderWidth?: AvatarBorderWidth;
+  avatarBorderColor?: AvatarBorderColor;
+  avatarShadow?: AvatarShadow;
+  customAvatarSizePx?: number;
   showDateBadges?: boolean;
+  // Page Columns System (MS Word layout parity)
+  pageColumns?: PageColumns;
+  columnGap?: ColumnGap;
+  columnDivider?: ColumnDivider;
   // Precise numeric controls
   customMarginMm?: number;
   customFontSizePx?: number;
   customHeadingSizePx?: number;
+  customNameSizePx?: number;
+  customSectionGapPx?: number;
   customLineHeight?: number;
   customLetterSpacingEm?: number;
 }
@@ -321,18 +375,74 @@ export const resumeCustomizationSchema = z.object({
       .enum([
         'inter',
         'roboto',
+        'outfit',
+        'jakarta',
+        'poppins',
+        'montserrat',
+        'dm-sans',
+        'open-sans',
+        'lato',
+        'raleway',
+        'space-grotesk',
         'merriweather',
         'playfair',
-        'outfit',
         'lora',
+        'cormorant',
+        'eb-garamond',
+        'cinzel',
         'jetbrains',
+        'fira-code',
         'cairo',
         'tajawal',
-        'amiri',
         'almarai',
+        'alexandria',
+        'readex',
+        'ibm-arabic',
+        'noto-arabic',
+        'rubik',
+        'mada',
         'changa',
+        'noto-kufi',
+        'amiri',
+        'el-messiri',
       ])
       .default('inter'),
+    headingFontFamily: z
+      .enum([
+        'inter',
+        'roboto',
+        'outfit',
+        'jakarta',
+        'poppins',
+        'montserrat',
+        'dm-sans',
+        'open-sans',
+        'lato',
+        'raleway',
+        'space-grotesk',
+        'merriweather',
+        'playfair',
+        'lora',
+        'cormorant',
+        'eb-garamond',
+        'cinzel',
+        'jetbrains',
+        'fira-code',
+        'cairo',
+        'tajawal',
+        'almarai',
+        'alexandria',
+        'readex',
+        'ibm-arabic',
+        'noto-arabic',
+        'rubik',
+        'mada',
+        'changa',
+        'noto-kufi',
+        'amiri',
+        'el-messiri',
+      ])
+      .optional(),
     density: z.enum(['compact', 'normal', 'spacious']).default('normal'),
     fontSize: z.enum(['sm', 'base', 'lg']).default('base'),
     headingSize: z.enum(['sm', 'base', 'lg', 'xl']).optional().default('base'),
@@ -344,7 +454,14 @@ export const resumeCustomizationSchema = z.object({
       .enum(['underlined', 'double-underline', 'left-accent', 'filled', 'minimal', 'badge'])
       .optional()
       .default('underlined'),
+    headerBorderStyle: z
+      .enum(['solid', 'dashed', 'dotted', 'double', 'gradient', 'none'])
+      .optional()
+      .default('solid'),
     headerLineThickness: z.enum(['thin', 'medium', 'thick']).optional().default('medium'),
+    bulletStyle: z.enum(['disc', 'dash', 'square', 'chevron', 'arrow']).optional().default('disc'),
+    cardRadius: z.enum(['none', 'sm', 'md', 'lg']).optional().default('md'),
+    nameTransform: z.enum(['none', 'uppercase', 'capitalize']).optional().default('none'),
     showIcons: z.boolean().optional().default(true),
     photoShape: z.enum(['circle', 'rounded', 'square', 'hidden']).optional().default('circle'),
     showPageNumbers: z.boolean().optional().default(false),
@@ -356,10 +473,24 @@ export const resumeCustomizationSchema = z.object({
     headerLayout: z.enum(['classic', 'split', 'banner', 'centered']).optional().default('classic'),
     paperTone: z.enum(['white', 'cream', 'linen', 'slate', 'obsidian', 'nordic']).optional().default('white'),
     avatarSize: z.enum(['sm', 'md', 'lg', 'xl']).optional().default('md'),
+    avatarFilter: z.enum(['none', 'grayscale', 'warm', 'cool', 'contrast']).optional().default('none'),
+    avatarBorderWidth: z.enum(['none', 'thin', 'medium', 'thick']).optional().default('medium'),
+    avatarBorderColor: z.enum(['primary', 'white', 'slate', 'none']).optional().default('primary'),
+    avatarShadow: z.enum(['none', 'sm', 'md', 'lg']).optional().default('sm'),
+    customAvatarSizePx: z.number().min(48).max(180).optional(),
     showDateBadges: z.boolean().optional().default(true),
+    // Page Columns System (MS Word layout parity)
+    pageColumns: z
+      .enum(['single', 'two-equal', 'two-left-sidebar', 'two-right-sidebar'])
+      .optional()
+      .default('single'),
+    columnGap: z.enum(['sm', 'md', 'lg', 'xl']).optional().default('md'),
+    columnDivider: z.enum(['none', 'solid', 'dashed', 'dotted']).optional().default('none'),
     customMarginMm: z.number().min(5).max(35).optional().default(15),
     customFontSizePx: z.number().min(9).max(20).optional().default(13),
     customHeadingSizePx: z.number().min(12).max(30).optional().default(16),
+    customNameSizePx: z.number().min(18).max(48).optional(),
+    customSectionGapPx: z.number().min(6).max(48).optional(),
     customLineHeight: z.number().min(1.0).max(2.5).optional().default(1.4),
     customLetterSpacingEm: z.number().min(-0.05).max(0.2).optional().default(0),
   }),

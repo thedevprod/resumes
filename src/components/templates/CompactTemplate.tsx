@@ -22,6 +22,8 @@ import {
   getLanguageFillPercentage,
   renderSkillItems,
   getTemplateTheme,
+  getColumnLayoutConfig,
+  splitSectionsForColumns,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -47,18 +49,13 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
     textSizes,
     headerStyleResult,
     cardClassName,
+    avatarStyleResult,
   } = getTemplateTheme(style, '#0369a1');
 
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = textSizes;
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = textSizes;
+  const columnLayoutConfig = getColumnLayoutConfig(style);
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
-  const photoBorderRadius =
-    style?.photoShape === 'square'
-      ? 'rounded-none'
-      : style?.photoShape === 'rounded'
-      ? 'rounded-xl'
-      : 'rounded-full';
-
   const showIcons = style?.showIcons !== false;
 
   const renderSection = (sectionKey: string) => {
@@ -317,13 +314,17 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
             <img
               src={personalInfo.avatarUrl}
               alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-              className={`w-14 h-14 object-cover border shadow-2xs shrink-0 ${photoBorderRadius} ${isDark ? 'border-slate-700' : 'border-slate-300'}`}
+              className={avatarStyleResult.className}
+              style={avatarStyleResult.inlineStyle}
             />
           )}
           <div className="min-w-0 break-words">
-            <h1 className={`text-xl sm:text-2xl font-black tracking-tight leading-tight break-words ${
-              style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
-            }`}>
+            <h1
+              className={`text-xl sm:text-2xl font-black tracking-tight leading-tight break-words ${
+                style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
+              }`}
+              style={nameInlineStyle}
+            >
               {personalInfo.fullName}
             </h1>
             <div className={`text-xs sm:text-sm font-bold mt-0.5 break-words ${
@@ -378,16 +379,46 @@ export const CompactTemplate: React.FC<TemplateProps> = ({ content, customizatio
         </div>
       )}
 
-      {/* Render sections in user order */}
-      <div className="space-y-3 min-w-0 break-words">
-        {sectionOrder
-          .filter((k) => k !== 'personal')
-          .map((k) => (
-            <React.Fragment key={k}>
-              {renderSection(k)}
-            </React.Fragment>
-          ))}
-      </div>
+      {/* Render sections in user order with Multi-Column support */}
+      {columnLayoutConfig.isMultiColumn ? (
+        (() => {
+          const keys = sectionOrder.filter((k) => k !== 'personal');
+          const { leftSections, rightSections } = splitSectionsForColumns(keys, columnLayoutConfig.mode);
+          const isLeftSidebar = columnLayoutConfig.mode === 'two-left-sidebar';
+          const isRightSidebar = columnLayoutConfig.mode === 'two-right-sidebar';
+          const leftSpan = isLeftSidebar ? 'col-span-4' : isRightSidebar ? 'col-span-8' : 'col-span-6';
+          const rightSpan = isLeftSidebar ? 'col-span-8' : isRightSidebar ? 'col-span-4' : 'col-span-6';
+
+          return (
+            <div className={`grid grid-cols-12 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
+              <div className={`${leftSpan} min-w-0 space-y-3`}>
+                {leftSections.map((secKey) => (
+                  <React.Fragment key={secKey}>
+                    {renderSection(secKey)}
+                  </React.Fragment>
+                ))}
+              </div>
+              <div className={`${rightSpan} min-w-0 space-y-3 ${columnLayoutConfig.divider !== 'none' ? `ps-3 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
+                {rightSections.map((secKey) => (
+                  <React.Fragment key={secKey}>
+                    {renderSection(secKey)}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          );
+        })()
+      ) : (
+        <div className="space-y-3 min-w-0 break-words">
+          {sectionOrder
+            .filter((k) => k !== 'personal')
+            .map((k) => (
+              <React.Fragment key={k}>
+                {renderSection(k)}
+              </React.Fragment>
+            ))}
+        </div>
+      )}
     </div>
   );
 };
