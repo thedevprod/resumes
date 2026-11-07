@@ -3,10 +3,11 @@
 import React, { useRef, useState } from 'react';
 import { useResumeStore } from '@/lib/store/useResumeStore';
 import { translations } from '@/lib/i18n/translations';
-import { Upload, User, Loader2, Sparkles, X } from 'lucide-react';
+import { PhotoShape, AvatarFilter } from '@/lib/types/resume';
+import { Upload, User, Loader2, Sparkles, X, Sliders } from 'lucide-react';
 
 export const PersonalInfoForm: React.FC = () => {
-  const { content, updatePersonalInfo, uiLanguage } = useResumeStore();
+  const { content, updatePersonalInfo, uiLanguage, customization, updateStyle, loadPersona, personaGender } = useResumeStore();
   const { personalInfo } = content;
   const t = translations[uiLanguage];
   const [isUploading, setIsUploading] = useState(false);
@@ -96,11 +97,123 @@ export const PersonalInfoForm: React.FC = () => {
               </button>
             )}
           </div>
+          <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
+            <span className="text-[10px] text-slate-400 font-medium">Sample photos:</span>
+            <button
+              type="button"
+              onClick={() => updatePersonalInfo({ avatarUrl: '/women.webp' })}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+                personalInfo.avatarUrl === '/women.webp'
+                  ? 'bg-purple-100 text-purple-700 border-purple-300'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              👩 Woman
+            </button>
+            <button
+              type="button"
+              onClick={() => updatePersonalInfo({ avatarUrl: '/men.webp' })}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+                personalInfo.avatarUrl === '/men.webp'
+                  ? 'bg-blue-100 text-blue-700 border-blue-300'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              👨 Man
+            </button>
+          </div>
           <p className="text-[11px] text-slate-500">
             JPG, PNG or WebP (max 2MB). Only necessary data, deleted upon account request.
           </p>
         </div>
       </div>
+
+      {/* Avatar Style & Frame Studio Quick Controls */}
+      {personalInfo.avatarUrl && (
+        <div className="p-3.5 bg-blue-50/60 border border-blue-200/80 rounded-2xl space-y-3 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+              <Sliders className="w-3.5 h-3.5 text-blue-600" />
+              <span>Avatar Frame & Style Controls</span>
+            </span>
+            <span className="text-[10px] font-bold text-blue-700 bg-white px-2 py-0.5 rounded-full border border-blue-200">
+              Live Preview
+            </span>
+          </div>
+
+          {/* Quick Shapes */}
+          <div className="space-y-1">
+            <span className="text-[11px] font-bold text-slate-600">Photo Shape</span>
+            <div className="grid grid-cols-4 gap-1.5 text-xs">
+              {[
+                { id: 'circle', label: 'Circle' },
+                { id: 'rounded', label: 'Rounded' },
+                { id: 'square', label: 'Square' },
+                { id: 'hidden', label: 'Hide' },
+              ].map((ps) => (
+                <button
+                  key={ps.id}
+                  type="button"
+                  onClick={() => updateStyle({ photoShape: ps.id as PhotoShape })}
+                  className={`py-1.5 text-center rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+                    (customization.style.photoShape || 'circle') === ps.id
+                      ? 'border-blue-600 bg-blue-600 text-white shadow-2xs font-black'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  {ps.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Filters */}
+          <div className="space-y-1">
+            <span className="text-[11px] font-bold text-slate-600">Photo Filter</span>
+            <div className="grid grid-cols-5 gap-1 text-[11px]">
+              {[
+                { id: 'none', label: 'Normal' },
+                { id: 'grayscale', label: 'B&W' },
+                { id: 'warm', label: 'Warm' },
+                { id: 'cool', label: 'Cool' },
+                { id: 'contrast', label: 'Punch' },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => updateStyle({ avatarFilter: f.id as AvatarFilter })}
+                  className={`py-1 text-center rounded-md border font-bold transition-all cursor-pointer ${
+                    (customization.style.avatarFilter || 'none') === f.id
+                      ? 'border-blue-600 bg-blue-100/80 text-blue-900 font-black'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Scale Slider */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-bold text-slate-600">Avatar Scale Size</span>
+              <span className="font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">
+                {customization.style.customAvatarSizePx || (customization.style.avatarSize === 'sm' ? 64 : customization.style.avatarSize === 'lg' ? 112 : 88)}px
+              </span>
+            </div>
+            <input
+              type="range"
+              min="48"
+              max="160"
+              step="4"
+              value={customization.style.customAvatarSizePx || (customization.style.avatarSize === 'sm' ? 64 : customization.style.avatarSize === 'lg' ? 112 : 88)}
+              onChange={(e) => updateStyle({ customAvatarSizePx: parseInt(e.target.value, 10) })}
+              className="w-full accent-blue-600 cursor-pointer"
+            />
+          </div>
+        </div>
+      )}
 
       {/* Grid Inputs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

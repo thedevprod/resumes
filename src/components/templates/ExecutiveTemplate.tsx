@@ -81,7 +81,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
                     <h3 className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>{exp.position}</h3>
                     <span className={`text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present') : exp.endDate}
+                      <bdi>{exp.startDate}</bdi> — <bdi>{exp.current ? (language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present') : exp.endDate}</bdi>
                     </span>
                   </div>
                   <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold mt-0.5 mb-1.5 min-w-0">
@@ -124,7 +124,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </h3>
                     <span className={`text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                      <bdi>{edu.startDate}</bdi> — <bdi>{edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}</bdi>
                     </span>
                   </div>
                   <div className="text-xs font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
@@ -357,7 +357,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             {personalInfo.email && (
               <div className={`flex items-center gap-1.5 ${style?.headerLayout === 'centered' ? 'justify-center' : 'sm:justify-end'} min-w-0 break-all`}>
                 {showIcons && <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: isBanner ? '#ffffff' : primaryColor }} />}
-                <span className="break-all">{personalInfo.email}</span>
+                <span dir="ltr" className="break-all">{personalInfo.email}</span>
               </div>
             )}
             {personalInfo.phone && (
@@ -375,7 +375,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
             {personalInfo.website && (
               <div className={`flex items-center gap-1.5 ${style?.headerLayout === 'centered' ? 'justify-center' : 'sm:justify-end'} min-w-0 break-all`}>
                 {showIcons && <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: isBanner ? '#ffffff' : primaryColor }} />}
-                <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
+                <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
                   {personalInfo.website.replace(/^https?:\/\//, '')}
                 </a>
               </div>

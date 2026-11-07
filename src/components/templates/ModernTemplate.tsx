@@ -85,7 +85,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                       className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}
                       style={style?.accentColor ? dateBadgeStyle : undefined}
                     >
-                      {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present') : exp.endDate}
+                      <bdi>{exp.startDate}</bdi> — <bdi>{exp.current ? (language === 'ar' ? 'الآن' : language === 'fr' ? 'Présent' : 'Present') : exp.endDate}</bdi>
                     </span>
                   </div>
                   <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold mt-0.5 mb-1.5 min-w-0">
@@ -129,7 +129,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
                       className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}
                       style={style?.accentColor ? dateBadgeStyle : undefined}
                     >
-                      {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                      <bdi>{edu.startDate}</bdi> — <bdi>{edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}</bdi>
                     </span>
                   </div>
                   <div className="text-xs font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
@@ -259,9 +259,11 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
       dir={dir}
       className={`resume-paper w-full min-h-0 h-auto grid grid-cols-12 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
     >
-      {/* Left Sidebar - 4 columns */}
+      {/* Sidebar - 4 columns (Left by default, Right when two-right-sidebar chosen) */}
       <aside
-        className={`col-span-4 min-w-0 break-words border-e p-4 sm:p-5 flex flex-col justify-start gap-6 ${
+        className={`col-span-4 min-w-0 break-words ${
+          columnLayoutConfig.mode === 'two-right-sidebar' ? 'order-last border-s border-e-0' : 'order-first border-e'
+        } p-4 sm:p-5 flex flex-col justify-start gap-6 ${
           isDark
             ? 'bg-white/[0.02] border-white/10'
             : style?.paperTone && style.paperTone !== 'white'
@@ -297,7 +299,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
               {personalInfo.email && (
                 <li className="flex items-center gap-2 break-all min-w-0">
                   <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <span className="break-all">{personalInfo.email}</span>
+                  <span dir="ltr" className="break-all">{personalInfo.email}</span>
                 </li>
               )}
               {personalInfo.phone && (
@@ -315,7 +317,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
               {personalInfo.website && (
                 <li className="flex items-center gap-2 break-all min-w-0">
                   <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: primaryColor }} />
-                  <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
+                  <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
                     {personalInfo.website.replace(/^https?:\/\//, '')}
                   </a>
                 </li>

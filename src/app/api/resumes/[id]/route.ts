@@ -3,7 +3,7 @@ import { getRequestSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { resumes } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
-import { sampleResumes, defaultCustomization } from '@/lib/data/sampleResumes';
+import { sampleResumes, getSamplePersona, defaultCustomization } from '@/lib/data/sampleResumes';
 
 function getInternalSecret(): string {
   let secret = process.env.INTERNAL_SECRET;
@@ -36,7 +36,7 @@ export async function GET(
   // Handle in-memory guest resume
   if (id === 'guest' || session?.user?.isGuest) {
     const lang = req.nextUrl.searchParams.get('lang') || 'en';
-    const sample = sampleResumes[lang as 'ar' | 'en' | 'fr'] || sampleResumes.en;
+    const sample = getSamplePersona(lang as 'ar' | 'en' | 'fr', 'female');
     return NextResponse.json({
       resume: {
         id: 'guest',

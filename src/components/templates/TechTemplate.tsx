@@ -55,6 +55,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
   } = getTemplateTheme(style, '#0284c7');
 
   const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = textSizes;
+  const columnLayoutConfig = getColumnLayoutConfig(style);
 
   // For the dark terminal banner
   const terminalAccent = getContrastSafeColor(primaryColor, true);
@@ -83,8 +84,8 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
                 <div key={exp.id} data-break-id={`exp-${exp.id}`} className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
                     <span className={`font-bold font-mono text-xs sm:text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>{exp.position}</span>
-                    <span className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
+                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
+                      <bdi>{exp.startDate}</bdi> — <bdi>{exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}</bdi>
                     </span>
                   </div>
                   <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-mono font-semibold mt-0.5 mb-1.5 min-w-0">
@@ -123,8 +124,8 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
                     <span className={`font-bold font-mono text-xs sm:text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </span>
-                    <span className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
+                      <bdi>{edu.startDate}</bdi> — <bdi>{edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}</bdi>
                     </span>
                   </div>
                   <div className="text-xs font-mono font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
@@ -344,7 +345,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
           {personalInfo.email && (
             <span className="flex items-center gap-1.5 break-all min-w-0">
               {showIcons && <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: terminalAccent }} />}
-              <span className="break-all">{personalInfo.email}</span>
+              <span dir="ltr" className="break-all">{personalInfo.email}</span>
             </span>
           )}
           {personalInfo.phone && (
@@ -362,7 +363,7 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
           {personalInfo.website && (
             <span className="flex items-center gap-1.5 break-all min-w-0">
               {showIcons && <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: terminalAccent }} />}
-              <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
+              <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
                 {personalInfo.website.replace(/^https?:\/\//, '')}
               </a>
             </span>
@@ -377,16 +378,46 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
         )}
       </header>
 
-      {/* Sections */}
-      <div className="space-y-4 min-w-0 break-words">
-        {sectionOrder
-          .filter((k) => k !== 'personal')
-          .map((k) => (
-            <React.Fragment key={k}>
-              {renderSection(k)}
-            </React.Fragment>
-          ))}
-      </div>
+      {/* Sections with Multi-Column MS Word Support */}
+      {columnLayoutConfig.isMultiColumn ? (
+        (() => {
+          const keys = sectionOrder.filter((k) => k !== 'personal');
+          const { leftSections, rightSections } = splitSectionsForColumns(keys, columnLayoutConfig.mode);
+          const isLeftSidebar = columnLayoutConfig.mode === 'two-left-sidebar';
+          const isRightSidebar = columnLayoutConfig.mode === 'two-right-sidebar';
+          const leftSpan = isLeftSidebar ? 'col-span-4' : isRightSidebar ? 'col-span-8' : 'col-span-6';
+          const rightSpan = isLeftSidebar ? 'col-span-8' : isRightSidebar ? 'col-span-4' : 'col-span-6';
+
+          return (
+            <div className={`grid grid-cols-12 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
+              <div className={`${leftSpan} min-w-0 space-y-4`}>
+                {leftSections.map((secKey) => (
+                  <React.Fragment key={secKey}>
+                    {renderSection(secKey)}
+                  </React.Fragment>
+                ))}
+              </div>
+              <div className={`${rightSpan} min-w-0 space-y-4 ${columnLayoutConfig.divider !== 'none' ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
+                {rightSections.map((secKey) => (
+                  <React.Fragment key={secKey}>
+                    {renderSection(secKey)}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          );
+        })()
+      ) : (
+        <div className="space-y-4 min-w-0 break-words">
+          {sectionOrder
+            .filter((k) => k !== 'personal')
+            .map((k) => (
+              <React.Fragment key={k}>
+                {renderSection(k)}
+              </React.Fragment>
+            ))}
+        </div>
+      )}
     </div>
   );
 };

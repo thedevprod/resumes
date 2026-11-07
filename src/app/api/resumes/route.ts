@@ -3,7 +3,7 @@ import { getRequestSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { resumes, users } from '@/lib/db/schema';
 import { eq, desc } from 'drizzle-orm';
-import { sampleResumes, defaultCustomization } from '@/lib/data/sampleResumes';
+import { sampleResumes, getSamplePersona, getNextAlternatingGender, defaultCustomization } from '@/lib/data/sampleResumes';
 import { ResumeLanguage } from '@/lib/types/resume';
 import { PLAN_CONFIGS, PlanType } from '@/lib/stripe';
 
@@ -83,10 +83,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const language: ResumeLanguage = body.language || 'en';
     const templateId = body.templateId || 'modern';
-    const title = body.title || (language === 'ar' ? 'سيرة ذاتية جديدة' : language === 'fr' ? 'Nouveau CV' : 'Untitled Resume');
-
-    // Use sample data matching language as starter content
-    const sample = sampleResumes[language] || sampleResumes.en;
+    // Use alternating mock template (Woman / Man) matching language as starter content
+    const sample = getSamplePersona(language, getNextAlternatingGender());
+    const title = body.title || sample.title || (language === 'ar' ? 'سيرة ذاتية جديدة' : language === 'fr' ? 'Nouveau CV' : 'Untitled Resume');
 
     const newResumeId = crypto.randomUUID();
     const now = new Date();
@@ -99,9 +98,9 @@ export async function POST(req: NextRequest) {
       templateId,
       contentJson: JSON.stringify(sample.content),
       customizationJson: JSON.stringify({
-        ...defaultCustomization,
+        ...sample.customization,
         style: {
-          ...defaultCustomization.style,
+          ...sample.customization.style,
           fontFamily: language === 'ar' ? 'cairo' : 'inter',
         },
       }),

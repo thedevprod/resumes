@@ -23,7 +23,14 @@ import {
 } from '@/lib/data/templatePresets';
 
 export const TemplateSelector: React.FC = () => {
-  const { templateId, setTemplateId, resetToTemplateDefaults } = useResumeStore();
+  const {
+    templateId,
+    setTemplateId,
+    resetToTemplateDefaults,
+    personaGender,
+    loadPersona,
+    language,
+  } = useResumeStore();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -116,6 +123,73 @@ export const TemplateSelector: React.FC = () => {
           >
             <RotateCcw className="w-3 h-3" />
             <span>Restore Defaults</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 1b. Alternating Persona Profile Card */}
+      <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 shadow-2xs space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-500" />
+            <span className="text-xs font-bold text-slate-800">
+              Demo Persona (Alternates on Template Pick)
+            </span>
+          </div>
+          <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600 font-mono">
+            {language.toUpperCase()}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => loadPersona('female')}
+            className={`flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+              personaGender === 'female'
+                ? 'bg-purple-50/80 border-purple-400 text-purple-950 ring-2 ring-purple-400/20 shadow-xs'
+                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            <img
+              src="/women.webp"
+              alt="Woman persona avatar"
+              className="w-9 h-9 rounded-full object-cover shrink-0 border border-purple-300/60 shadow-2xs"
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] font-bold truncate">Woman Profile</span>
+                {personaGender === 'female' && <Check className="w-3 h-3 text-purple-600 shrink-0" />}
+              </div>
+              <p className="text-[10px] text-slate-500 truncate">
+                {language === 'ar' ? 'مريم السعدي (تصميم)' : language === 'fr' ? 'Sarah M. (Design)' : 'Sarah J. (Design & UX)'}
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => loadPersona('male')}
+            className={`flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+              personaGender === 'male'
+                ? 'bg-blue-50/80 border-blue-400 text-blue-950 ring-2 ring-blue-400/20 shadow-xs'
+                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            <img
+              src="/men.webp"
+              alt="Man persona avatar"
+              className="w-9 h-9 rounded-full object-cover shrink-0 border border-blue-300/60 shadow-2xs"
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] font-bold truncate">Man Profile</span>
+                {personaGender === 'male' && <Check className="w-3 h-3 text-blue-600 shrink-0" />}
+              </div>
+              <p className="text-[10px] text-slate-500 truncate">
+                {language === 'ar' ? 'أحمد المنصوري (سحابة)' : language === 'fr' ? 'Julien L. (Cloud)' : 'David M. (Cloud & Lead)'}
+              </p>
+            </div>
           </button>
         </div>
       </div>

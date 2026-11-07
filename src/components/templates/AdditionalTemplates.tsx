@@ -702,7 +702,7 @@ export function AdditionalTemplate({
       {personalInfo.email && (
         <div className="flex items-center gap-1.5 break-all min-w-0">
           {showIcons && <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
-          <span className="break-all">{personalInfo.email}</span>
+          <span dir="ltr" className="break-all">{personalInfo.email}</span>
         </div>
       )}
       {personalInfo.phone && (
@@ -721,6 +721,7 @@ export function AdditionalTemplate({
         <div className="flex items-center gap-1.5 break-all min-w-0">
           {showIcons && <Globe className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
           <a
+            dir="ltr"
             href={personalInfo.website}
             target="_blank"
             rel="noreferrer"
@@ -942,12 +943,15 @@ export function AdditionalTemplate({
                       {item.position}
                     </h3>
                     {style?.showDateBadges !== false ? (
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0 self-start sm:self-auto whitespace-nowrap ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
-                        {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}
+                        style={style?.accentColor ? dateBadgeStyle : undefined}
+                      >
+                        <bdi>{item.startDate}</bdi> — <bdi>{item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}</bdi>
                       </span>
                     ) : (
                       <span className={`text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
-                        {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
+                        <bdi>{item.startDate}</bdi> — <bdi>{item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}</bdi>
                       </span>
                     )}
                   </div>
@@ -976,12 +980,15 @@ export function AdditionalTemplate({
                       {item.degree} {item.field && `· ${item.field}`}
                     </h3>
                     {style?.showDateBadges !== false ? (
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0 self-start sm:self-auto whitespace-nowrap ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
-                        {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}
+                        style={style?.accentColor ? dateBadgeStyle : undefined}
+                      >
+                        <bdi>{item.startDate}</bdi> — <bdi>{item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}</bdi>
                       </span>
                     ) : (
                       <span className={`text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
-                        {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
+                        <bdi>{item.startDate}</bdi> — <bdi>{item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}</bdi>
                       </span>
                     )}
                   </div>
@@ -1066,7 +1073,7 @@ export function AdditionalTemplate({
   return (
     <div
       dir={dir}
-      className={`resume-paper w-full min-h-0 h-auto box-border min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-900'} ${config.shell.replace(/bg-\[[^\]]+\]|bg-[a-z0-9\/-]+|text-[a-z0-9\/-]+/g, '')}`}
+      className={`resume-paper w-full min-h-0 h-auto box-border min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-900'} ${config.shell.replace(/bg-\[[^\]]+\]|bg-[a-z0-9\/-]+|text-[a-z0-9\/-]+|font-sans|font-serif|font-mono/g, '')}`}
       style={{ ...marginStyle, ...baseInlineStyle }}
     >
       {/* 1. Terminal Window Bar (Matrix Archetype) */}

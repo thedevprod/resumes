@@ -85,7 +85,7 @@ export const StartupTemplate: React.FC<TemplateProps> = ({ content, customizatio
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
                     <span className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>{exp.position}</span>
                     <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
+                      <bdi>{exp.startDate}</bdi> — <bdi>{exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}</bdi>
                     </span>
                   </div>
                   <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold mt-0.5 mb-1.5 min-w-0">
@@ -123,7 +123,7 @@ export const StartupTemplate: React.FC<TemplateProps> = ({ content, customizatio
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </span>
                     <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                      <bdi>{edu.startDate}</bdi> — <bdi>{edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}</bdi>
                     </span>
                   </div>
                   <div className="text-xs font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
@@ -350,7 +350,7 @@ export const StartupTemplate: React.FC<TemplateProps> = ({ content, customizatio
           {personalInfo.email && (
             <span className="flex items-center gap-1.5 break-all min-w-0">
               {showIcons && <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: bannerAccent }} />}
-              <span className="break-all">{personalInfo.email}</span>
+              <span dir="ltr" className="break-all">{personalInfo.email}</span>
             </span>
           )}
           {personalInfo.phone && (
@@ -368,7 +368,7 @@ export const StartupTemplate: React.FC<TemplateProps> = ({ content, customizatio
           {personalInfo.website && (
             <span className="flex items-center gap-1.5 break-all min-w-0">
               {showIcons && <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: bannerAccent }} />}
-              <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
+              <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
                 {personalInfo.website.replace(/^https?:\/\//, '')}
               </a>
             </span>

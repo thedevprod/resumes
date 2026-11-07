@@ -22,7 +22,7 @@ import {
   QuietTemplate, ResearchTemplate, SummitTemplate, SwissTemplate, TerracottaTemplate,
   VanguardTemplate, VelvetTemplate, ZenTemplate,
 } from './AdditionalTemplates';
-import { getFontFamilyClass, getFontFamilyCss, getDir } from '@/lib/utils/fonts';
+import { getFontFamilyClass, getFontFamilyCss, getDir, getDefaultFontForLanguage } from '@/lib/utils/fonts';
 import { getPageMarginMm } from '@/lib/utils/templateHelpers';
 
 interface ResumeDocumentProps {
@@ -54,8 +54,11 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   const [pageBreaks, setPageBreaks] = useState<number[]>([0]);
 
   const dir = getDir(language);
-  const fontClass = getFontFamilyClass(customization.style?.fontFamily || 'inter');
-  const fontCss = getFontFamilyCss(customization.style?.fontFamily || 'inter');
+  const isArabic = language === 'ar';
+  const defaultFont = getDefaultFontForLanguage(language);
+  const effectiveFont = customization.style?.fontFamily || defaultFont;
+  const fontClass = getFontFamilyClass(effectiveFont);
+  const fontCss = getFontFamilyCss(effectiveFont);
   const headingFontCss = customization.style?.headingFontFamily
     ? getFontFamilyCss(customization.style.headingFontFamily)
     : fontCss;
@@ -81,17 +84,26 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   const customLetterSpacingEm = customization.style?.customLetterSpacingEm;
 
   const calculatedLineHeight =
-    customLineHeight !== undefined ? customLineHeight
-      : customization.style?.lineHeight === 'tight' ? 1.25
-        : customization.style?.lineHeight === 'relaxed' ? 1.75 : 1.45;
+    customLineHeight !== undefined
+      ? customLineHeight
+      : isArabic
+      ? (customization.style?.lineHeight === 'tight' ? 1.4 : customization.style?.lineHeight === 'relaxed' ? 1.85 : 1.6)
+      : (customization.style?.lineHeight === 'tight' ? 1.25 : customization.style?.lineHeight === 'relaxed' ? 1.75 : 1.45);
 
   const calculatedLetterSpacing =
-    customLetterSpacingEm !== undefined ? `${customLetterSpacingEm}em`
-      : customization.style?.letterSpacing === 'tight' ? '-0.025em'
-        : customization.style?.letterSpacing === 'wide' ? '0.05em' : undefined;
+    isArabic
+      ? undefined // Letter-spacing breaks Arabic cursive connections; must remain normal
+      : (customLetterSpacingEm !== undefined
+        ? `${customLetterSpacingEm}em`
+        : customization.style?.letterSpacing === 'tight'
+        ? '-0.025em'
+        : customization.style?.letterSpacing === 'wide'
+        ? '0.05em'
+        : undefined);
 
   const sharedRootStyle: React.CSSProperties = {
     fontFamily: fontCss,
+    '--font-family-body': fontCss,
     '--heading-font-family': headingFontCss,
     '--primary-color': primaryColor,
     '--accent-color': accentColor,

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useResumeStore } from '@/lib/store/useResumeStore';
 import { translations } from '@/lib/i18n/translations';
 import {
@@ -149,46 +149,89 @@ export const ThemeCustomizer: React.FC = () => {
   ];
 
   const currentFonts = language === 'ar' ? arabicFonts : latinFonts;
+  const activeBodyFont = style.fontFamily || (language === 'ar' ? 'cairo' : 'inter');
+
+  type StudioTab = 'all' | 'columns' | 'avatar' | 'typography' | 'colors' | 'components';
+  const [studioTab, setStudioTab] = useState<StudioTab>('all');
 
   return (
     <div className="studio-customizer space-y-7 pb-8 text-slate-800">
-      {/* 1. Document Language & Direction */}
-      <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Globe2 className="w-4 h-4 text-blue-600" />
-            <span>{t.documentLanguage}</span>
-          </label>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-            {language === 'ar' ? 'RTL • من اليمين لليسار' : 'LTR • Left-to-Right'}
-          </span>
-        </div>
-        <p className="text-[11px] text-slate-500 leading-relaxed">
-          {t.documentLanguageDesc}
-        </p>
-
-        <div className="grid grid-cols-3 gap-2 pt-1">
+      {/* Studio Suite Category Switcher Bar */}
+      <div className="sticky top-0 z-20 -mx-4 px-4 py-2 bg-white/95 backdrop-blur-md border-b border-slate-200">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-bold">
           {[
-            { id: 'en', label: 'English', sub: 'LTR • Latin', dir: 'ltr' },
-            { id: 'fr', label: 'Français', sub: 'LTR • Latin', dir: 'ltr' },
-            { id: 'ar', label: 'العربية', sub: 'RTL • عربي', dir: 'rtl' },
-          ].map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              onClick={() => setLanguage(l.id as ResumeLanguage)}
-              className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
-                language === l.id
-                  ? 'border-blue-600 bg-white text-blue-900 shadow-xs ring-2 ring-blue-500/20 font-black'
-                  : 'border-slate-200 hover:border-slate-300 bg-white/70 text-slate-700 font-semibold'
-              }`}
-            >
-              <div className="text-xs font-bold">{l.label}</div>
-              <div className="text-[10px] text-slate-500 mt-0.5">{l.sub}</div>
-            </button>
-          ))}
+            { id: 'all', label: 'All Studio', icon: <Sparkles className="w-3.5 h-3.5 text-blue-600" /> },
+            { id: 'columns', label: 'Page Columns', icon: <Columns className="w-3.5 h-3.5 text-indigo-600" />, badge: 'Word' },
+            { id: 'avatar', label: 'Avatar Studio', icon: <User className="w-3.5 h-3.5 text-violet-600" />, badge: 'Photo' },
+            { id: 'typography', label: 'Fonts & Text', icon: <Type className="w-3.5 h-3.5 text-emerald-600" />, badge: `${currentFonts.length}` },
+            { id: 'colors', label: 'Colors & Theme', icon: <Palette className="w-3.5 h-3.5 text-amber-600" /> },
+            { id: 'components', label: 'Components', icon: <Layers className="w-3.5 h-3.5 text-rose-600" /> },
+          ].map((tab) => {
+            const active = studioTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStudioTab(tab.id as StudioTab)}
+                className={`py-1.5 px-3 rounded-xl border flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
+                  active
+                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black ring-2 ring-blue-500/20'
+                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-600 font-semibold'
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+                {tab.badge && (
+                  <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                    active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                  }`}>
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
+      {/* 1. Document Language & Direction */}
+      {(studioTab === 'all' || studioTab === 'typography') && (
+        <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <Globe2 className="w-4 h-4 text-blue-600" />
+              <span>{t.documentLanguage}</span>
+            </label>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+              {language === 'ar' ? 'RTL • من اليمين لليسار' : 'LTR • Left-to-Right'}
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            {t.documentLanguageDesc}
+          </p>
+
+          <div className="grid grid-cols-3 gap-2 pt-1">
+            {[
+              { id: 'en', label: 'English', sub: 'LTR • Latin', dir: 'ltr' },
+              { id: 'fr', label: 'Français', sub: 'LTR • Latin', dir: 'ltr' },
+              { id: 'ar', label: 'العربية', sub: 'RTL • عربي', dir: 'rtl' },
+            ].map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => setLanguage(l.id as ResumeLanguage)}
+                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
+                  language === l.id
+                    ? 'border-blue-600 bg-white text-blue-900 shadow-xs ring-2 ring-blue-500/20 font-black'
+                    : 'border-slate-200 hover:border-slate-300 bg-white/70 text-slate-700 font-semibold'
+                }`}
+              >
+                <div className="text-xs font-bold">{l.label}</div>
+                <div className="text-[10px] text-slate-500 mt-0.5">{l.sub}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 2. Active Template Indicator & Quick Revert */}
       <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs">
@@ -217,65 +260,70 @@ export const ThemeCustomizer: React.FC = () => {
       </div>
 
       {/* Smart Page-Fit Optimizer */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 rounded-2xl p-4 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-black text-blue-950 uppercase tracking-wider flex items-center gap-2">
-            <Zap className="w-4 h-4 text-blue-600 fill-blue-500" />
-            <span>Smart Page-Fit Optimizer</span>
-          </label>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-200/70 text-blue-800">
-            One-Click Tuning
-          </span>
+      {(studioTab === 'all' || studioTab === 'colors' || studioTab === 'columns') && (
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-black text-blue-950 uppercase tracking-wider flex items-center gap-2">
+              <Zap className="w-4 h-4 text-blue-600 fill-blue-500" />
+              <span>Smart Page-Fit Optimizer</span>
+            </label>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-200/70 text-blue-800">
+              One-Click Tuning
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-600 leading-relaxed">
+            Instantly calibrate margins, typography scale, and row density to keep your content neatly contained on your target page count.
+          </p>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() =>
+                updateStyle({
+                  density: 'compact',
+                  pageMargin: 'compact',
+                  customMarginMm: 10,
+                  fontSize: 'sm',
+                  customFontSizePx: 12,
+                  customHeadingSizePx: 15,
+                  lineHeight: 'tight',
+                  customLineHeight: 1.25,
+                  customSectionGapPx: 10,
+                })
+              }
+              className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-900 font-black text-xs shadow-2xs transition-all cursor-pointer hover:border-blue-400"
+            >
+              <Minimize2 className="w-3.5 h-3.5 text-blue-600" />
+              <span>Fit to 1 Page</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateStyle({
+                  density: 'normal',
+                  pageMargin: 'normal',
+                  customMarginMm: 15,
+                  fontSize: 'base',
+                  customFontSizePx: 13.5,
+                  customHeadingSizePx: 17,
+                  lineHeight: 'normal',
+                  customLineHeight: 1.45,
+                  customSectionGapPx: 16,
+                })
+              }
+              className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-900 font-black text-xs shadow-2xs transition-all cursor-pointer hover:border-indigo-400"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Fit to 2 Pages</span>
+            </button>
+          </div>
         </div>
-        <p className="text-[11px] text-slate-600 leading-relaxed">
-          Instantly calibrate margins, typography scale, and row density to keep your content neatly contained on your target page count.
-        </p>
-        <div className="grid grid-cols-2 gap-2 pt-1">
-          <button
-            type="button"
-            onClick={() =>
-              updateStyle({
-                density: 'compact',
-                pageMargin: 'compact',
-                customMarginMm: 10,
-                fontSize: 'sm',
-                customFontSizePx: 12,
-                customHeadingSizePx: 15,
-                lineHeight: 'tight',
-                customLineHeight: 1.25,
-                customSectionGapPx: 10,
-              })
-            }
-            className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-900 font-black text-xs shadow-2xs transition-all cursor-pointer hover:border-blue-400"
-          >
-            <Minimize2 className="w-3.5 h-3.5 text-blue-600" />
-            <span>Fit to 1 Page</span>
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              updateStyle({
-                density: 'normal',
-                pageMargin: 'normal',
-                customMarginMm: 15,
-                fontSize: 'base',
-                customFontSizePx: 13.5,
-                customHeadingSizePx: 17,
-                lineHeight: 'normal',
-                customLineHeight: 1.45,
-                customSectionGapPx: 16,
-              })
-            }
-            className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-900 font-black text-xs shadow-2xs transition-all cursor-pointer hover:border-indigo-400"
-          >
-            <Maximize2 className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Fit to 2 Pages</span>
-          </button>
-        </div>
-      </div>
+      )}
 
-      {/* 3. Paper Tone / Canvas Theme */}
-      <div className="space-y-2.5">
+      {/* 3. Paper Tone / Canvas Theme & 4. Primary & Accent Colors */}
+      {(studioTab === 'all' || studioTab === 'colors') && (
+        <>
+          {/* 3. Paper Tone / Canvas Theme */}
+          <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <Layers className="w-4 h-4 text-blue-600" />
@@ -411,9 +459,12 @@ export const ThemeCustomizer: React.FC = () => {
           </div>
         </div>
       </div>
+      </>
+    )}
 
       {/* 5. Section Divider Accent Style & Header Line Thickness */}
-      <div className="space-y-3">
+      {(studioTab === 'all' || studioTab === 'components') && (
+        <div className="space-y-3">
         <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
           {t.headerStyle}
         </label>
@@ -687,9 +738,13 @@ export const ThemeCustomizer: React.FC = () => {
           </div>
         </div>
       </div>
+      )}
 
-      {/* 6. Typography Font Pairing: Heading Font vs Body Font */}
-      <div className="space-y-3">
+      {/* 6. Typography Font Pairing: Heading Font vs Body Font & 7. Typography Scale */}
+      {(studioTab === 'all' || studioTab === 'typography') && (
+        <>
+          {/* 6. Typography Font Pairing: Heading Font vs Body Font */}
+          <div className="space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <Type className="w-4 h-4 text-blue-600" />
@@ -754,7 +809,7 @@ export const ThemeCustomizer: React.FC = () => {
                 type="button"
                 onClick={() => updateStyle({ fontFamily: f.id })}
                 className={`p-2 text-start rounded-xl border transition-all cursor-pointer ${
-                  style.fontFamily === f.id
+                  activeBodyFont === f.id
                     ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold shadow-2xs ring-1 ring-blue-500/20'
                     : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-medium'
                 } ${f.fontClass}`}
@@ -1123,9 +1178,12 @@ export const ThemeCustomizer: React.FC = () => {
           </div>
         </div>
       </div>
+      </>
+      )}
 
-      {/* 8. Page Settings: Margins & Paper Format */}
-      <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
+      {/* 8. Page Settings: Margins & Paper Format (with Page Columns) */}
+      {(studioTab === 'all' || studioTab === 'columns') && (
+        <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
             {t.pageMargins} (Precision mm)
@@ -1298,9 +1356,11 @@ export const ThemeCustomizer: React.FC = () => {
           )}
         </div>
       </div>
+      )}
 
       {/* 9. Profile Photo & Avatar Studio Suite */}
-      <div className="space-y-3.5 bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/90">
+      {(studioTab === 'all' || studioTab === 'avatar') && (
+        <div className="space-y-3.5 bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/90">
         <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
             <User className="w-4 h-4 text-blue-600" />
@@ -1484,44 +1544,47 @@ export const ThemeCustomizer: React.FC = () => {
           </div>
         )}
       </div>
+      )}
 
       {/* 10. Date Badges & Additional Toggles */}
-      <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-blue-600" />
-            <span>Timeline Date Badges</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => updateStyle({ showDateBadges: style.showDateBadges === false ? true : false })}
-            className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-              style.showDateBadges !== false
-                ? 'bg-blue-50 text-blue-700 border-blue-200'
-                : 'bg-white text-slate-500 border-slate-200'
-            }`}
-          >
-            {style.showDateBadges !== false ? 'Pill Badges ✓' : 'Inline Plain Text'}
-          </button>
-        </div>
+      {(studioTab === 'all' || studioTab === 'components') && (
+        <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-blue-600" />
+              <span>Timeline Date Badges</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => updateStyle({ showDateBadges: style.showDateBadges === false ? true : false })}
+              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                style.showDateBadges !== false
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-white text-slate-500 border-slate-200'
+              }`}
+            >
+              {style.showDateBadges !== false ? 'Pill Badges ✓' : 'Inline Plain Text'}
+            </button>
+          </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-slate-200">
-          <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
-            Page Numbering
-          </span>
-          <button
-            type="button"
-            onClick={() => updateStyle({ showPageNumbers: !style.showPageNumbers })}
-            className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-              style.showPageNumbers
-                ? 'bg-blue-50 text-blue-700 border-blue-200'
-                : 'bg-white text-slate-500 border-slate-200'
-            }`}
-          >
-            {style.showPageNumbers ? 'Page Numbers On' : 'Hidden'}
-          </button>
+          <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+            <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+              Page Numbering
+            </span>
+            <button
+              type="button"
+              onClick={() => updateStyle({ showPageNumbers: !style.showPageNumbers })}
+              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                style.showPageNumbers
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  : 'bg-white text-slate-500 border-slate-200'
+              }`}
+            >
+              {style.showPageNumbers ? 'Page Numbers On' : 'Hidden'}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

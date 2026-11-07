@@ -79,9 +79,9 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {workExperience.map((exp) => (
                 <div key={exp.id} data-break-id={`exp-${exp.id}`} className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
-                    <span className={`font-bold font-serif text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>{exp.position}</span>
-                    <span className={`text-xs font-serif italic shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
-                      {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
+                    <span className={`font-bold text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>{exp.position}</span>
+                    <span className={`text-xs italic shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
+                      <bdi>{exp.startDate}</bdi> — <bdi>{exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}</bdi>
                     </span>
                   </div>
                   <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold mt-0.5 mb-1.5 min-w-0">
@@ -117,11 +117,11 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
               {education.map((edu) => (
                 <div key={edu.id} data-break-id={`edu-${edu.id}`} className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
-                    <span className={`font-bold font-serif text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>
+                    <span className={`font-bold text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </span>
-                    <span className={`text-xs font-serif italic shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
-                      {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                    <span className={`text-xs italic shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
+                      <bdi>{edu.startDate}</bdi> — <bdi>{edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}</bdi>
                     </span>
                   </div>
                   <div className="text-xs font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
@@ -322,27 +322,27 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
         )}
 
         <h1
-          className={`text-3xl sm:text-4xl font-serif font-bold tracking-tight break-words ${
+          className={`text-3xl sm:text-4xl font-bold tracking-tight break-words ${
             style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
           }`}
           style={nameInlineStyle}
         >
           {personalInfo.fullName}
         </h1>
-        <div className={`text-sm font-serif italic mt-1 break-words ${
+        <div className={`text-sm italic mt-1 break-words ${
           style?.headerLayout === 'banner' ? 'text-white/90' : ''
         }`} style={style?.headerLayout === 'banner' ? undefined : { color: primaryColor }}>
           {personalInfo.jobTitle}
         </div>
 
         {/* Contact Details */}
-        <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 mt-3 text-xs font-serif min-w-0 break-words ${
+        <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 mt-3 text-xs min-w-0 break-words ${
           style?.headerLayout === 'banner' ? 'text-white/90' : mutedColorClass
         }`}>
           {personalInfo.email && (
             <span className="flex items-center gap-1.5 break-all min-w-0">
               <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: style?.headerLayout === 'banner' ? '#ffffff' : primaryColor }} />
-              <span className="break-all">{personalInfo.email}</span>
+              <span dir="ltr" className="break-all">{personalInfo.email}</span>
             </span>
           )}
           {personalInfo.phone && (
@@ -360,7 +360,7 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
           {personalInfo.website && (
             <span className="flex items-center gap-1.5 break-all min-w-0">
               <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: style?.headerLayout === 'banner' ? '#ffffff' : primaryColor }} />
-              <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
+              <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
                 {personalInfo.website.replace(/^https?:\/\//, '')}
               </a>
             </span>

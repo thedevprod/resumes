@@ -23,6 +23,8 @@ import {
   getLanguageFillPercentage,
   renderSkillItems,
   getTemplateTheme,
+  getColumnLayoutConfig,
+  splitSectionsForColumns,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -52,6 +54,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
   } = getTemplateTheme(style, '#0d9488');
 
   const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle, nameInlineStyle } = textSizes;
+  const columnLayoutConfig = getColumnLayoutConfig(style);
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
@@ -84,7 +87,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
                     <span className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>{exp.position}</span>
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
+                      <bdi>{exp.startDate}</bdi> — <bdi>{exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}</bdi>
                     </span>
                   </div>
                   <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold mt-0.5 mb-1.5 min-w-0">
@@ -126,7 +129,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </span>
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                      <bdi>{edu.startDate}</bdi> — <bdi>{edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}</bdi>
                     </span>
                   </div>
                   <div className="text-xs font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
@@ -349,7 +352,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
               {personalInfo.email && (
                 <span className="flex items-center gap-1.5 break-all min-w-0">
                   <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: style?.headerLayout === 'banner' ? '#ffffff' : primaryColor }} />
-                  <span className="break-all">{personalInfo.email}</span>
+                  <span dir="ltr" className="break-all">{personalInfo.email}</span>
                 </span>
               )}
               {personalInfo.phone && (
@@ -367,7 +370,7 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
               {personalInfo.website && (
                 <span className="flex items-center gap-1.5 break-all min-w-0">
                   <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: style?.headerLayout === 'banner' ? '#ffffff' : primaryColor }} />
-                  <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
+                  <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
                     {personalInfo.website.replace(/^https?:\/\//, '')}
                   </a>
                 </span>
@@ -386,14 +389,43 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
         )}
       </header>
 
-      {/* Ordered Sections */}
-      <div className="min-w-0 break-words space-y-5">
-        {sectionOrder.map((secKey) => (
-          <React.Fragment key={secKey}>
-            {renderSection(secKey)}
-          </React.Fragment>
-        ))}
-      </div>
+      {/* Ordered Sections with Multi-Column MS Word Support */}
+      {columnLayoutConfig.isMultiColumn ? (
+        (() => {
+          const { leftSections, rightSections } = splitSectionsForColumns(sectionOrder, columnLayoutConfig.mode);
+          const isLeftSidebar = columnLayoutConfig.mode === 'two-left-sidebar';
+          const isRightSidebar = columnLayoutConfig.mode === 'two-right-sidebar';
+          const leftSpan = isLeftSidebar ? 'col-span-4' : isRightSidebar ? 'col-span-8' : 'col-span-6';
+          const rightSpan = isLeftSidebar ? 'col-span-8' : isRightSidebar ? 'col-span-4' : 'col-span-6';
+
+          return (
+            <div className={`grid grid-cols-12 ${columnLayoutConfig.gapClass} min-w-0 break-words`}>
+              <div className={`${leftSpan} min-w-0 space-y-5`}>
+                {leftSections.map((secKey) => (
+                  <React.Fragment key={secKey}>
+                    {renderSection(secKey)}
+                  </React.Fragment>
+                ))}
+              </div>
+              <div className={`${rightSpan} min-w-0 space-y-5 ${columnLayoutConfig.divider !== 'none' ? `ps-4 border-s ${columnLayoutConfig.dividerBorderClass}` : ''}`}>
+                {rightSections.map((secKey) => (
+                  <React.Fragment key={secKey}>
+                    {renderSection(secKey)}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          );
+        })()
+      ) : (
+        <div className="min-w-0 break-words space-y-5">
+          {sectionOrder.map((secKey) => (
+            <React.Fragment key={secKey}>
+              {renderSection(secKey)}
+            </React.Fragment>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

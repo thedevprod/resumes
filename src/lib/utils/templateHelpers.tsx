@@ -9,6 +9,7 @@ import {
   SkillDisplay,
   PageColumns,
 } from '../types/resume';
+import { getFontFamilyCss } from './fonts';
 
 export function isDarkPaper(style?: ResumeStyle): boolean {
   return style?.paperTone === 'obsidian';
@@ -421,25 +422,31 @@ export function getTextSizes(
       ? '0.05em'
       : undefined;
 
-  const headingFontCss = style?.headingFontFamily ? `var(--heading-font-family, inherit)` : undefined;
+  const bodyFontCss = style?.fontFamily ? getFontFamilyCss(style.fontFamily) : 'var(--font-family-body, inherit)';
+  const headingFontCss = style?.headingFontFamily
+    ? getFontFamilyCss(style.headingFontFamily)
+    : style?.fontFamily
+    ? getFontFamilyCss(style.fontFamily)
+    : 'var(--heading-font-family, inherit)';
 
   const baseInlineStyle: React.CSSProperties = {
+    fontFamily: bodyFontCss,
     ...(customFontSizePx ? { fontSize: `${customFontSizePx}px` } : {}),
     lineHeight: calculatedLineHeight,
     ...(calculatedLetterSpacing ? { letterSpacing: calculatedLetterSpacing } : {}),
   };
 
   const headingInlineStyle: React.CSSProperties = {
+    fontFamily: headingFontCss,
     ...(customHeadingSizePx ? { fontSize: `${customHeadingSizePx}px` } : {}),
     lineHeight: 1.25,
     ...(calculatedLetterSpacing ? { letterSpacing: calculatedLetterSpacing } : {}),
-    ...(headingFontCss ? { fontFamily: headingFontCss } : {}),
   };
 
   const nameInlineStyle: React.CSSProperties = {
+    fontFamily: headingFontCss,
     ...(style?.customNameSizePx ? { fontSize: `${style.customNameSizePx}px` } : {}),
     ...(style?.nameTransform && style.nameTransform !== 'none' ? { textTransform: style.nameTransform } : {}),
-    ...(headingFontCss ? { fontFamily: headingFontCss } : {}),
   };
 
   return {
@@ -451,6 +458,7 @@ export function getTextSizes(
     calculatedLineHeight,
     calculatedLetterSpacing,
     headingFontCss,
+    bodyFontCss,
   };
 }
 

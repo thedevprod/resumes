@@ -85,7 +85,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
                     <h3 className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>{exp.position}</h3>
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
+                      <bdi>{exp.startDate}</bdi> — <bdi>{exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}</bdi>
                     </span>
                   </div>
                   <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold mt-0.5 mb-1.5 min-w-0">
@@ -132,7 +132,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </h3>
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded shrink-0 self-start sm:self-auto whitespace-nowrap ${badgeColorClass}`}>
-                      {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
+                      <bdi>{edu.startDate}</bdi> — <bdi>{edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}</bdi>
                     </span>
                   </div>
                   <div className="text-xs font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
@@ -296,7 +296,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
             {personalInfo.email && (
               <li className="flex items-center gap-2 break-all min-w-0">
                 <Mail className="w-3.5 h-3.5 shrink-0 text-white/60" />
-                <span className="break-all">{personalInfo.email}</span>
+                <span dir="ltr" className="break-all">{personalInfo.email}</span>
               </li>
             )}
             {personalInfo.phone && (
@@ -314,7 +314,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
             {personalInfo.website && (
               <li className="flex items-center gap-2 break-all min-w-0">
                 <Globe className="w-3.5 h-3.5 shrink-0 text-white/60" />
-                <a href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
+                <a dir="ltr" href={personalInfo.website} target="_blank" rel="noreferrer" className="hover:underline break-all">
                   {personalInfo.website.replace(/^https?:\/\//, '')}
                 </a>
               </li>

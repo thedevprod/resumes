@@ -14,7 +14,12 @@ import {
   CustomSectionItem,
 } from '@/lib/types/resume';
 import { UILanguage } from '@/lib/i18n/translations';
-import { defaultCustomization } from '@/lib/data/sampleResumes';
+import {
+  defaultCustomization,
+  PersonaGender,
+  getSamplePersona,
+  isSamplePersonaContent,
+} from '@/lib/data/sampleResumes';
 import { getSignatureStyleForTemplate } from '@/lib/data/templatePresets';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -28,6 +33,7 @@ interface ResumeState {
   content: ResumeContent;
   customization: ResumeCustomization;
   uiLanguage: UILanguage;
+  personaGender: PersonaGender;
   saveStatus: SaveStatus;
   lastSaved: Date | null;
   isDirty: boolean;
@@ -47,6 +53,7 @@ interface ResumeState {
   setLanguage: (lang: ResumeLanguage) => void;
   setUiLanguage: (lang: UILanguage) => void;
   setTemplateId: (templateId: TemplateId | string) => void;
+  loadPersona: (gender?: PersonaGender) => void;
   resetToTemplateDefaults: () => void;
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
 
@@ -119,11 +126,14 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
   },
   customization: defaultCustomization,
   uiLanguage: 'en',
+  personaGender: 'female',
   saveStatus: 'idle',
   lastSaved: null,
   isDirty: false,
 
-  initResume: (data) =>
+  initResume: (data) => {
+    const avatar = data.content?.personalInfo?.avatarUrl || '';
+    const initialGender: PersonaGender = avatar.includes('men.webp') ? 'male' : 'female';
     set({
       resumeId: data.id,
       isGuest: Boolean(data.isGuest || data.id === 'guest'),
@@ -132,26 +142,41 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
       templateId: data.templateId,
       content: data.content,
       customization: data.customization,
+      personaGender: initialGender,
       isDirty: false,
       saveStatus: data.isGuest ? 'idle' : 'saved',
-    }),
+    });
+  },
 
   setIsGuest: (isGuest) => set({ isGuest }),
 
   setTitle: (title) => set({ title, isDirty: true }),
 
   setLanguage: (language) => {
-    // When changing document language, update default font if appropriate
+    const currentLang = get().language;
     const currentCustom = get().customization;
     const recommendedFont = language === 'ar' ? 'cairo' : 'inter';
+    const isCurrentSample = isSamplePersonaContent(get().content);
+
+    // If current content is sample mock data, automatically switch to matching language version of the persona
+    const newContent = isCurrentSample
+      ? getSamplePersona(language, get().personaGender).content
+      : get().content;
+    const newTitle = isCurrentSample
+      ? getSamplePersona(language, get().personaGender).title
+      : get().title;
+
     set({
       language,
+      content: newContent,
+      title: newTitle,
       isDirty: true,
       customization: {
         ...currentCustom,
         style: {
           ...currentCustom.style,
           fontFamily: recommendedFont,
+          headingFontFamily: undefined, // Clear any conflicting language-incompatible heading font
         },
       },
     });
@@ -163,8 +188,23 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     const currentLang = get().language;
     const currentCustom = get().customization;
     const signatureStyle = getSignatureStyleForTemplate(templateId as string, currentLang);
+
+    // Alternate persona between female and male each time user picks a template
+    const nextGender: PersonaGender = get().personaGender === 'female' ? 'male' : 'female';
+    const isCurrentSample = isSamplePersonaContent(get().content);
+
+    const newContent = isCurrentSample
+      ? getSamplePersona(currentLang, nextGender).content
+      : get().content;
+    const newTitle = isCurrentSample
+      ? getSamplePersona(currentLang, nextGender).title
+      : get().title;
+
     set({
       templateId,
+      personaGender: nextGender,
+      content: newContent,
+      title: newTitle,
       isDirty: true,
       customization: {
         ...currentCustom,
@@ -173,6 +213,19 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
           ...signatureStyle,
         },
       },
+    });
+  },
+
+  loadPersona: (gender) => {
+    const currentLang = get().language;
+    const targetGender: PersonaGender =
+      gender || (get().personaGender === 'female' ? 'male' : 'female');
+    const persona = getSamplePersona(currentLang, targetGender);
+    set({
+      personaGender: targetGender,
+      content: persona.content,
+      title: persona.title,
+      isDirty: true,
     });
   },
 

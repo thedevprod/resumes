@@ -106,12 +106,43 @@
   font-family: 'Fira Code', monospace;
 }
 
+/* Document Font Engine: Ensure user-selected fonts cascade cleanly through all resume elements */
+.resume-paper,
+.resume-paper-sheet,
+.resume-preview-container {
+  font-family: var(--font-family-body, inherit);
+}
+
+.resume-paper h1,
+.resume-paper h2,
+.resume-paper h3,
+.resume-paper h4,
+.resume-paper .resume-section-header {
+  font-family: var(--heading-font-family, var(--font-family-body, inherit));
+}
+
+/* Ensure document font overrides Tailwind default sans/serif/mono utilities inside resume templates */
+.resume-paper.font-sans,
+.resume-paper.font-serif,
+.resume-paper.font-mono,
+.resume-paper .font-sans,
+.resume-paper .font-serif,
+.resume-paper :not(code):not(pre).font-mono {
+  font-family: inherit;
+}
+
 /* Ensure proper Arabic Bidirectional Shaping and Ligatures */
 [dir="rtl"] {
   direction: rtl;
   text-align: right;
   unicode-bidi: isolate;
   font-feature-settings: "rlig" 1, "calt" 1, "liga" 1;
+}
+
+/* Prevent letter-spacing from breaking Arabic connected cursive script */
+[dir="rtl"] .resume-paper,
+[dir="rtl"] .resume-paper * {
+  letter-spacing: normal !important;
 }
 
 [dir="ltr"] {
