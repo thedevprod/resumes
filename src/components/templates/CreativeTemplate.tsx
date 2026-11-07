@@ -267,11 +267,11 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
   return (
     <div
       dir={dir}
-      className={`resume-paper w-full min-h-[297mm] grid grid-cols-12 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
+      className={`resume-paper w-full min-h-0 h-auto grid grid-cols-12 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
     >
       {/* Creative Gradient Left Sidebar */}
       <aside
-        className="col-span-4 min-w-0 break-words bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-4 sm:p-5 flex flex-col justify-start gap-6 rounded-s-xs"
+        className="col-span-4 min-w-0 break-words bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white p-4 sm:p-5 flex flex-col justify-start gap-6 rounded-s-md shadow-2xs border-e border-slate-800"
       >
         {/* Avatar Photo */}
         {showPhoto && (
@@ -422,7 +422,11 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ content, customizati
         <div className="space-y-4 min-w-0 break-words">
           {sectionOrder
             .filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages')
-            .map((key) => renderSection(key))}
+            .map((key) => (
+              <React.Fragment key={key}>
+                {renderSection(key)}
+              </React.Fragment>
+            ))}
         </div>
       </main>
     </div>

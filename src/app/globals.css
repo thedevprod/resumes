@@ -146,11 +146,12 @@
   }
 }
 
-/* A4 aspect ratio preview canvas */
+/* Resume content element inside paginated sheet container */
 .resume-paper {
-  width: 210mm;
-  min-height: 297mm;
-  background-color: #ffffff;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  background-color: transparent;
   position: relative;
   box-sizing: border-box;
 }

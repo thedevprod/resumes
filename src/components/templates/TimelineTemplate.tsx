@@ -391,7 +391,11 @@ export const TimelineTemplate: React.FC<TemplateProps> = ({ content, customizati
 
       {/* Ordered Sections */}
       <div className="min-w-0 break-words space-y-5">
-        {sectionOrder.map((secKey) => renderSection(secKey))}
+        {sectionOrder.map((secKey) => (
+          <React.Fragment key={secKey}>
+            {renderSection(secKey)}
+          </React.Fragment>
+        ))}
       </div>
     </div>
   );

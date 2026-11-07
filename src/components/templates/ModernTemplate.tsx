@@ -252,12 +252,16 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
   return (
     <div
       dir={dir}
-      className={`resume-paper w-full min-h-[297mm] grid grid-cols-12 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
+      className={`resume-paper w-full min-h-0 h-auto grid grid-cols-12 min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}
     >
       {/* Left Sidebar - 4 columns */}
       <aside
         className={`col-span-4 min-w-0 break-words border-e p-4 sm:p-5 flex flex-col justify-start gap-6 ${
-          isDark ? 'bg-slate-900/40 border-slate-800' : 'bg-slate-50/70 border-slate-200'
+          isDark
+            ? 'bg-white/[0.02] border-white/10'
+            : style?.paperTone && style.paperTone !== 'white'
+            ? 'bg-black/[0.02] border-black/[0.08]'
+            : 'bg-slate-50/70 border-slate-200'
         }`}
         style={{
           borderInlineEndColor: `${primaryColor}25`,
@@ -427,7 +431,11 @@ export const ModernTemplate: React.FC<TemplateProps> = ({ content, customization
         <div className="space-y-4 min-w-0 break-words">
           {sectionOrder
             .filter((key) => key !== 'personal' && key !== 'skills' && key !== 'languages')
-            .map((key) => renderSection(key))}
+            .map((key) => (
+              <React.Fragment key={key}>
+                {renderSection(key)}
+              </React.Fragment>
+            ))}
         </div>
       </main>
     </div>

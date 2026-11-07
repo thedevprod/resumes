@@ -90,7 +90,7 @@ export const TemplateSelector: React.FC = () => {
             <div>
               <h2 className="text-sm font-black tracking-tight">Master Template Catalog</h2>
               <p className="text-[11px] text-slate-300">
-                35 Global Standards & Creative Archetypes with Auto-Tuned Controls
+                {TEMPLATE_PRESETS.length} Global Standards & Creative Archetypes with Auto-Tuned Controls
               </p>
             </div>
           </div>
@@ -181,7 +181,7 @@ export const TemplateSelector: React.FC = () => {
       {/* 5. Templates Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {filteredTemplates.map((tmpl) => {
-          const isSelected = templateId === tmpl.id;
+          const isSelected = templateId === tmpl.id || (activeTemplate && activeTemplate.id === tmpl.id);
           const defaultColor = tmpl.defaultStyle.primaryColor || '#1e40af';
 
           return (

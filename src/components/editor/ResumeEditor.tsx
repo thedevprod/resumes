@@ -16,6 +16,7 @@ import { CustomSectionsForm } from './CustomSectionsForm';
 import { SectionReorder } from './SectionReorder';
 import { ThemeCustomizer } from './ThemeCustomizer';
 import { TemplateSelector } from './TemplateSelector';
+import { TEMPLATE_PRESETS } from '@/lib/data/templatePresets';
 import { EditorPreview } from './EditorPreview';
 import {
   User,
@@ -262,7 +263,7 @@ export const ResumeEditor: React.FC = () => {
             >
               <Layout className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">Templates</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-blue-100 text-blue-700 font-bold">35</span>
+              <span className="text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-blue-100 text-blue-700 font-bold">{TEMPLATE_PRESETS.length}</span>
             </button>
             <button
               onClick={() => setActiveTab('theme')}

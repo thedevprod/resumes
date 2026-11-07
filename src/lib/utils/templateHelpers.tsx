@@ -65,22 +65,32 @@ export function getContrastSafeColor(color?: string, isDark: boolean = false): s
  */
 export function getTemplateTheme(style?: ResumeStyle, defaultColor = '#1e40af') {
   const isDark = isDarkPaper(style);
+  const paperTone = style?.paperTone || 'white';
   const primaryColor = getContrastSafeColor(style?.primaryColor || defaultColor, isDark);
   const itemGap = getDensityGap(style?.density);
   const textSizes = getTextSizes(style);
   const headerStyleResult = getHeaderStyles(style, primaryColor);
-  const cardClassName = getCardClasses(style?.cardStyle, undefined, isDark);
+  const cardClassName = getCardClasses(style?.cardStyle, undefined, isDark, paperTone);
+
+  const isOffWhite = paperTone !== 'white' && !isDark;
 
   return {
     isDark,
+    paperTone,
     primaryColor,
     headingColorClass: isDark ? 'text-white' : 'text-slate-950',
     bodyColorClass: isDark ? 'text-slate-200' : 'text-slate-800',
-    mutedColorClass: isDark ? 'text-slate-400' : 'text-slate-600',
+    mutedColorClass: isDark ? 'text-slate-400' : isOffWhite ? 'text-stone-600' : 'text-slate-600',
     subtleColorClass: isDark ? 'text-slate-500' : 'text-slate-500',
-    borderRuleColor: isDark ? 'border-slate-800' : 'border-slate-200',
+    borderRuleColor: isDark
+      ? 'border-white/10'
+      : isOffWhite
+      ? 'border-black/[0.08]'
+      : 'border-slate-200',
     badgeColorClass: isDark
-      ? 'bg-slate-800/90 text-slate-200 border border-slate-700/80 shadow-2xs'
+      ? 'bg-white/10 text-slate-200 border border-white/10 shadow-2xs'
+      : isOffWhite
+      ? 'bg-black/[0.04] text-slate-800 border border-black/[0.08] shadow-2xs'
       : 'bg-slate-100 text-slate-700 border border-slate-200/90 shadow-2xs',
     itemGap,
     textSizes,
@@ -368,33 +378,54 @@ export function getLanguageFillPercentage(lang: LanguageItem): number {
 
 export function getCardClasses(
   cardStyle?: string,
-  defaultClass = 'p-3.5 rounded-xl border border-slate-200/90 bg-white/70 shadow-2xs',
-  isDark = false
+  customDefaultClass?: string,
+  isDark = false,
+  paperTone = 'white'
 ) {
   if (isDark) {
     switch (cardStyle) {
       case 'flat':
-        return 'pb-3.5 border-b border-slate-800 last:border-0';
+        return 'pb-3.5 border-b border-white/10 last:border-0';
       case 'filled':
-        return 'p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/80 text-slate-100';
+        return 'p-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-slate-100';
       case 'elevated':
-        return 'p-4 rounded-xl bg-slate-900 shadow-md border border-slate-700 text-slate-100';
+        return 'p-4 rounded-xl bg-slate-900 shadow-md border border-white/15 text-slate-100';
       case 'bordered':
       default:
-        return 'p-3.5 rounded-xl border border-slate-800 bg-slate-900/40 text-slate-100';
+        return 'p-3.5 rounded-xl border border-white/10 bg-white/[0.02] text-slate-100';
     }
   }
 
+  const isOffWhite = paperTone !== 'white';
+
   switch (cardStyle) {
     case 'flat':
-      return 'pb-3.5 border-b border-slate-200/90 last:border-0';
+      return isOffWhite
+        ? 'pb-3.5 border-b border-black/[0.08] last:border-0'
+        : 'pb-3.5 border-b border-slate-200/90 last:border-0';
     case 'filled':
-      return 'p-3.5 rounded-xl bg-slate-100/70 border border-slate-200/60 text-slate-900';
+      return isOffWhite
+        ? 'p-3.5 rounded-xl bg-black/[0.035] border border-black/[0.06] text-slate-900'
+        : 'p-3.5 rounded-xl bg-slate-100/70 border border-slate-200/60 text-slate-900';
     case 'elevated':
-      return 'p-4 rounded-xl bg-white shadow-md border border-slate-200/80 text-slate-900';
+      return isOffWhite
+        ? 'p-4 rounded-xl bg-black/[0.02] shadow-xs border border-black/[0.08] text-slate-900'
+        : 'p-4 rounded-xl bg-white shadow-xs border border-slate-200/80 text-slate-900';
     case 'bordered':
     default:
-      return defaultClass;
+      if (customDefaultClass) {
+        if (isOffWhite) {
+          return customDefaultClass
+            .replace(/bg-white\/?\d*/g, 'bg-black/[0.015]')
+            .replace(/bg-slate-[0-9]+\/?\d*/g, 'bg-black/[0.015]')
+            .replace(/bg-\[[^\]]+\]/g, 'bg-black/[0.015]')
+            .replace(/border-slate-[0-9]+/g, 'border-black/[0.08]');
+        }
+        return customDefaultClass;
+      }
+      return isOffWhite
+        ? 'p-3.5 rounded-xl border border-black/[0.08] bg-black/[0.015] shadow-2xs'
+        : 'p-3.5 rounded-xl border border-slate-200/90 bg-white/70 shadow-2xs';
   }
 }
 

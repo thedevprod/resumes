@@ -384,7 +384,11 @@ export const TechTemplate: React.FC<TemplateProps> = ({ content, customization, 
       <div className="space-y-4 min-w-0 break-words">
         {sectionOrder
           .filter((k) => k !== 'personal')
-          .map((k) => renderSection(k))}
+          .map((k) => (
+            <React.Fragment key={k}>
+              {renderSection(k)}
+            </React.Fragment>
+          ))}
       </div>
     </div>
   );

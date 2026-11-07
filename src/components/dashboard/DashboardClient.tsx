@@ -880,7 +880,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
-                      <span>All 35 Master Models</span>
+                      <span>All 48 Master Models</span>
                     </div>
                   </div>
                 </div>
@@ -908,7 +908,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
-                      <span>All 35 Master Models</span>
+                      <span>All 48 Master Models</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
@@ -946,7 +946,7 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />
-                      <span>All 35 Master Models</span>
+                      <span>All 48 Master Models</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Check className="w-4 h-4 text-emerald-600" />

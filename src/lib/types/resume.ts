@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export type ResumeLanguage = 'ar' | 'en' | 'fr';
 export type TemplateId =
-  // 35 Master Templates
+  // 48 Master Templates
   | 'ats_classic'
   | 'ats_modern'
   | 'ats_executive'

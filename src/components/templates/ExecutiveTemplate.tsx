@@ -22,6 +22,7 @@ import {
   getLanguageFillPercentage,
   renderSkillItems,
   getTemplateTheme,
+  getLuminance,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -306,9 +307,10 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
   };
 
   const isBanner = style?.headerLayout === 'banner' || !style?.headerLayout;
+  const bannerTextColor = isBanner ? (getLuminance(primaryColor) > 0.65 && !isDark ? '#0f172a' : '#ffffff') : undefined;
 
   return (
-    <div dir={dir} className={`resume-paper w-full min-h-[297mm] min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
+    <div dir={dir} className={`resume-paper w-full min-h-0 h-auto min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
       {/* Executive Header Banner */}
       <header
         data-break-id="header-main"
@@ -319,7 +321,7 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
         }`}
         style={{
           backgroundColor: isBanner ? (isDark ? '#1e293b' : primaryColor) : undefined,
-          color: isBanner ? '#ffffff' : undefined,
+          color: bannerTextColor,
           borderColor: isBanner ? `${primaryColor}60` : borderRuleColor,
         }}
       >
@@ -398,7 +400,11 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ content, customizat
       <main className="min-w-0 break-words space-y-4">
         {sectionOrder
           .filter((key) => key !== 'personal')
-          .map((key) => renderSection(key))}
+          .map((key) => (
+            <React.Fragment key={key}>
+              {renderSection(key)}
+            </React.Fragment>
+          ))}
       </main>
     </div>
   );

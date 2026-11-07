@@ -241,20 +241,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     [content, customization, language, templateId]
   );
 
-  // Remove template's internal padding so we can control it via page layout
-  const contentElement = useMemo(() => {
-    if (!React.isValidElement(baseTemplateElement)) return baseTemplateElement;
-    return React.cloneElement(baseTemplateElement as React.ReactElement<any>, {
-      customization: {
-        ...customization,
-        style: {
-          ...customization.style,
-          customMarginMm: 0, // Strip internal padding, handled by ResumeDocument
-          pageMargin: 'compact',
-        }
-      }
-    });
-  }, [baseTemplateElement, customization]);
+  const contentElement = baseTemplateElement;
 
   // Pagination / Snapping Algorithm
   useEffect(() => {
@@ -262,23 +249,32 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     const el = measureRef.current;
 
     const calculateBreaks = () => {
-      const elements = Array.from(el.querySelectorAll('.resume-card, .resume-section-header, [data-break-id], h1, h2, h3, h4'));
+      const totalHeight = el.scrollHeight;
+      // If entire content fits in 1 printable page (with small subpixel tolerance), no second page
+      if (totalHeight <= printableHeightPx + 4) {
+        setPageBreaks([0]);
+        onPageCountChange?.(1);
+        return;
+      }
+
+      const elements = Array.from(
+        el.querySelectorAll('.resume-card, .resume-section-header, [data-break-id], h1, h2, h3, h4, section, article, li')
+      );
+      const elRect = el.getBoundingClientRect();
       const breaks: number[] = [0];
       let currentStart = 0;
-      let maxPages = 50;
-      const totalHeight = el.scrollHeight;
-      const elRect = el.getBoundingClientRect();
+      let maxPages = 30;
 
       while (maxPages-- > 0) {
-        const targetBreak = currentStart + marginPx + printableHeightPx;
-
-        if (currentStart + marginPx >= totalHeight - marginPx) {
-          break; // Reached end of document
+        // If remaining content fits on current page, we are finished
+        if (totalHeight - currentStart <= printableHeightPx + 4) {
+          break;
         }
 
-        let breakY = targetBreak;
+        const idealBreak = currentStart + printableHeightPx;
+        let breakY = idealBreak;
 
-        // Find the first element that crosses the page boundary
+        // Find elements crossing the bottom boundary of current page
         const crossingElements = elements
           .map(child => {
             const rect = child.getBoundingClientRect();
@@ -287,23 +283,30 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
               bottom: rect.bottom - elRect.top,
             };
           })
-          .filter(e => e.top > currentStart + marginPx + 10 && e.top < targetBreak && e.bottom > targetBreak)
+          .filter(e => e.top > currentStart + 30 && e.top < idealBreak - 8 && e.bottom > idealBreak)
           .sort((a, b) => a.top - b.top);
 
         if (crossingElements.length > 0) {
           const first = crossingElements[0];
           const elHeight = first.bottom - first.top;
-          // Only snap if the element actually fits on the next page and isn't at the very top
-          if (elHeight <= printableHeightPx && first.top > currentStart + marginPx + 20) {
+          // Snap only if the element can fit on the next page
+          if (elHeight <= printableHeightPx) {
             breakY = first.top;
           }
         }
 
-        if (breakY > currentStart + 50) {
+        // Ensure strictly forward progress
+        if (breakY > currentStart + 60) {
           breaks.push(breakY);
           currentStart = breakY;
         } else {
-          break; // Prevent infinite loops
+          const forced = currentStart + printableHeightPx;
+          if (forced < totalHeight) {
+            breaks.push(forced);
+            currentStart = forced;
+          } else {
+            break;
+          }
         }
       }
 
@@ -409,10 +412,6 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         }}
       >
         {pageBreaks.map((startY, idx) => {
-          const isLast = idx === pageBreaks.length - 1;
-          const endY = isLast ? Infinity : pageBreaks[idx + 1];
-          const breakHeight = isLast ? '100%' : endY - startY + marginPx;
-
           return (
             <div
               key={idx}
@@ -427,22 +426,22 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                 background: paperToneInfo.hex,
               }}
             >
+              {/* Precision Printable Area (guarantees left/right/top/bottom margins) */}
               <div
                 style={{
                   position: 'absolute',
-                  top: 0,
+                  top: marginPx,
                   left: marginSidePx,
                   width: printableWidthPx,
-                  height: breakHeight,
+                  height: printableHeightPx,
                   overflow: 'hidden',
-                  clipPath: idx > 0 ? `inset(${marginPx}px 0 0 0)` : 'none',
                 }}
               >
                 <div
                   style={{
                     position: 'relative',
                     width: printableWidthPx,
-                    transform: `translateY(${marginPx - startY}px)`,
+                    transform: `translateY(-${startY}px)`,
                   }}
                 >
                   {contentElement}
@@ -453,15 +452,15 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                 <div
                   style={{
                     position: 'absolute',
-                    bottom: 8,
-                    ...(dir === 'rtl' ? { left: 16 } : { right: 16 }),
+                    bottom: Math.max(6, Math.round(marginPx / 2) - 6),
+                    ...(dir === 'rtl' ? { left: marginSidePx } : { right: marginSidePx }),
                     fontSize: 10,
                     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                     color: isDark ? '#94a3b8' : '#64748b',
                     pointerEvents: 'none',
                   }}
                 >
-                  Page {idx + 1} of {pageBreaks.length}
+                  {language === 'ar' ? `صفحة ${idx + 1} من ${pageBreaks.length}` : `Page ${idx + 1} of ${pageBreaks.length}`}
                 </div>
               )}
             </div>

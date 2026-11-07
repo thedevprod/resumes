@@ -650,7 +650,22 @@ export function AdditionalTemplate({
   const marginStyle = getMarginStyle(style);
   const headerStyleResult = getHeaderStyles(style, primaryColor);
   const alignClass = getSectionTitleAlignment(style?.sectionTitleAlign);
-  const cardClassName = getCardClasses(style?.cardStyle, config.card, isDark);
+  const cardClassName = getCardClasses(style?.cardStyle, config.card, isDark, style?.paperTone || 'white');
+
+  const isOffWhite = style?.paperTone && style.paperTone !== 'white' && !isDark;
+  const sidebarClass = isDark
+    ? config.sidebar
+        .replace(/bg-white\/?\d*/g, 'bg-white/[0.02]')
+        .replace(/bg-slate-[0-9]+\/?\d*/g, 'bg-white/[0.02]')
+        .replace(/bg-[a-z]+-50\/?\d*/g, 'bg-white/[0.02]')
+        .replace(/border-slate-[0-9]+/g, 'border-white/10')
+    : isOffWhite
+    ? config.sidebar
+        .replace(/bg-white\/?\d*/g, 'bg-black/[0.02]')
+        .replace(/bg-slate-[0-9]+\/?\d*/g, 'bg-black/[0.02]')
+        .replace(/bg-[a-z]+-50\/?\d*/g, 'bg-black/[0.02]')
+        .replace(/border-slate-[0-9]+/g, 'border-black/[0.08]')
+    : config.sidebar;
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const photoBorderRadius =
@@ -725,7 +740,7 @@ export function AdditionalTemplate({
   // Skills Block with skillDisplay support (pills, bars, dots, tags)
   const skillsBlock =
     skills.length > 0 && !isSectionHidden('skills', hiddenSections) ? (
-      <section className="mb-6 resume-section" data-break-id="additional-skills" data-section-key="skills">
+      <section key="skills" className="mb-6 resume-section" data-break-id="additional-skills" data-section-key="skills">
         <h2
           data-break-id="header-skills"
           className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
@@ -743,7 +758,7 @@ export function AdditionalTemplate({
   // Languages Block
   const languagesBlock =
     languages.length > 0 && !isSectionHidden('languages', hiddenSections) ? (
-      <section className="mb-6 resume-section" data-break-id="additional-languages" data-section-key="languages">
+      <section key="languages" className="mb-6 resume-section" data-break-id="additional-languages" data-section-key="languages">
         <h2
           data-break-id="header-languages"
           className={`resume-section-header ${headingTextSize} ${headerStyleResult.className}`}
@@ -1054,7 +1069,7 @@ export function AdditionalTemplate({
   return (
     <div
       dir={dir}
-      className={`resume-paper w-full min-h-[297mm] box-border min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-900'} ${config.shell.replace(/bg-\[[^\]]+\]|bg-[a-z0-9\/-]+|text-[a-z0-9\/-]+/g, '')}`}
+      className={`resume-paper w-full min-h-0 h-auto box-border min-w-0 break-words bg-transparent ${isDark ? 'text-slate-100' : 'text-slate-900'} ${config.shell.replace(/bg-\[[^\]]+\]|bg-[a-z0-9\/-]+|text-[a-z0-9\/-]+/g, '')}`}
       style={{ ...marginStyle, ...baseInlineStyle }}
     >
       {/* 1. Terminal Window Bar (Matrix Archetype) */}
@@ -1236,14 +1251,14 @@ export function AdditionalTemplate({
           // Inverted Layout (e.g. Orbit, Nexus, Quantum): Main 8 cols on Left, Sidebar 4 cols on Right
           <div className="grid grid-cols-12 gap-6 min-w-0">
             <main className="col-span-8 min-w-0 space-y-4">{mainSections.map(renderSection)}</main>
-            <aside className={`col-span-4 min-w-0 ${config.sidebar} ${borderRuleColor}`}>
+            <aside className={`col-span-4 min-w-0 ${sidebarClass} ${borderRuleColor}`}>
               {sideSections.map(renderSection)}
             </aside>
           </div>
         ) : (
           // Standard Two-Column Layout: Sidebar 4 cols on Left, Main 8 cols on Right
           <div className="grid grid-cols-12 gap-6 min-w-0">
-            <aside className={`col-span-4 min-w-0 ${config.sidebar} ${borderRuleColor}`}>
+            <aside className={`col-span-4 min-w-0 ${sidebarClass} ${borderRuleColor}`}>
               {sideSections.map(renderSection)}
             </aside>
             <main className="col-span-8 min-w-0 space-y-4">{mainSections.map(renderSection)}</main>
