@@ -166,12 +166,13 @@ export type HeaderLayout = 'classic' | 'split' | 'banner' | 'centered';
 export type PaperTone = 'white' | 'cream' | 'linen' | 'slate' | 'obsidian' | 'nordic';
 export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 export type PageColumns = 'single' | 'two-equal' | 'two-left-sidebar' | 'two-right-sidebar' | 'three-column' | 'custom';
-export type ColumnOrientation = 'vertical' | 'horizontal';
 export type ColumnFlowMode = 'continuous-flow' | 'placement';
 export type SectionColumnAssignment = 'col1' | 'col2' | 'col3' | 'full';
 export type ColumnGap = 'sm' | 'md' | 'lg' | 'xl';
 export type ColumnDivider = 'none' | 'solid' | 'dashed' | 'dotted';
 export type ContentDensityMode = 'compact' | 'balanced' | 'generous';
+export type PageBackgroundType = 'none' | 'solid' | 'gradient' | 'abstract' | 'nature' | 'ocean';
+export type PageFrameStyle = 'none' | 'full-border' | 'double-frame' | 'corner-accents' | 'diploma' | 'minimal-inset';
 
 export interface ResumeStyle {
   primaryColor: string;
@@ -210,13 +211,18 @@ export interface ResumeStyle {
   showDateBadges?: boolean;
   // Page Columns System (MS Word layout parity)
   pageColumns?: PageColumns;
-  columnOrientation?: ColumnOrientation;
   columnCount?: 1 | 2 | 3;
-  columnSizeRatio?: number; // 20 to 80 (Col 1 percentage or Top band percentage)
+  columnSizeRatio?: number; // 20 to 80 (Col 1 percentage width)
   columnWidths?: number[];
   columnFlowMode?: ColumnFlowMode;
   columnGap?: ColumnGap;
   columnDivider?: ColumnDivider;
+  // Page Background & Margin Frame Architecture
+  pageBackgroundType?: PageBackgroundType;
+  pageBackgroundPreset?: string;
+  pageFrameStyle?: PageFrameStyle;
+  pageFrameColor?: string;
+  pageFrameWidth?: 'thin' | 'medium' | 'thick';
   // Precise numeric controls
   customMarginMm?: number;
   customFontSizePx?: number;
@@ -510,13 +516,17 @@ export const resumeCustomizationSchema = z.object({
       .enum(['single', 'two-equal', 'two-left-sidebar', 'two-right-sidebar', 'three-column', 'custom'])
       .optional()
       .default('single'),
-    columnOrientation: z.enum(['vertical', 'horizontal']).optional().default('vertical'),
     columnCount: z.number().min(1).max(3).optional().default(1),
     columnSizeRatio: z.number().min(15).max(85).optional(),
     columnWidths: z.array(z.number()).optional(),
     columnFlowMode: z.enum(['continuous-flow', 'placement']).optional().default('placement'),
     columnGap: z.enum(['sm', 'md', 'lg', 'xl']).optional().default('md'),
     columnDivider: z.enum(['none', 'solid', 'dashed', 'dotted']).optional().default('none'),
+    pageBackgroundType: z.enum(['none', 'solid', 'gradient', 'abstract', 'nature', 'ocean']).optional().default('none'),
+    pageBackgroundPreset: z.string().optional(),
+    pageFrameStyle: z.enum(['none', 'full-border', 'double-frame', 'corner-accents', 'diploma', 'minimal-inset']).optional().default('none'),
+    pageFrameColor: z.string().optional(),
+    pageFrameWidth: z.enum(['thin', 'medium', 'thick']).optional().default('medium'),
     customMarginMm: z.number().min(5).max(35).optional().default(15),
     customFontSizePx: z.number().min(9).max(20).optional().default(13),
     customHeadingSizePx: z.number().min(12).max(30).optional().default(16),

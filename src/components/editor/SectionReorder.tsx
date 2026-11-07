@@ -45,7 +45,6 @@ export const SectionReorder: React.FC = () => {
   const [editTitleValue, setEditTitleValue] = useState<string>('');
 
   const isMultiColumn = style?.pageColumns && style.pageColumns !== 'single';
-  const orientation = style?.columnOrientation || 'vertical';
   const colCount = style?.columnCount || (style?.pageColumns === 'three-column' ? 3 : 2);
 
   // Group sections by column placement
@@ -361,7 +360,7 @@ export const SectionReorder: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-black text-blue-900 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-blue-600" />
-                  <span>{orientation === 'horizontal' ? 'Top Band (Column 1)' : 'Column 1 (Left / Primary)'}</span>
+                  <span>Column 1 (Left / Primary)</span>
                 </span>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
                   {style?.columnSizeRatio || (style?.pageColumns === 'two-left-sidebar' ? 33 : 50)}%
@@ -391,7 +390,7 @@ export const SectionReorder: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-black text-emerald-900 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                  <span>{orientation === 'horizontal' ? 'Bottom Band (Column 2)' : 'Column 2 (Right / Secondary)'}</span>
+                  <span>Column 2 (Right / Secondary)</span>
                 </span>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
                   {100 - (style?.columnSizeRatio || (style?.pageColumns === 'two-left-sidebar' ? 33 : 50))}%

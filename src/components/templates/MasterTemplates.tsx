@@ -943,29 +943,29 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
   const name = personalInfo.fullName || (language === 'ar' ? 'الاسم الكامل' : 'Full Name');
   const title = personalInfo.jobTitle || (language === 'ar' ? 'المسمى الوظيفي' : 'Professional Title');
 
-  // Contact details component with bidirectional isolation
+  // Contact details component with bidirectional isolation and anti-squish wrapping
   const contact = (
-    <div className={`flex flex-wrap gap-x-4 gap-y-1.5 text-xs min-w-0 break-words ${mutedColorClass}`}>
+    <div className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs min-w-0 break-normal [word-break:normal] ${mutedColorClass}`}>
       {personalInfo.email && (
-        <div className="flex items-center gap-1.5 break-all min-w-0">
+        <div className="inline-flex items-center gap-1.5 min-w-0 shrink-0">
           {showIcons && <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
           <span dir="ltr" className="break-all">{personalInfo.email}</span>
         </div>
       )}
       {personalInfo.phone && (
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="inline-flex items-center gap-1.5 min-w-0 shrink-0">
           {showIcons && <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
           <span dir="ltr">{personalInfo.phone}</span>
         </div>
       )}
       {personalInfo.location && (
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="inline-flex items-center gap-1.5 min-w-0 shrink-0">
           {showIcons && <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
-          <span className="break-words">{personalInfo.location}</span>
+          <span className="whitespace-normal break-normal">{personalInfo.location}</span>
         </div>
       )}
       {personalInfo.website && (
-        <div className="flex items-center gap-1.5 break-all min-w-0">
+        <div className="inline-flex items-center gap-1.5 min-w-0 shrink-0">
           {showIcons && <Globe className="h-3.5 w-3.5 shrink-0" style={{ color: primaryColor }} />}
           <a
             dir="ltr"
@@ -1065,7 +1065,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
               {workExperience.map((item) => (
                 <div key={item.id} className={`resume-card min-w-0 break-words ${config.card} ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 min-w-0">
-                    <h3 className={`font-extrabold ${subheadingTextSize} ${headingColorClass} min-w-0 break-words`}>
+                    <h3 className={`font-extrabold ${subheadingTextSize} ${headingColorClass} min-w-0 break-normal [word-break:normal]`}>
                       {item.position}
                     </h3>
                     <span className="text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap opacity-85">
@@ -1074,7 +1074,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
                     </span>
                   </div>
                   <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-semibold mb-1 min-w-0">
-                    <span className="font-bold min-w-0 break-words" style={{ color: primaryColor }}>
+                    <span className="font-bold min-w-0 break-normal [word-break:normal]" style={{ color: primaryColor }}>
                       {item.company}
                     </span>
                     {item.location && <span className={`text-[11px] opacity-80 shrink-0 ${mutedColorClass}`}>{item.location}</span>}
@@ -1107,14 +1107,14 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
               {education.map((item) => (
                 <div key={item.id} className={`resume-card min-w-0 break-words ${config.card} ${cardClassName}`}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 min-w-0">
-                    <h3 className={`font-extrabold ${subheadingTextSize} ${headingColorClass} min-w-0 break-words`}>
+                    <h3 className={`font-extrabold ${subheadingTextSize} ${headingColorClass} min-w-0 break-normal [word-break:normal]`}>
                       {item.institution}
                     </h3>
                     <span className="text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap opacity-85">
                       <bdi>{item.startDate}</bdi> — <bdi>{item.endDate}</bdi>
                     </span>
                   </div>
-                  <div className="text-xs font-semibold mb-1 min-w-0 break-words" style={{ color: primaryColor }}>
+                  <div className="text-xs font-semibold mb-1 min-w-0 break-normal [word-break:normal]" style={{ color: primaryColor }}>
                     {item.degree} {item.field && `• ${item.field}`}
                   </div>
                   {item.description && (
@@ -1243,7 +1243,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
     >
       {isCentered ? (
         // Centered Header Layout: Everything balanced along vertical center axis
-        <div className="flex flex-col items-center text-center min-w-0">
+        <div className="flex flex-col items-center text-center w-full min-w-0">
           {showPhoto && (
             <div className="shrink-0 mb-3">
               <img
@@ -1255,7 +1255,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
             </div>
           )}
           <h1
-            className={`${nameTextSize} font-black tracking-tight leading-tight break-words ${
+            className={`${nameTextSize} font-black tracking-tight leading-tight break-normal [word-break:normal] [hyphens:none] ${
               isBanner ? 'text-white' : headingColorClass
             }`}
             style={nameInlineStyle}
@@ -1263,7 +1263,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
             {name}
           </h1>
           <p
-            className={`text-sm sm:text-base font-bold mt-1 break-words ${
+            className={`text-sm sm:text-base font-bold mt-1 break-normal [word-break:normal] ${
               isBanner ? 'text-white/90' : ''
             }`}
             style={isBanner ? undefined : { color: primaryColor }}
@@ -1273,37 +1273,40 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
           <div className="mt-3 flex justify-center w-full">{contact}</div>
         </div>
       ) : isSplit ? (
-        // Split Header Layout: Name & title on one side, profile photo & contact details on opposite side
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 min-w-0">
-          <div className="min-w-0 flex-1">
-            <h1
-              className={`${nameTextSize} font-black tracking-tight leading-tight break-words ${
-                isBanner ? 'text-white' : headingColorClass
-              }`}
-              style={nameInlineStyle}
-            >
-              {name}
-            </h1>
-            <p
-              className={`text-sm sm:text-base font-bold mt-1 break-words ${
-                isBanner ? 'text-white/90' : ''
-              }`}
-              style={isBanner ? undefined : { color: primaryColor }}
-            >
-              {title}
-            </p>
-          </div>
-          <div className="flex flex-col items-start sm:items-end gap-2.5 shrink-0 min-w-0">
+        // Split Header Layout: Name & title prominently displayed on one side, profile photo on the other,
+        // with contact details wrapping gracefully across the header without compressing candidate name.
+        <div className="w-full min-w-0 space-y-2.5">
+          <div className="flex items-start justify-between gap-4 w-full min-w-0">
+            <div className="min-w-0 flex-1">
+              <h1
+                className={`${nameTextSize} font-black tracking-tight leading-tight break-normal [word-break:normal] [hyphens:none] ${
+                  isBanner ? 'text-white' : headingColorClass
+                }`}
+                style={nameInlineStyle}
+              >
+                {name}
+              </h1>
+              <p
+                className={`text-sm sm:text-base font-bold mt-1 break-normal [word-break:normal] ${
+                  isBanner ? 'text-white/90' : ''
+                }`}
+                style={isBanner ? undefined : { color: primaryColor }}
+              >
+                {title}
+              </p>
+            </div>
             {showPhoto && (
-              <img
-                src={personalInfo.avatarUrl}
-                alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-                className={avatarStyleResult.className}
-                style={avatarStyleResult.inlineStyle}
-              />
+              <div className="shrink-0">
+                <img
+                  src={personalInfo.avatarUrl}
+                  alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
+                  className={avatarStyleResult.className}
+                  style={avatarStyleResult.inlineStyle}
+                />
+              </div>
             )}
-            <div className="text-start sm:text-end w-full sm:w-auto">{contact}</div>
           </div>
+          <div className="w-full pt-1 min-w-0">{contact}</div>
         </div>
       ) : (
         // Standard & Classic Layout: Avatar photo alongside title with full-width flowing contact
@@ -1320,7 +1323,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
           )}
           <div className="min-w-0 flex-1">
             <h1
-              className={`${nameTextSize} font-black tracking-tight leading-tight break-words ${
+              className={`${nameTextSize} font-black tracking-tight leading-tight break-normal [word-break:normal] [hyphens:none] ${
                 isBanner ? 'text-white' : headingColorClass
               }`}
               style={nameInlineStyle}
@@ -1328,7 +1331,7 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
               {name}
             </h1>
             <p
-              className={`text-sm sm:text-base font-bold mt-1 break-words ${
+              className={`text-sm sm:text-base font-bold mt-1 break-normal [word-break:normal] ${
                 isBanner ? 'text-white/90' : ''
               }`}
               style={isBanner ? undefined : { color: primaryColor }}
@@ -1408,30 +1411,6 @@ export const MasterTemplate: React.FC<TemplateProps & { variant: MasterTemplateV
                 }}
               >
                 {flowItems.map(renderSection)}
-              </div>
-            </div>
-          );
-        }
-
-        // Horizontal Bands Layout (Top Band & Bottom Band)
-        if (columnLayoutConfig.orientation === 'horizontal') {
-          return (
-            <div className="w-full min-w-0 space-y-5">
-              {fullContent}
-              <div
-                className={`w-full min-w-0 space-y-4 ${
-                  config.sidebar ? config.sidebar : ''
-                }`}
-              >
-                {col1Sections.map(renderSection)}
-              </div>
-              {columnLayoutConfig.divider !== 'none' && (
-                <div
-                  className={`w-full border-t ${columnLayoutConfig.dividerBorderClass} my-3`}
-                />
-              )}
-              <div className="w-full min-w-0 space-y-4">
-                {col2Sections.map(renderSection)}
               </div>
             </div>
           );

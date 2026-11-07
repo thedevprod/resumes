@@ -29,11 +29,12 @@ import {
   AvatarBorderColor,
   AvatarShadow,
   PageColumns,
-  ColumnOrientation,
   ColumnFlowMode,
   SectionColumnAssignment,
   ColumnGap,
   ColumnDivider,
+  PageBackgroundType,
+  PageFrameStyle,
 } from '@/lib/types/resume';
 import {
   Palette,
@@ -55,16 +56,21 @@ import {
   List,
   Square,
   Columns,
-  SplitSquareVertical,
   Columns2,
   Columns3,
   Divide,
   Maximize2,
   Minimize2,
   CaseSensitive,
+  Frame,
 } from 'lucide-react';
 import { getTemplatePreset } from '@/lib/data/templatePresets';
 import { getContrastSafeColor, getLuminance, isDarkPaper } from '@/lib/utils/templateHelpers';
+import {
+  PAGE_BACKGROUND_PRESETS,
+  PAGE_BACKGROUND_CATEGORIES,
+  getPageBackgroundPreset,
+} from '@/lib/data/pageBackgrounds';
 
 const COLOR_CATEGORIES = [
   {
@@ -154,8 +160,9 @@ export const ThemeCustomizer: React.FC = () => {
   const currentFonts = language === 'ar' ? arabicFonts : latinFonts;
   const activeBodyFont = style.fontFamily || (language === 'ar' ? 'cairo' : 'inter');
 
-  type StudioTab = 'all' | 'columns' | 'avatar' | 'typography' | 'colors' | 'components';
+  type StudioTab = 'all' | 'columns' | 'background' | 'avatar' | 'typography' | 'colors' | 'components';
   const [studioTab, setStudioTab] = useState<StudioTab>('all');
+  const [bgCategoryFilter, setBgCategoryFilter] = useState<string>('all');
 
   return (
     <div className="studio-customizer space-y-7 pb-8 text-slate-800">
@@ -165,10 +172,11 @@ export const ThemeCustomizer: React.FC = () => {
           {[
             { id: 'all', label: 'All Studio', icon: <Sparkles className="w-3.5 h-3.5 text-blue-600" /> },
             { id: 'columns', label: 'Page Columns', icon: <Columns className="w-3.5 h-3.5 text-indigo-600" />, badge: 'Word' },
+            { id: 'background', label: 'Cover & Frames', icon: <Frame className="w-3.5 h-3.5 text-rose-600" />, badge: 'New' },
             { id: 'avatar', label: 'Avatar Studio', icon: <User className="w-3.5 h-3.5 text-violet-600" />, badge: 'Photo' },
             { id: 'typography', label: 'Fonts & Text', icon: <Type className="w-3.5 h-3.5 text-emerald-600" />, badge: `${currentFonts.length}` },
             { id: 'colors', label: 'Colors & Theme', icon: <Palette className="w-3.5 h-3.5 text-amber-600" /> },
-            { id: 'components', label: 'Components', icon: <Layers className="w-3.5 h-3.5 text-rose-600" /> },
+            { id: 'components', label: 'Components', icon: <Layers className="w-3.5 h-3.5 text-cyan-600" /> },
           ].map((tab) => {
             const active = studioTab === tab.id;
             return (
@@ -464,6 +472,235 @@ export const ThemeCustomizer: React.FC = () => {
       </div>
       </>
     )}
+
+      {/* 4.5. Margin Background Cover & Page Frames */}
+      {(studioTab === 'all' || studioTab === 'background') && (
+        <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <Frame className="w-4 h-4 text-rose-600" />
+              <span>Margin Background Covers & Frames</span>
+            </label>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+              Content-Isolated
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-600 leading-relaxed">
+            Decorative backgrounds and architectural vector frames surround only the margins and whitespace. Your resume text, contact details, and bullet points remain completely isolated on clean, high-contrast, ATS-compliant paper.
+          </p>
+
+          {/* Category Filter Chips */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
+            {[
+              { id: 'all', label: 'All Covers' },
+              { id: 'abstract', label: 'Abstract' },
+              { id: 'nature', label: 'Nature' },
+              { id: 'ocean', label: 'Ocean' },
+              { id: 'solid', label: 'Solid Color' },
+              { id: 'gradient', label: 'Gradient' },
+            ].map((cat) => {
+              const active = bgCategoryFilter === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setBgCategoryFilter(cat.id)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-rose-600 text-white shadow-2xs'
+                      : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Preset Swatches Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
+            {/* Clean Paper (None) Option */}
+            <button
+              type="button"
+              onClick={() =>
+                updateStyle({
+                  pageBackgroundType: 'none',
+                  pageBackgroundPreset: undefined,
+                })
+              }
+              className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer bg-white relative ${
+                !style.pageBackgroundType || style.pageBackgroundType === 'none'
+                  ? 'border-rose-600 ring-2 ring-rose-500/20 shadow-2xs'
+                  : 'border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              <div className="w-full h-12 rounded-lg border border-slate-200 bg-white flex items-center justify-center mb-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Clean White</span>
+              </div>
+              <div className="flex items-center justify-between w-full">
+                <span className="text-xs font-bold text-slate-800">No Background</span>
+                {(!style.pageBackgroundType || style.pageBackgroundType === 'none') && (
+                  <Check className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                )}
+              </div>
+              <span className="text-[10px] text-slate-500 mt-0.5">Classic clean sheet</span>
+            </button>
+
+            {/* Catalog Presets */}
+            {PAGE_BACKGROUND_PRESETS.filter(
+              (p) => bgCategoryFilter === 'all' || p.category === bgCategoryFilter
+            ).map((preset) => {
+              const isSelected =
+                style.pageBackgroundType === preset.category &&
+                style.pageBackgroundPreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() =>
+                    updateStyle({
+                      pageBackgroundType: preset.category,
+                      pageBackgroundPreset: preset.id,
+                      ...(preset.suggestedFrameColor && !style.pageFrameColor
+                        ? { pageFrameColor: preset.suggestedFrameColor }
+                        : {}),
+                    })
+                  }
+                  className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer bg-white relative ${
+                    isSelected
+                      ? 'border-rose-600 ring-2 ring-rose-500/20 shadow-2xs'
+                      : 'border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <div
+                    className="w-full h-12 rounded-lg border border-slate-200/60 mb-2 relative overflow-hidden"
+                    style={{ background: preset.previewSwatch }}
+                  >
+                    <div className="absolute inset-1.5 rounded bg-white/90 shadow-2xs flex items-center justify-center">
+                      <span className="text-[8px] font-bold text-slate-400">Content</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between w-full gap-1">
+                    <span className="text-xs font-bold text-slate-800 truncate" title={preset.name}>
+                      {language === 'ar' ? preset.nameAr : preset.name}
+                    </span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
+                  </div>
+                  <span className="text-[10px] text-slate-500 mt-0.5 capitalize">{preset.category}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Margin Frame Style Selector */}
+          <div className="pt-3 border-t border-slate-200/80 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700">Margin Vector Frame Style</span>
+              <span className="text-[10px] text-slate-500">Drawn in margin whitespace</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: 'none', label: 'None' },
+                { id: 'full-border', label: 'Single Border' },
+                { id: 'double-frame', label: 'Double Frame' },
+                { id: 'corner-accents', label: 'Corner Accents' },
+                { id: 'diploma', label: 'Diploma / Certificate' },
+                { id: 'minimal-inset', label: 'Minimal Inset' },
+              ].map((frame) => {
+                const active = (style.pageFrameStyle || 'none') === frame.id;
+                return (
+                  <button
+                    key={frame.id}
+                    type="button"
+                    onClick={() => updateStyle({ pageFrameStyle: frame.id as PageFrameStyle })}
+                    className={`py-1.5 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer truncate ${
+                      active
+                        ? 'border-rose-600 bg-rose-50 text-rose-900 ring-1 ring-rose-500/20'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    }`}
+                  >
+                    {frame.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Frame Thickness & Frame Color Controls */}
+          {style.pageFrameStyle && style.pageFrameStyle !== 'none' && (
+            <div className="pt-2.5 border-t border-slate-200/80 space-y-3">
+              {/* Frame Line Width */}
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700">Frame Thickness</span>
+                <div className="flex items-center gap-1">
+                  {[
+                    { id: 'thin', label: 'Thin (1px)' },
+                    { id: 'medium', label: 'Medium (1.5px)' },
+                    { id: 'thick', label: 'Thick (2.5px)' },
+                  ].map((w) => {
+                    const active = (style.pageFrameWidth || 'medium') === w.id;
+                    return (
+                      <button
+                        key={w.id}
+                        type="button"
+                        onClick={() => updateStyle({ pageFrameWidth: w.id as any })}
+                        className={`text-[10px] font-bold px-2 py-1 rounded border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                        }`}
+                      >
+                        {w.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Frame Color Swatches */}
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700">Frame Color</span>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {[
+                      style.primaryColor,
+                      '#2563eb',
+                      '#06b6d4',
+                      '#059669',
+                      '#b45309',
+                      '#dc2626',
+                      '#7c3aed',
+                      '#1e293b',
+                    ].map((fc, idx) => (
+                      <button
+                        key={`${fc}-${idx}`}
+                        type="button"
+                        onClick={() => updateStyle({ pageFrameColor: fc })}
+                        className="w-5 h-5 rounded-full border border-white shadow-2xs cursor-pointer ring-1 ring-slate-200 hover:scale-110 transition-transform"
+                        style={{ backgroundColor: fc }}
+                        title={fc}
+                      />
+                    ))}
+                  </div>
+                  <label className="h-6 px-2 rounded border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-2xs bg-white text-[10px] font-mono font-bold text-slate-700">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-slate-300"
+                      style={{ backgroundColor: style.pageFrameColor || style.primaryColor }}
+                    />
+                    <input
+                      type="color"
+                      value={style.pageFrameColor || style.primaryColor}
+                      onChange={(e) => updateStyle({ pageFrameColor: e.target.value })}
+                      className="opacity-0 w-0 h-0 cursor-pointer absolute"
+                    />
+                    <span>Custom</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 5. Section Divider Accent Style & Header Line Thickness */}
       {(studioTab === 'all' || studioTab === 'components') && (
@@ -1274,55 +1511,12 @@ export const ThemeCustomizer: React.FC = () => {
             </span>
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 capitalize">
-                {style.columnOrientation === 'horizontal' ? 'Horizontal Bands' : (style.pageColumns || 'single')}
+                {style.pageColumns || 'single'}
               </span>
             </div>
           </div>
 
-          {/* 1. Orientation Controls: Vertical Side-by-Side vs Horizontal Bands */}
-          <div>
-            <span className="text-[11px] font-bold text-slate-600 block mb-1.5">Column Orientation</span>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              {[
-                {
-                  id: 'vertical',
-                  label: 'Vertical Columns',
-                  sub: 'Side-by-side columns',
-                  icon: <Columns2 className="w-4 h-4 text-blue-600" />,
-                },
-                {
-                  id: 'horizontal',
-                  label: 'Horizontal Bands',
-                  sub: 'Stacked top & bottom bands',
-                  icon: <SplitSquareVertical className="w-4 h-4 text-indigo-600" />,
-                },
-              ].map((ori) => {
-                const isSelected = (style.columnOrientation || 'vertical') === ori.id;
-                return (
-                  <button
-                    key={ori.id}
-                    type="button"
-                    onClick={() => updateStyle({ columnOrientation: ori.id as ColumnOrientation })}
-                    className={`p-2.5 flex items-start gap-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
-                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                    }`}
-                  >
-                    <div className="p-1 rounded-lg bg-white border border-slate-200 shadow-2xs shrink-0">
-                      {ori.icon}
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-bold leading-tight">{ori.label}</div>
-                      <div className="text-[9px] text-slate-500 mt-0.5">{ori.sub}</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 2. Column Layout Presets */}
+          {/* 1. Column Layout Presets */}
           <div>
             <span className="text-[11px] font-bold text-slate-600 block mb-1.5">Column Configuration</span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
@@ -1358,20 +1552,16 @@ export const ThemeCustomizer: React.FC = () => {
             </div>
           </div>
 
-          {/* 3. Column Size / Width Controls (Interactive Slider + Presets) */}
+          {/* 2. Column Size / Width Controls (Interactive Slider + Presets) */}
           {style.pageColumns && style.pageColumns !== 'single' && (
             <div className="p-3 bg-blue-50/50 border border-blue-200/80 rounded-xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5 text-blue-600" />
-                  <span>
-                    {style.columnOrientation === 'horizontal' ? 'Band Proportions (Top vs Bottom)' : 'Column Sizing (Width Ratio)'}
-                  </span>
+                  <span>Column Sizing (Width Ratio)</span>
                 </span>
                 <span className="text-[10px] font-mono font-bold text-blue-800 bg-white px-2 py-0.5 rounded-md border border-blue-200">
-                  {style.columnOrientation === 'horizontal'
-                    ? `Top ${style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)}% / Bottom ${100 - (style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50))}%`
-                    : `Col 1: ${style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)}% | Col 2: ${100 - (style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50))}%`}
+                  {`Col 1: ${style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)}% | Col 2: ${100 - (style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50))}%`}
                 </span>
               </div>
 

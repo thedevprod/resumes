@@ -2037,8 +2037,36 @@ export function getSignatureStyleForTemplate(
     customAvatarSizePx: 80,
     bulletStyle: 'disc',
     headerBorderStyle: 'solid',
+    pageBackgroundType: 'none',
+    pageFrameStyle: 'none',
     ...preset.defaultStyle,
   };
+
+  const id = (preset.id || templateId).toString().toLowerCase();
+  if (['studio_creative', 'creative', 'paris_editorial'].includes(id)) {
+    style.pageBackgroundType = 'nature';
+    style.pageBackgroundPreset = 'nature_botanical_leaves';
+    style.pageFrameStyle = 'minimal-inset';
+  } else if (['summit_alpine', 'summit'].includes(id)) {
+    style.pageBackgroundType = 'abstract';
+    style.pageBackgroundPreset = 'abstract_fluid_waves';
+    style.pageFrameStyle = 'corner-accents';
+  } else if (['cobalt_cloud', 'cobalt'].includes(id)) {
+    style.pageBackgroundType = 'ocean';
+    style.pageBackgroundPreset = 'ocean_deep_waves';
+    style.pageFrameStyle = 'double-frame';
+  } else if (['quantum_ai', 'terminal_developer'].includes(id)) {
+    style.pageBackgroundType = 'gradient';
+    style.pageBackgroundPreset = 'gradient_cyber_blue';
+    style.pageFrameStyle = 'corner-accents';
+  } else if (['yale_legal', 'heritage_diplomat'].includes(id)) {
+    style.pageFrameStyle = 'double-frame';
+    style.pageFrameColor = id === 'yale_legal' ? '#7f1d1d' : '#1e293b';
+  } else if (['vanguard_leadership', 'vanguard'].includes(id)) {
+    style.pageBackgroundType = 'solid';
+    style.pageBackgroundPreset = 'solid_midnight_navy';
+    style.pageFrameStyle = 'diploma';
+  }
 
   if (language === 'ar' && preset.defaultStyle.arabicFontFamily) {
     style.fontFamily = preset.defaultStyle.arabicFontFamily;

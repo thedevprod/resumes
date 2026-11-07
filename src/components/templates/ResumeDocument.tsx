@@ -5,6 +5,7 @@ import { ResumeContent, ResumeCustomization, ResumeLanguage, TemplateId } from '
 import { MasterTemplate } from './MasterTemplates';
 import { getFontFamilyClass, getFontFamilyCss, getDir, getDefaultFontForLanguage } from '@/lib/utils/fonts';
 import { getPageMarginMm } from '@/lib/utils/templateHelpers';
+import { PageFrameSvg, getPageBackgroundPreset } from '@/lib/data/pageBackgrounds';
 
 interface ResumeDocumentProps {
   content: ResumeContent;
@@ -60,6 +61,16 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
   const showPageNumbers = Boolean(customization.style?.showPageNumbers);
   const isDark = customization.style?.paperTone === 'obsidian';
   const paperToneInfo = getPaperTone(customization.style?.paperTone);
+
+  // Page Background & Margin Frame Architecture
+  const pageBgType = customization.style?.pageBackgroundType || 'none';
+  const pageBgPresetId = customization.style?.pageBackgroundPreset;
+  const pageBgPreset = pageBgType !== 'none' ? getPageBackgroundPreset(pageBgPresetId) : undefined;
+  const pageFrameStyle = customization.style?.pageFrameStyle || 'none';
+  const pageFrameColor = customization.style?.pageFrameColor || pageBgPreset?.suggestedFrameColor || primaryColor;
+  const pageFrameWidth = customization.style?.pageFrameWidth || 'medium';
+  const hasBackgroundCover = Boolean(pageBgPreset && pageBgPreset.cssBackground);
+  const hasFrame = pageFrameStyle !== 'none';
 
   const customLineHeight = customization.style?.customLineHeight;
   const customLetterSpacingEm = customization.style?.customLetterSpacingEm;
@@ -502,9 +513,37 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       <>
         <style>{printStyles}</style>
         <div dir={dir} className={`resume-preview-container flex flex-col items-center ${fontClass}`} style={sharedRootStyle}>
-          <div id="resume-document-root" className={`resume-paper-sheet ${paperToneInfo.bgClass}`}
-            style={{ ...sharedRootStyle, width: paperWidthCss }}>
-            {contentElement}
+          <div
+            id="resume-document-root"
+            className={`resume-paper-sheet ${paperToneInfo.bgClass}`}
+            style={{
+              ...sharedRootStyle,
+              width: paperWidthCss,
+              position: 'relative',
+              ...(hasBackgroundCover ? { background: pageBgPreset?.cssBackground } : {}),
+            }}
+          >
+            {hasFrame && (
+              <PageFrameSvg
+                frameStyle={pageFrameStyle}
+                frameColor={pageFrameColor}
+                width={paperWidthPx}
+                height={pageHeightPx}
+                marginSide={marginSidePx}
+                marginTopBottom={marginPx}
+                frameWidth={pageFrameWidth}
+              />
+            )}
+            <div
+              style={{
+                position: 'relative',
+                background: paperToneInfo.hex,
+                boxShadow: hasBackgroundCover ? '0 1px 4px rgba(0,0,0,0.06)' : undefined,
+                borderRadius: hasBackgroundCover ? '2px' : undefined,
+              }}
+            >
+              {contentElement}
+            </div>
           </div>
         </div>
       </>
@@ -548,8 +587,36 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
       {/* Print fallback: standard flow for physical printing (Ctrl+P) */}
       <div className={`preview-print-fallback ${fontClass}`} style={sharedRootStyle}>
-        <div className={`resume-paper-sheet ${paperToneInfo.bgClass}`} style={{ ...sharedRootStyle, width: paperWidthCss }}>
-          {contentElement}
+        <div
+          className={`resume-paper-sheet ${paperToneInfo.bgClass}`}
+          style={{
+            ...sharedRootStyle,
+            width: paperWidthCss,
+            position: 'relative',
+            ...(hasBackgroundCover ? { background: pageBgPreset?.cssBackground } : {}),
+          }}
+        >
+          {hasFrame && (
+            <PageFrameSvg
+              frameStyle={pageFrameStyle}
+              frameColor={pageFrameColor}
+              width={paperWidthPx}
+              height={pageHeightPx}
+              marginSide={marginSidePx}
+              marginTopBottom={marginPx}
+              frameWidth={pageFrameWidth}
+            />
+          )}
+          <div
+            style={{
+              position: 'relative',
+              background: paperToneInfo.hex,
+              boxShadow: hasBackgroundCover ? '0 1px 4px rgba(0,0,0,0.06)' : undefined,
+              borderRadius: hasBackgroundCover ? '2px' : undefined,
+            }}
+          >
+            {contentElement}
+          </div>
         </div>
       </div>
 
@@ -581,12 +648,25 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                 height: pageHeightPx,
                 position: 'relative',
                 overflow: 'hidden',
-                borderRadius: '2px',
+                borderRadius: '3px',
                 boxShadow: '0 10px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.03)',
-                background: paperToneInfo.hex,
+                background: hasBackgroundCover ? pageBgPreset!.cssBackground : paperToneInfo.hex,
               }}
             >
-              {/* Precision Printable Area (guarantees left/right/top/bottom margins) */}
+              {/* Margin Frame (vector SVG drawn in margin whitespace without touching inner sheet) */}
+              {hasFrame && (
+                <PageFrameSvg
+                  frameStyle={pageFrameStyle}
+                  frameColor={pageFrameColor}
+                  width={paperWidthPx}
+                  height={pageHeightPx}
+                  marginSide={marginSidePx}
+                  marginTopBottom={marginPx}
+                  frameWidth={pageFrameWidth}
+                />
+              )}
+
+              {/* Precision Printable Area (guarantees left/right/top/bottom margins; isolates content from background cover) */}
               <div
                 style={{
                   position: 'absolute',
@@ -595,6 +675,9 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                   width: printableWidthPx,
                   height: pageContentHeight,
                   overflow: 'hidden',
+                  background: paperToneInfo.hex,
+                  boxShadow: hasBackgroundCover ? '0 1px 4px rgba(0,0,0,0.08)' : undefined,
+                  borderRadius: hasBackgroundCover ? '3px' : undefined,
                 }}
               >
                 <div
