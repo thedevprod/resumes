@@ -115,7 +115,10 @@ export default async function RenderPage({ params, searchParams }: Props) {
   const paperToneHex = getPaperToneHex(customization.style?.paperTone);
   const pageBgType = customization.style?.pageBackgroundType || 'none';
   const pageBgPreset = pageBgType !== 'none' ? getPageBackgroundPreset(customization.style?.pageBackgroundPreset) : undefined;
+  const pageFrameStyle = customization.style?.pageFrameStyle || 'none';
   const hasBackgroundCover = Boolean(pageBgPreset && pageBgPreset.cssBackground);
+  const hasFrame = pageFrameStyle !== 'none';
+  const hasBorderThemeOrCover = hasBackgroundCover || hasFrame;
   const effectiveSheetBg = hasBackgroundCover ? pageBgPreset!.cssBackground : paperToneHex;
 
   return (
@@ -143,7 +146,7 @@ export default async function RenderPage({ params, searchParams }: Props) {
       <style>{`
         @page {
           size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-          margin: ${marginMm}mm ${marginSideMm}mm !important;
+          margin: ${hasBorderThemeOrCover ? '0' : `${marginMm}mm ${marginSideMm}mm`} !important;
         }
         html, body, body.app-body {
           display: block !important;
@@ -158,7 +161,9 @@ export default async function RenderPage({ params, searchParams }: Props) {
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
-        #render-page-main,
+        #render-page-main {
+          background: ${effectiveSheetBg} !important;
+        }
         #resume-document-root,
         .resume-paper-wrapper,
         .resume-paper-sheet {
@@ -170,8 +175,6 @@ export default async function RenderPage({ params, searchParams }: Props) {
           box-shadow: none !important;
           border: none !important;
           background: ${effectiveSheetBg} !important;
-          padding-top: 0 !important;
-          padding-bottom: 0 !important;
         }
         .resume-paper {
           background: transparent !important;

@@ -383,7 +383,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     if (isPrint) return;
 
     if (hasExplicitMultiPage && explicitPages) {
-      setPageBreaks(explicitPages.map((_, i) => i * printableHeightPx));
+      setPageBreaks(explicitPages.map((_, i) => i * effectivePrintableHeight));
       onPageCountChange?.(maxAssignedPage);
       useResumeStore.getState().setPageCount(maxAssignedPage);
       return;
@@ -395,7 +395,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     const calculateBreaks = () => {
       const totalHeight = el.scrollHeight;
       // If entire content fits in 1 printable page (with small subpixel tolerance), no second page
-      if (totalHeight <= printableHeightPx + 4) {
+      if (totalHeight <= effectivePrintableHeight + 4) {
         setPageBreaks([0]);
         onPageCountChange?.(1);
         return;
@@ -441,11 +441,11 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
       while (maxPages-- > 0) {
         // If remaining content fits on current page, we are finished
-        if (totalHeight - currentStart <= printableHeightPx + 4) {
+        if (totalHeight - currentStart <= effectivePrintableHeight + 4) {
           break;
         }
 
-        const maxAllowed = currentStart + printableHeightPx - bottomBuffer;
+        const maxAllowed = currentStart + effectivePrintableHeight - bottomBuffer;
         let breakY = maxAllowed;
         const minProgress = currentStart + 45;
 
@@ -489,7 +489,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
           breaks.push(breakY);
           currentStart = breakY;
         } else {
-          const forced = currentStart + printableHeightPx;
+          const forced = currentStart + effectivePrintableHeight;
           if (forced < totalHeight) {
             breaks.push(forced);
             currentStart = forced;
@@ -511,25 +511,26 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     const obs = new ResizeObserver(calculateBreaks);
     obs.observe(el);
     return () => obs.disconnect();
-  }, [contentElement, printableHeightPx, marginPx, onPageCountChange, isPrint]);
+  }, [contentElement, effectivePrintableHeight, effectivePrintableWidth, marginPx, onPageCountChange, isPrint]);
 
   const printStyles = `
     @media print {
       @page {
         size: ${isLetter ? 'letter portrait' : 'A4 portrait'};
-        margin: ${marginMm}mm ${marginSideMm}mm !important;
+        margin: ${hasBorderThemeOrCover ? '0' : `${marginMm}mm ${marginSideMm}mm`} !important;
       }
       html, body, body.app-body {
         margin: 0 !important; padding: 0 !important;
-        background: ${paperToneInfo.hex} !important;
+        background: ${hasBackgroundCover ? (pageBgPreset?.cssBackground || paperToneInfo.hex) : paperToneInfo.hex} !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
       .resume-preview-container { transform: none !important; padding: 0 !important; margin: 0 !important; }
       #resume-document-root, .resume-paper-sheet {
-        width: 100% !important; min-height: auto !important; max-height: none !important;
+        min-height: auto !important; max-height: none !important;
         box-shadow: none !important; border: none !important; border-radius: 0 !important;
-        background: ${paperToneInfo.hex} !important; padding: 0 !important; margin: 0 !important;
+        background: ${hasBackgroundCover ? (pageBgPreset?.cssBackground || paperToneInfo.hex) : paperToneInfo.hex} !important;
+        padding: 0 !important; margin: 0 !important;
       }
       .resume-section, section { break-inside: auto !important; page-break-inside: auto !important; }
       .resume-break-avoid, .resume-card, [data-break-id],
@@ -562,7 +563,9 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
               ...sharedRootStyle,
               width: paperWidthCss,
               position: 'relative',
+              boxSizing: 'border-box',
               ...(hasBackgroundCover ? { background: pageBgPreset?.cssBackground } : {}),
+              ...(hasBorderThemeOrCover ? { padding: `${marginPx}px ${marginSidePx}px` } : {}),
             }}
           >
             {hasFrame && (
@@ -582,6 +585,8 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                 background: paperToneInfo.hex,
                 boxShadow: hasBackgroundCover ? '0 2px 14px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)' : undefined,
                 borderRadius: hasBackgroundCover ? '4px' : undefined,
+                boxSizing: 'border-box',
+                ...(hasBorderThemeOrCover ? { padding: `${contentPaddingY}px ${contentPaddingX}px` } : {}),
               }}
             >
               {contentElement}
@@ -619,10 +624,10 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         style={{
           position: 'absolute', top: 0, left: 0,
           visibility: 'hidden', pointerEvents: 'none',
-          width: printableWidthPx, zIndex: -1,
+          width: effectivePrintableWidth, zIndex: -1,
         }}
       >
-        <div className={fontClass} style={{ ...sharedRootStyle, width: printableWidthPx }}>
+        <div className={fontClass} style={{ ...sharedRootStyle, width: effectivePrintableWidth }}>
           {contentElement}
         </div>
       </div>
@@ -635,7 +640,9 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             ...sharedRootStyle,
             width: paperWidthCss,
             position: 'relative',
+            boxSizing: 'border-box',
             ...(hasBackgroundCover ? { background: pageBgPreset?.cssBackground } : {}),
+            ...(hasBorderThemeOrCover ? { padding: `${marginPx}px ${marginSidePx}px` } : {}),
           }}
         >
           {hasFrame && (
@@ -655,6 +662,8 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
               background: paperToneInfo.hex,
               boxShadow: hasBackgroundCover ? '0 2px 14px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)' : undefined,
               borderRadius: hasBackgroundCover ? '4px' : undefined,
+              boxSizing: 'border-box',
+              ...(hasBorderThemeOrCover ? { padding: `${contentPaddingY}px ${contentPaddingX}px` } : {}),
             }}
           >
             {contentElement}
@@ -717,13 +726,15 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                     ? '0 0 0 1px rgba(0,0,0,0.04)'
                     : undefined,
                   borderRadius: hasBackgroundCover ? '4px' : undefined,
+                  boxSizing: 'border-box',
+                  padding: hasBorderThemeOrCover ? `${contentPaddingY}px ${contentPaddingX}px` : undefined,
                 }}
               >
                 <div
                   style={{
                     position: 'relative',
-                    width: printableWidthPx,
-                    height: printableHeightPx,
+                    width: effectivePrintableWidth,
+                    height: effectivePrintableHeight,
                     overflow: 'hidden',
                   }}
                 >
@@ -754,8 +765,8 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             // Strictly clip content to this page's calculated range so content pushed to next page is never duplicated at the bottom
             const pageContentHeight =
               nextStartY !== undefined
-                ? Math.max(0, Math.min(printableHeightPx, nextStartY - startY))
-                : printableHeightPx;
+                ? Math.max(0, Math.min(effectivePrintableHeight, nextStartY - startY))
+                : effectivePrintableHeight;
 
             return (
               <div
@@ -800,13 +811,15 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                       ? '0 0 0 1px rgba(0,0,0,0.04)'
                       : undefined,
                     borderRadius: hasBackgroundCover ? '4px' : undefined,
+                    boxSizing: 'border-box',
+                    padding: hasBorderThemeOrCover ? `${contentPaddingY}px ${contentPaddingX}px` : undefined,
                   }}
                 >
                   {/* Snapped Content Mask (content never touches bottom margin and stops cleanly before separator) */}
                   <div
                     style={{
                       position: 'relative',
-                      width: printableWidthPx,
+                      width: effectivePrintableWidth,
                       height: pageContentHeight,
                       overflow: 'hidden',
                     }}
@@ -814,7 +827,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                     <div
                       style={{
                         position: 'relative',
-                        width: printableWidthPx,
+                        width: effectivePrintableWidth,
                         transform: `translateY(-${startY}px)`,
                       }}
                     >
