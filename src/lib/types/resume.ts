@@ -2,42 +2,59 @@ import { z } from 'zod';
 
 export type ResumeLanguage = 'ar' | 'en' | 'fr';
 export type TemplateId =
-  // 48 Master Templates
-  | 'ats_classic'
-  | 'ats_modern'
-  | 'ats_executive'
-  | 'ats_compact'
+  // 52 Master Global Templates
+  | 'harvard_ats'
+  | 'stanford_tech'
+  | 'mit_stem'
+  | 'wharton_finance'
+  | 'yale_legal'
+  | 'columbia_exec'
+  | 'canadian_standard'
+  | 'sydney_metro'
   | 'europass_clean'
   | 'uk_chronological'
-  | 'canadian_professional'
-  | 'corporate_director'
-  | 'wall_street'
-  | 'mckinsey_strategy'
-  | 'silicon_vp'
-  | 'legal_counsel'
-  | 'terminal_cli'
-  | 'devops_cloud'
-  | 'data_scientist'
-  | 'fullstack_code'
+  | 'mckinsey_advisory'
+  | 'vanguard_leadership'
+  | 'summit_alpine'
+  | 'catalyst_operator'
+  | 'dubai_executive'
+  | 'riyadh_vision'
+  | 'zurich_wealth'
+  | 'singapore_hub'
+  | 'london_city'
+  | 'silicon_architect'
+  | 'terminal_developer'
+  | 'quantum_ai'
+  | 'cobalt_cloud'
+  | 'orbit_systems'
+  | 'nexus_fullstack'
+  | 'data_metrics'
+  | 'gridline_spec'
   | 'cyber_matrix'
+  | 'bengaluru_tech'
+  | 'studio_creative'
   | 'vibrant_prism'
-  | 'neo_brutalist'
-  | 'magazine_editorial'
-  | 'art_director'
-  | 'film_cinema'
-  | 'prismatic_sunset'
+  | 'neo_brutalism'
   | 'paris_couture'
+  | 'milan_architecture'
+  | 'film_cinema'
+  | 'terracotta_studio'
+  | 'beirut_atelier'
+  | 'amsterdam_digital'
   | 'swiss_grid'
   | 'tokyo_zen'
-  | 'nordic_glacier'
-  | 'architectural_blueprint'
+  | 'stockholm_nordic'
+  | 'broadsheet_news'
   | 'monochrome_gallery'
-  | 'terracotta_studio'
-  | 'berlin_industrial'
+  | 'noir_prestige'
+  | 'quiet_restraint'
   | 'oxford_scholar'
+  | 'cambridge_research'
   | 'clinical_physician'
-  | 'research_fellow'
-  | 'visual_timeline'
+  | 'legal_advocate'
+  | 'healthcare_nursing'
+  | 'heritage_diplomat'
+  | 'startup_founder'
   // Legacy backward-compatibility mappings
   | 'modern'
   | 'classic'
@@ -148,7 +165,10 @@ export type SkillDisplay = 'pills' | 'bars' | 'dots' | 'tags';
 export type HeaderLayout = 'classic' | 'split' | 'banner' | 'centered';
 export type PaperTone = 'white' | 'cream' | 'linen' | 'slate' | 'obsidian' | 'nordic';
 export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
-export type PageColumns = 'single' | 'two-equal' | 'two-left-sidebar' | 'two-right-sidebar';
+export type PageColumns = 'single' | 'two-equal' | 'two-left-sidebar' | 'two-right-sidebar' | 'three-column' | 'custom';
+export type ColumnOrientation = 'vertical' | 'horizontal';
+export type ColumnFlowMode = 'continuous-flow' | 'placement';
+export type SectionColumnAssignment = 'col1' | 'col2' | 'col3' | 'full';
 export type ColumnGap = 'sm' | 'md' | 'lg' | 'xl';
 export type ColumnDivider = 'none' | 'solid' | 'dashed' | 'dotted';
 export type ContentDensityMode = 'compact' | 'balanced' | 'generous';
@@ -190,6 +210,11 @@ export interface ResumeStyle {
   showDateBadges?: boolean;
   // Page Columns System (MS Word layout parity)
   pageColumns?: PageColumns;
+  columnOrientation?: ColumnOrientation;
+  columnCount?: 1 | 2 | 3;
+  columnSizeRatio?: number; // 20 to 80 (Col 1 percentage or Top band percentage)
+  columnWidths?: number[];
+  columnFlowMode?: ColumnFlowMode;
   columnGap?: ColumnGap;
   columnDivider?: ColumnDivider;
   // Precise numeric controls
@@ -286,6 +311,7 @@ export interface ResumeCustomization {
   sectionOrder: string[];
   customSectionTitles?: Record<string, string>;
   hiddenSections?: string[];
+  sectionColumns?: Record<string, SectionColumnAssignment>;
 }
 
 // Zod validation schemas for forms and API routes
@@ -481,9 +507,14 @@ export const resumeCustomizationSchema = z.object({
     showDateBadges: z.boolean().optional().default(true),
     // Page Columns System (MS Word layout parity)
     pageColumns: z
-      .enum(['single', 'two-equal', 'two-left-sidebar', 'two-right-sidebar'])
+      .enum(['single', 'two-equal', 'two-left-sidebar', 'two-right-sidebar', 'three-column', 'custom'])
       .optional()
       .default('single'),
+    columnOrientation: z.enum(['vertical', 'horizontal']).optional().default('vertical'),
+    columnCount: z.number().min(1).max(3).optional().default(1),
+    columnSizeRatio: z.number().min(15).max(85).optional(),
+    columnWidths: z.array(z.number()).optional(),
+    columnFlowMode: z.enum(['continuous-flow', 'placement']).optional().default('placement'),
     columnGap: z.enum(['sm', 'md', 'lg', 'xl']).optional().default('md'),
     columnDivider: z.enum(['none', 'solid', 'dashed', 'dotted']).optional().default('none'),
     customMarginMm: z.number().min(5).max(35).optional().default(15),
@@ -505,5 +536,6 @@ export const resumeCustomizationSchema = z.object({
   ]),
   customSectionTitles: z.record(z.string(), z.string()).optional().default({}),
   hiddenSections: z.array(z.string()).optional().default([]),
+  sectionColumns: z.record(z.string(), z.enum(['col1', 'col2', 'col3', 'full'])).optional().default({}),
 });
 

@@ -8,6 +8,9 @@ import {
   Alignment,
   SkillDisplay,
   PageColumns,
+  ColumnOrientation,
+  ColumnFlowMode,
+  SectionColumnAssignment,
 } from '../types/resume';
 import { getFontFamilyCss } from './fonts';
 
@@ -191,6 +194,45 @@ export function getDensityGap(density?: Density, customGapPx?: number): string {
 
 export function getColumnLayoutConfig(style?: ResumeStyle) {
   const mode = style?.pageColumns || 'single';
+  const orientation: ColumnOrientation = style?.columnOrientation || 'vertical';
+  const flowMode: ColumnFlowMode = style?.columnFlowMode || 'placement';
+  const rawColCount = style?.columnCount || (mode === 'single' ? 1 : mode === 'three-column' ? 3 : 2);
+  const colCount = Math.max(1, Math.min(3, rawColCount));
+  const isMultiColumn = mode !== 'single' && colCount > 1;
+
+  // Determine Col 1 ratio (%)
+  let col1Ratio: number;
+  if (style?.columnSizeRatio !== undefined && style.columnSizeRatio !== null) {
+    col1Ratio = Math.max(15, Math.min(85, style.columnSizeRatio));
+  } else {
+    switch (mode) {
+      case 'two-left-sidebar':
+        col1Ratio = 33;
+        break;
+      case 'two-right-sidebar':
+        col1Ratio = 67;
+        break;
+      case 'two-equal':
+        col1Ratio = 50;
+        break;
+      case 'three-column':
+        col1Ratio = 33;
+        break;
+      case 'single':
+      default:
+        col1Ratio = 100;
+        break;
+    }
+  }
+
+  // Calculate secondary columns
+  let col2Ratio = 100 - col1Ratio;
+  let col3Ratio = 0;
+  if (colCount === 3) {
+    col2Ratio = Math.round((100 - col1Ratio) / 2);
+    col3Ratio = 100 - col1Ratio - col2Ratio;
+  }
+
   const gapChoice = style?.columnGap || 'md';
   const divider = style?.columnDivider || 'none';
 
@@ -216,9 +258,26 @@ export function getColumnLayoutConfig(style?: ResumeStyle) {
       ? 'border-dotted border-slate-300 dark:border-white/10'
       : '';
 
+  // CSS Grid template string for vertical multi-column
+  let gridTemplateColumns = '1fr';
+  if (isMultiColumn && orientation === 'vertical') {
+    if (colCount === 2) {
+      gridTemplateColumns = `${col1Ratio}fr ${col2Ratio}fr`;
+    } else if (colCount === 3) {
+      gridTemplateColumns = `${col1Ratio}fr ${col2Ratio}fr ${col3Ratio}fr`;
+    }
+  }
+
   return {
     mode,
-    isMultiColumn: mode !== 'single',
+    orientation,
+    flowMode,
+    colCount,
+    isMultiColumn,
+    col1Ratio,
+    col2Ratio,
+    col3Ratio,
+    gridTemplateColumns,
     gapClass,
     gapPx,
     divider,
@@ -242,38 +301,128 @@ export function getBulletSymbol(bulletStyle?: string): string {
   }
 }
 
-export function splitSectionsForColumns(sectionKeys: string[] = [], mode: PageColumns = 'single') {
+export function splitSectionsForColumns(
+  sectionKeys: string[] = [],
+  mode: PageColumns = 'single',
+  sectionColumns?: Record<string, SectionColumnAssignment>
+) {
   const safeKeys = Array.isArray(sectionKeys) ? sectionKeys : [];
   if (mode === 'single' || safeKeys.length <= 1) {
-    return { leftSections: safeKeys, rightSections: [] as string[] };
+    return {
+      fullSections: [] as string[],
+      col1Sections: safeKeys,
+      col2Sections: [] as string[],
+      col3Sections: [] as string[],
+      leftSections: safeKeys,
+      rightSections: [] as string[],
+    };
   }
 
-  if (mode === 'two-left-sidebar') {
-    // Left column takes compact metadata (personal, skills, languages), right takes heavier content
-    const sideKeys = ['personal', 'skills', 'languages'];
-    const left = safeKeys.filter((k) => sideKeys.includes(k));
-    const right = safeKeys.filter((k) => !sideKeys.includes(k));
+  // If explicit column assignments exist in customization.sectionColumns
+  if (sectionColumns && Object.keys(sectionColumns).length > 0) {
+    const full: string[] = [];
+    const col1: string[] = [];
+    const col2: string[] = [];
+    const col3: string[] = [];
+
+    safeKeys.forEach((key) => {
+      const assigned = sectionColumns[key];
+      if (assigned === 'full') {
+        full.push(key);
+      } else if (assigned === 'col1') {
+        col1.push(key);
+      } else if (assigned === 'col2') {
+        col2.push(key);
+      } else if (assigned === 'col3') {
+        col3.push(key);
+      } else {
+        // Fallback for unassigned: sidebar candidates into col1 (or col2 for right rail)
+        const isSide = ['skills', 'languages', 'education', 'certifications', 'awards'].includes(key);
+        if (mode === 'two-right-sidebar') {
+          if (isSide) col2.push(key);
+          else col1.push(key);
+        } else {
+          if (isSide) col1.push(key);
+          else col2.push(key);
+        }
+      }
+    });
+
     return {
-      leftSections: left.length > 0 ? left : safeKeys.slice(0, 2),
-      rightSections: right.length > 0 ? right : safeKeys.slice(2),
+      fullSections: full,
+      col1Sections: col1,
+      col2Sections: col2,
+      col3Sections: col3,
+      leftSections: col1,
+      rightSections: col2,
+    };
+  }
+
+  // Fallback defaults based on mode
+  const sideCandidateKeys = ['skills', 'languages', 'education', 'certifications', 'awards'];
+
+  if (mode === 'two-left-sidebar') {
+    let left = safeKeys.filter((k) => sideCandidateKeys.includes(k));
+    let right = safeKeys.filter((k) => !sideCandidateKeys.includes(k));
+    if (left.length === 0 || right.length === 0) {
+      const splitIdx = Math.max(1, Math.min(safeKeys.length - 1, Math.round(safeKeys.length * 0.4)));
+      left = safeKeys.slice(0, splitIdx);
+      right = safeKeys.slice(splitIdx);
+    }
+    return {
+      fullSections: [] as string[],
+      col1Sections: left,
+      col2Sections: right,
+      col3Sections: [] as string[],
+      leftSections: left,
+      rightSections: right,
     };
   }
 
   if (mode === 'two-right-sidebar') {
-    const sideKeys = ['personal', 'skills', 'languages'];
-    const right = safeKeys.filter((k) => sideKeys.includes(k));
-    const left = safeKeys.filter((k) => !sideKeys.includes(k));
+    let right = safeKeys.filter((k) => sideCandidateKeys.includes(k));
+    let left = safeKeys.filter((k) => !sideCandidateKeys.includes(k));
+    if (right.length === 0 || left.length === 0) {
+      const splitIdx = Math.max(1, Math.min(safeKeys.length - 1, Math.round(safeKeys.length * 0.6)));
+      left = safeKeys.slice(0, splitIdx);
+      right = safeKeys.slice(splitIdx);
+    }
     return {
-      leftSections: left.length > 0 ? left : safeKeys.slice(0, Math.ceil(safeKeys.length / 2)),
-      rightSections: right.length > 0 ? right : safeKeys.slice(Math.ceil(safeKeys.length / 2)),
+      fullSections: [] as string[],
+      col1Sections: left,
+      col2Sections: right,
+      col3Sections: [] as string[],
+      leftSections: left,
+      rightSections: right,
     };
   }
 
-  // mode === 'two-equal': Balanced split across items
+  if (mode === 'three-column') {
+    const chunk = Math.ceil(safeKeys.length / 3);
+    const col1 = safeKeys.slice(0, chunk);
+    const col2 = safeKeys.slice(chunk, chunk * 2);
+    const col3 = safeKeys.slice(chunk * 2);
+    return {
+      fullSections: [] as string[],
+      col1Sections: col1,
+      col2Sections: col2,
+      col3Sections: col3,
+      leftSections: col1,
+      rightSections: col2,
+    };
+  }
+
+  // mode === 'two-equal' or default:
   const mid = Math.ceil(safeKeys.length / 2);
+  const left = safeKeys.slice(0, mid);
+  const right = safeKeys.slice(mid);
   return {
-    leftSections: safeKeys.slice(0, mid),
-    rightSections: safeKeys.slice(mid),
+    fullSections: [] as string[],
+    col1Sections: left,
+    col2Sections: right,
+    col3Sections: [] as string[],
+    leftSections: left,
+    rightSections: right,
   };
 }
 

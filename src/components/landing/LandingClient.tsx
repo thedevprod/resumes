@@ -33,13 +33,14 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { OpenCookieSettingsButton } from '@/components/legal/OpenCookieSettingsButton';
+import { TEMPLATE_PRESETS } from '@/lib/data/templatePresets';
 
 export const LandingClient: React.FC = () => {
   const router = useRouter();
   const [uiLanguage, setUiLanguage] = useState<UILanguage>('en');
   const [isLoadingGuest, setIsLoadingGuest] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<'all' | 'corporate' | 'tech' | 'creative'>('all');
-  const [activePreviewModel, setActivePreviewModel] = useState<TemplateId>('modern');
+  const [activeCategory, setActiveCategory] = useState<'all' | 'ats' | 'executive' | 'tech' | 'creative' | 'minimal' | 'specialty'>('all');
+  const [activePreviewModel, setActivePreviewModel] = useState<TemplateId>('harvard_ats');
 
   const t = translations[uiLanguage];
   const uiDir = getDir(uiLanguage);
@@ -59,108 +60,43 @@ export const LandingClient: React.FC = () => {
     }
   };
 
-  const resumeModels = [
-    {
-      id: 'modern' as TemplateId,
-      name: 'Modern Executive',
-      category: 'corporate',
-      tagline: 'Dual-column architecture with colored sidebar for contacts, skills, and metrics.',
-      badge: 'Most Popular',
-      color: 'from-blue-600 to-indigo-600',
-      lightBg: 'bg-blue-50 border-blue-200 text-blue-700',
-      features: ['2-Column Dynamic Grid', 'Skills Meter Bars', 'Profile Photo Support', 'ATS Compliant'],
-    },
-    {
-      id: 'tech' as TemplateId,
-      name: 'Developer Terminal',
-      category: 'tech',
-      tagline: 'Code-comment headers (// Experience), monospace accents, and tech stack tags.',
-      badge: 'Developer Favorite',
-      color: 'from-emerald-600 to-teal-700',
-      lightBg: 'bg-emerald-50 border-emerald-200 text-emerald-700',
-      features: ['Monospace Tag Styling', 'Code Banner Aesthetics', 'GitHub & Repo Links', 'Fast Scannability'],
-    },
-    {
-      id: 'elegant' as TemplateId,
-      name: 'Academic & Editorial',
-      category: 'corporate',
-      tagline: 'Timeless luxury serif typography with symmetrical ornament dividers.',
-      badge: 'Formal & Legal',
-      color: 'from-indigo-600 to-purple-800',
-      lightBg: 'bg-indigo-50 border-indigo-200 text-indigo-700',
-      features: ['Centered Formal Header', 'Serif Typographic Scale', 'Diamond Section Rules', 'High Editorial Density'],
-    },
-    {
-      id: 'timeline' as TemplateId,
-      name: 'Visual Timeline',
-      category: 'creative',
-      tagline: 'Chronological timeline rail connecting career milestones and accomplishments.',
-      badge: 'Dynamic Visual',
-      color: 'from-teal-600 to-cyan-700',
-      lightBg: 'bg-teal-50 border-teal-200 text-teal-700',
-      features: ['Connected Timeline Track', 'Milestone Year Badges', 'Fluency Progress Bars', 'Storytelling Layout'],
-    },
-    {
-      id: 'startup' as TemplateId,
-      name: 'Startup & Product',
-      category: 'tech',
-      tagline: 'High-impact contrast header with metric badges and modern block cards.',
-      badge: 'High Impact',
-      color: 'from-amber-600 to-orange-700',
-      lightBg: 'bg-amber-50 border-amber-200 text-amber-700',
-      features: ['Bold Dark Header Banner', 'Key Impact Metric Chips', 'Dual Modular Cards', 'Product-Focused'],
-    },
-    {
-      id: 'classic' as TemplateId,
-      name: 'Classic Corporate',
-      category: 'corporate',
-      tagline: 'Traditional single-column typography with horizontal rules and maximum content density.',
-      badge: 'Traditional',
-      color: 'from-slate-700 to-slate-900',
-      lightBg: 'bg-slate-100 border-slate-300 text-slate-800',
-      features: ['Single-Column Flow', 'Maximum Word Density', 'ATS Universal Format', 'Classic Typography'],
-    },
-    {
-      id: 'minimal' as TemplateId,
-      name: 'Swiss Minimalist',
-      category: 'creative',
-      tagline: 'Generous whitespace, refined typographic scale, and zero visual clutter.',
-      badge: 'Clean Aesthetic',
-      color: 'from-zinc-700 to-zinc-950',
-      lightBg: 'bg-zinc-100 border-zinc-300 text-zinc-800',
-      features: ['Generous Whitespace', 'Restrained Hierarchy', 'Minimal Divider Rules', 'Contemporary Elegance'],
-    },
-    {
-      id: 'executive' as TemplateId,
-      name: 'Executive Board',
-      category: 'corporate',
-      tagline: 'Distinguished dual-tone banner with strategic leadership highlights.',
-      badge: 'C-Suite & VP',
-      color: 'from-blue-900 to-slate-900',
-      lightBg: 'bg-blue-100 border-blue-300 text-blue-900',
-      features: ['Executive Dual-Tone Bar', 'Strategic Summary Quote', 'Corporate Grid Structure', 'Board-Ready Presentation'],
-    },
-    {
-      id: 'compact' as TemplateId,
-      name: 'Compact Density',
-      category: 'tech',
-      tagline: 'Engineered single-page density format for detailed technical career histories.',
-      badge: '1-Page Precision',
-      color: 'from-sky-600 to-blue-700',
-      lightBg: 'bg-sky-50 border-sky-200 text-sky-700',
-      features: ['Space-Optimized Dividers', 'Inline Metrics & Tags', 'Zero Spillover Design', 'High Information Density'],
-    },
-    {
-      id: 'creative' as TemplateId,
-      name: 'Creative Portfolio',
-      category: 'creative',
-      tagline: 'Asymmetric colored accent pillar with modern project cards and vibrant badges.',
-      badge: 'Design & Media',
-      color: 'from-purple-600 to-pink-600',
-      lightBg: 'bg-purple-50 border-purple-200 text-purple-700',
-      features: ['Vibrant Gradient Pillar', 'Visual Project Blocks', 'Pill Skill Tags', 'Dynamic Modern Rhythm'],
-    },
-  ];
+  const resumeModels = TEMPLATE_PRESETS.map((p) => {
+    let color = 'from-blue-600 to-indigo-600';
+    let lightBg = 'bg-blue-50 border-blue-200 text-blue-700';
+
+    if (p.category === 'tech') {
+      color = 'from-emerald-600 to-teal-700';
+      lightBg = 'bg-emerald-50 border-emerald-200 text-emerald-700';
+    } else if (p.category === 'creative') {
+      color = 'from-purple-600 to-pink-600';
+      lightBg = 'bg-purple-50 border-purple-200 text-purple-700';
+    } else if (p.category === 'minimal') {
+      color = 'from-zinc-700 to-zinc-950';
+      lightBg = 'bg-zinc-100 border-zinc-300 text-zinc-800';
+    } else if (p.category === 'executive') {
+      color = 'from-slate-800 to-blue-950';
+      lightBg = 'bg-slate-100 border-slate-300 text-slate-800';
+    } else if (p.category === 'specialty') {
+      color = 'from-amber-700 to-orange-800';
+      lightBg = 'bg-amber-50 border-amber-200 text-amber-800';
+    }
+
+    return {
+      id: p.id as TemplateId,
+      name: p.name,
+      category: p.category,
+      tagline: p.desc,
+      badge: p.archetype,
+      color,
+      lightBg,
+      features: [
+        `${p.archetype} Architecture`,
+        `Auto-tuned ${p.defaultStyle.fontSize || 'normal'} scale`,
+        p.defaultStyle.paperTone ? `${p.defaultStyle.paperTone} Paper Tone` : 'Universal Layout',
+        'Bidirectional RTL & LTR',
+      ],
+    };
+  });
 
   const filteredModels = activeCategory === 'all'
     ? resumeModels
@@ -341,17 +277,17 @@ export const LandingClient: React.FC = () => {
                   <span className="text-xs font-bold text-slate-500 ms-2">Live Studio Preview</span>
                 </div>
                 <div className="flex items-center gap-1 overflow-x-auto py-1">
-                  {(['modern', 'tech', 'timeline', 'startup', 'elegant'] as TemplateId[]).map((mid) => (
+                  {(['harvard_ats', 'stanford_tech', 'mckinsey_advisory', 'dubai_executive', 'studio_creative', 'swiss_grid'] as TemplateId[]).map((mid) => (
                     <button
                       key={mid}
                       onClick={() => setActivePreviewModel(mid)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                         activePreviewModel === mid
                           ? 'bg-blue-600 text-white shadow-2xs'
                           : 'text-slate-600 hover:bg-slate-100'
                       }`}
                     >
-                      {mid}
+                      {mid.replace(/_/g, ' ')}
                     </button>
                   ))}
                 </div>
@@ -412,26 +348,29 @@ export const LandingClient: React.FC = () => {
         </div>
       </section>
 
-      {/* 10 Models Showcase Section */}
+      {/* 52 Models Showcase Section */}
       <section id="models" className="py-20 sm:py-28 px-4 sm:px-8 max-w-7xl mx-auto space-y-10">
         <div className="text-center space-y-3 max-w-3xl mx-auto">
           <span className="text-xs font-bold text-blue-600 uppercase tracking-widest block">
-            Architectures for Every Career
+            Architectures for Every Career & Region
           </span>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-            10 Curated, Recruiter-Approved Resume Models
+            52 World-Standard Resume Models
           </h2>
           <p className="text-slate-600 text-sm sm:text-base">
-            Every model dynamically adapts to Arabic RTL, English, and French, with customizable margins, line-heights, heading alignments, and page breaks.
+            Every model dynamically adapts to Arabic RTL, English, and French, with complete Studio Suite control over columns, typography, colors, borders, and margins.
           </p>
 
           {/* Category Filter Pills */}
           <div className="pt-4 flex flex-wrap items-center justify-center gap-2">
             {[
-              { id: 'all', label: 'All 10 Models' },
-              { id: 'corporate', label: 'Corporate & Executive' },
+              { id: 'all', label: 'All 52 Models' },
+              { id: 'ats', label: 'ATS Standards' },
+              { id: 'executive', label: 'Executive' },
               { id: 'tech', label: 'Tech & Engineering' },
-              { id: 'creative', label: 'Creative & Modern' },
+              { id: 'creative', label: 'Creative & Media' },
+              { id: 'minimal', label: 'Minimalist & Swiss' },
+              { id: 'specialty', label: 'Academic & Global' },
             ].map((cat) => (
               <button
                 key={cat.id}

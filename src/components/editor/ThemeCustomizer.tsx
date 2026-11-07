@@ -29,6 +29,9 @@ import {
   AvatarBorderColor,
   AvatarShadow,
   PageColumns,
+  ColumnOrientation,
+  ColumnFlowMode,
+  SectionColumnAssignment,
   ColumnGap,
   ColumnDivider,
 } from '@/lib/types/resume';
@@ -1262,45 +1265,226 @@ export const ThemeCustomizer: React.FC = () => {
           </div>
         </div>
 
-        {/* Page Columns Architecture (MS Word Layout Parity) */}
-        <div className="pt-3 border-t border-slate-200 space-y-2.5">
+        {/* Page Columns Architecture (MS Word Layout Parity & Advanced Multi-Track Engine) */}
+        <div className="pt-3 border-t border-slate-200 space-y-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
               <Columns className="w-3.5 h-3.5 text-blue-600" />
-              <span>Page Columns (Word Layout)</span>
+              <span>Page Columns & Track Architecture</span>
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 capitalize">
-              {style.pageColumns || 'single'}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 capitalize">
+                {style.columnOrientation === 'horizontal' ? 'Horizontal Bands' : (style.pageColumns || 'single')}
+              </span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5 text-xs">
-            {[
-              { id: 'single', label: 'One Col', sub: 'Full width' },
-              { id: 'two-equal', label: 'Two Equal', sub: '50% / 50%' },
-              { id: 'two-left-sidebar', label: 'Left Rail', sub: '1/3 + 2/3' },
-              { id: 'two-right-sidebar', label: 'Right Rail', sub: '2/3 + 1/3' },
-            ].map((col) => {
-              const isSelected = (style.pageColumns || 'single') === col.id;
-              return (
+          {/* 1. Orientation Controls: Vertical Side-by-Side vs Horizontal Bands */}
+          <div>
+            <span className="text-[11px] font-bold text-slate-600 block mb-1.5">Column Orientation</span>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {[
+                {
+                  id: 'vertical',
+                  label: 'Vertical Columns',
+                  sub: 'Side-by-side columns',
+                  icon: <Columns2 className="w-4 h-4 text-blue-600" />,
+                },
+                {
+                  id: 'horizontal',
+                  label: 'Horizontal Bands',
+                  sub: 'Stacked top & bottom bands',
+                  icon: <SplitSquareVertical className="w-4 h-4 text-indigo-600" />,
+                },
+              ].map((ori) => {
+                const isSelected = (style.columnOrientation || 'vertical') === ori.id;
+                return (
+                  <button
+                    key={ori.id}
+                    type="button"
+                    onClick={() => updateStyle({ columnOrientation: ori.id as ColumnOrientation })}
+                    className={`p-2.5 flex items-start gap-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    <div className="p-1 rounded-lg bg-white border border-slate-200 shadow-2xs shrink-0">
+                      {ori.icon}
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-bold leading-tight">{ori.label}</div>
+                      <div className="text-[9px] text-slate-500 mt-0.5">{ori.sub}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. Column Layout Presets */}
+          <div>
+            <span className="text-[11px] font-bold text-slate-600 block mb-1.5">Column Configuration</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+              {[
+                { id: 'single', label: '1 Column', sub: 'Full width', cols: 1, ratio: 100 },
+                { id: 'two-left-sidebar', label: 'Left Rail', sub: '1/3 + 2/3', cols: 2, ratio: 33 },
+                { id: 'two-equal', label: '2 Equal', sub: '50% / 50%', cols: 2, ratio: 50 },
+                { id: 'two-right-sidebar', label: 'Right Rail', sub: '2/3 + 1/3', cols: 2, ratio: 67 },
+              ].map((col) => {
+                const isSelected = (style.pageColumns || 'single') === col.id;
+                return (
+                  <button
+                    key={col.id}
+                    type="button"
+                    onClick={() =>
+                      updateStyle({
+                        pageColumns: col.id as PageColumns,
+                        columnCount: col.cols as 1 | 2 | 3,
+                        columnSizeRatio: col.ratio,
+                      })
+                    }
+                    className={`p-2 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
+                        : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    <div className="leading-tight">{col.label}</div>
+                    <div className="text-[9px] text-slate-500 mt-0.5">{col.sub}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3. Column Size / Width Controls (Interactive Slider + Presets) */}
+          {style.pageColumns && style.pageColumns !== 'single' && (
+            <div className="p-3 bg-blue-50/50 border border-blue-200/80 rounded-xl space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                  <Sliders className="w-3.5 h-3.5 text-blue-600" />
+                  <span>
+                    {style.columnOrientation === 'horizontal' ? 'Band Proportions (Top vs Bottom)' : 'Column Sizing (Width Ratio)'}
+                  </span>
+                </span>
+                <span className="text-[10px] font-mono font-bold text-blue-800 bg-white px-2 py-0.5 rounded-md border border-blue-200">
+                  {style.columnOrientation === 'horizontal'
+                    ? `Top ${style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)}% / Bottom ${100 - (style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50))}%`
+                    : `Col 1: ${style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)}% | Col 2: ${100 - (style.columnSizeRatio || (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50))}%`}
+                </span>
+              </div>
+
+              {/* Quick Ratio Presets */}
+              <div className="grid grid-cols-4 sm:grid-cols-7 gap-1">
+                {[
+                  { ratio: 25, label: '25/75' },
+                  { ratio: 33, label: '33/67' },
+                  { ratio: 40, label: '40/60' },
+                  { ratio: 50, label: '50/50' },
+                  { ratio: 60, label: '60/40' },
+                  { ratio: 67, label: '67/33' },
+                  { ratio: 75, label: '75/25' },
+                ].map((preset) => {
+                  const currentRatio =
+                    style.columnSizeRatio ||
+                    (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50);
+                  const isMatch = Math.abs(currentRatio - preset.ratio) <= 2;
+                  return (
+                    <button
+                      key={preset.ratio}
+                      type="button"
+                      onClick={() =>
+                        updateStyle({
+                          columnSizeRatio: preset.ratio,
+                          pageColumns:
+                            preset.ratio <= 35
+                              ? 'two-left-sidebar'
+                              : preset.ratio >= 65
+                              ? 'two-right-sidebar'
+                              : 'two-equal',
+                        })
+                      }
+                      className={`py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer text-center ${
+                        isMatch
+                          ? 'border-blue-600 bg-blue-600 text-white font-black shadow-2xs'
+                          : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Fine-Tuning Slider */}
+              <div className="space-y-1 pt-1">
+                <input
+                  type="range"
+                  min={20}
+                  max={80}
+                  step={1}
+                  value={
+                    style.columnSizeRatio ||
+                    (style.pageColumns === 'two-left-sidebar' ? 33 : style.pageColumns === 'two-right-sidebar' ? 67 : 50)
+                  }
+                  onChange={(e) =>
+                    updateStyle({
+                      columnSizeRatio: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-blue-600 cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                  <span>20% (Narrow Rail)</span>
+                  <span>50% (Balanced)</span>
+                  <span>80% (Wide Rail)</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 4. Column Flow & Continuation Across Pages */}
+          {style.pageColumns && style.pageColumns !== 'single' && (
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-700">Column Flow & Continuation</span>
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Per-Page Bounded</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
                 <button
-                  key={col.id}
                   type="button"
-                  onClick={() => updateStyle({ pageColumns: col.id as PageColumns })}
-                  className={`p-2 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black ring-1 ring-blue-500/20'
+                  onClick={() => updateStyle({ columnFlowMode: 'continuous-flow' })}
+                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                    style.columnFlowMode === 'continuous-flow'
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black shadow-2xs ring-1 ring-blue-500/20'
                       : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
                   }`}
                 >
-                  <div className="leading-tight">{col.label}</div>
-                  <div className="text-[9px] text-slate-500 mt-0.5">{col.sub}</div>
+                  <div className="text-[11px] font-bold">Auto Flow Within Page</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">End of Col 1 continues to Col 2 on same page</div>
                 </button>
-              );
-            })}
-          </div>
 
-          {/* Column Gap & Column Divider Line */}
+                <button
+                  type="button"
+                  onClick={() => updateStyle({ columnFlowMode: 'placement' })}
+                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                    (style.columnFlowMode || 'placement') === 'placement'
+                      ? 'border-blue-600 bg-blue-50 text-blue-900 font-black shadow-2xs ring-1 ring-blue-500/20'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  <div className="text-[11px] font-bold">Dedicated Placements</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">Assign sections via Drag & Drop board</div>
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-500 italic">
+                Each page is treated separately: Column 1 and Column 2 flow independently inside each printable page sheet.
+              </p>
+            </div>
+          )}
+
+          {/* 5. Column Gap & Column Divider Line */}
           {style.pageColumns && style.pageColumns !== 'single' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
               <div>

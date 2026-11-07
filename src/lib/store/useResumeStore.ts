@@ -12,6 +12,7 @@ import {
   ProjectItem,
   CustomSection,
   CustomSectionItem,
+  SectionColumnAssignment,
 } from '@/lib/types/resume';
 import { UILanguage } from '@/lib/i18n/translations';
 import {
@@ -97,6 +98,9 @@ interface ResumeState {
   resetSectionOrder: () => void;
   setCustomSectionTitle: (sectionKey: string, title: string) => void;
   toggleSectionVisibility: (sectionKey: string) => void;
+  setSectionColumn: (sectionKey: string, column: SectionColumnAssignment) => void;
+  setSectionColumns: (mapping: Record<string, SectionColumnAssignment>) => void;
+  reorderColumnSections: (column: SectionColumnAssignment, orderedKeys: string[]) => void;
 
   // Save sync
   triggerSave: () => Promise<void>;
@@ -621,6 +625,52 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
           hiddenSections: isHidden
             ? hidden.filter((k) => k !== sectionKey)
             : [...hidden, sectionKey],
+        },
+        isDirty: true,
+      };
+    }),
+
+  setSectionColumn: (sectionKey, column) =>
+    set((state) => ({
+      customization: {
+        ...state.customization,
+        sectionColumns: {
+          ...(state.customization.sectionColumns || {}),
+          [sectionKey]: column,
+        },
+      },
+      isDirty: true,
+    })),
+
+  setSectionColumns: (mapping) =>
+    set((state) => ({
+      customization: {
+        ...state.customization,
+        sectionColumns: {
+          ...(state.customization.sectionColumns || {}),
+          ...mapping,
+        },
+      },
+      isDirty: true,
+    })),
+
+  reorderColumnSections: (column, orderedKeys) =>
+    set((state) => {
+      const existingOrder = state.customization.sectionOrder || [];
+      const updatedMapping = { ...(state.customization.sectionColumns || {}) };
+      orderedKeys.forEach((k) => {
+        updatedMapping[k] = column;
+      });
+
+      // Maintain orderedKeys at their position or append
+      const otherKeys = existingOrder.filter((k) => !orderedKeys.includes(k));
+      const combined = [...otherKeys, ...orderedKeys];
+
+      return {
+        customization: {
+          ...state.customization,
+          sectionOrder: combined,
+          sectionColumns: updatedMapping,
         },
         isDirty: true,
       };

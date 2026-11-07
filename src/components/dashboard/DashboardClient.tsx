@@ -37,6 +37,7 @@ import {
   UserX,
 } from 'lucide-react';
 import { OpenCookieSettingsButton } from '@/components/legal/OpenCookieSettingsButton';
+import { TEMPLATE_PRESETS } from '@/lib/data/templatePresets';
 
 interface DashboardClientProps {
   user: SessionUser;
@@ -65,9 +66,9 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
   const [isRequestingRefund, setIsRequestingRefund] = useState(false);
 
   const [newResumeLang, setNewResumeLang] = useState<ResumeLanguage>('en');
-  const [newResumeTemplate, setNewResumeTemplate] = useState<TemplateId>('modern');
+  const [newResumeTemplate, setNewResumeTemplate] = useState<TemplateId>('harvard_ats');
   const [newResumeTitle, setNewResumeTitle] = useState('');
-  const [createModelFilter, setCreateModelFilter] = useState<'all' | 'corporate' | 'tech' | 'creative'>('all');
+  const [createModelFilter, setCreateModelFilter] = useState<'all' | 'ats' | 'executive' | 'tech' | 'creative' | 'minimal' | 'specialty'>('all');
 
   const planConfig = PLAN_CONFIGS[plan] || PLAN_CONFIGS.free;
   const maxResumes = planConfig.maxResumes;
@@ -135,116 +136,13 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
     }
   };
 
-  const modelsList = [
-    {
-      id: 'modern' as TemplateId,
-      category: 'tech',
-      name: 'Modern Executive',
-      desc: 'Dual column layout with structured sidebar & proficiency meters',
-      badge: 'Popular',
-    },
-    {
-      id: 'tech' as TemplateId,
-      category: 'tech',
-      name: 'Developer Terminal',
-      desc: 'Code comments, monospace accents & engineering aesthetic',
-      badge: 'Tech',
-    },
-    {
-      id: 'elegant' as TemplateId,
-      category: 'corporate',
-      name: 'Academic & Editorial',
-      desc: 'Luxury serif typography with symmetrical divider ornaments',
-      badge: 'Editorial',
-    },
-    {
-      id: 'timeline' as TemplateId,
-      category: 'creative',
-      name: 'Visual Timeline',
-      desc: 'Chronological timeline rail connecting career milestone nodes',
-      badge: 'Timeline',
-    },
-    {
-      id: 'startup' as TemplateId,
-      category: 'tech',
-      name: 'Startup & Product',
-      desc: 'Bold header banner with high-impact metric badges',
-      badge: 'Startup',
-    },
-    {
-      id: 'classic' as TemplateId,
-      category: 'corporate',
-      name: 'Classic Corporate',
-      desc: 'Single column layout with refined horizontal dividers',
-      badge: 'Traditional',
-    },
-    {
-      id: 'minimal' as TemplateId,
-      category: 'creative',
-      name: 'Clean Minimalist',
-      desc: 'Typographic restraint with generous whitespace and clear flow',
-      badge: 'Minimal',
-    },
-    {
-      id: 'executive' as TemplateId,
-      category: 'corporate',
-      name: 'Executive Board',
-      desc: 'Dual-tone header banner with strategic executive highlights',
-      badge: 'Executive',
-    },
-    {
-      id: 'compact' as TemplateId,
-      category: 'tech',
-      name: 'Compact Density',
-      desc: 'High-density 1-page engineering format with inline metrics',
-      badge: 'Compact',
-    },
-    {
-      id: 'creative' as TemplateId,
-      category: 'creative',
-      name: 'Creative Portfolio',
-      desc: 'Modern asymmetric accent pillar with vibrant skill tags',
-      badge: 'Creative',
-    },
-    { id: 'editorial' as TemplateId, category: 'creative', name: 'Editorial', desc: 'Magazine-inspired serif hierarchy', badge: 'Editorial' },
-    { id: 'swiss' as TemplateId, category: 'corporate', name: 'Swiss Grid', desc: 'Precise red-accent information grid', badge: 'Grid' },
-    { id: 'monochrome' as TemplateId, category: 'creative', name: 'Monochrome', desc: 'High-contrast art direction', badge: 'Art' },
-    { id: 'noir' as TemplateId, category: 'creative', name: 'Noir', desc: 'Dark leadership profile with gold accents', badge: 'Dark' },
-    { id: 'academic' as TemplateId, category: 'corporate', name: 'Academic', desc: 'Formal research and education layout', badge: 'Formal' },
-    { id: 'portfolio' as TemplateId, category: 'creative', name: 'Portfolio', desc: 'Cyan studio profile with framed projects', badge: 'Studio' },
-    { id: 'ats' as TemplateId, category: 'corporate', name: 'ATS Focus', desc: 'Plain, searchable, hiring-system friendly', badge: 'ATS' },
-    { id: 'bold' as TemplateId, category: 'creative', name: 'Bold Signal', desc: 'Orange editorial blocks and strong type', badge: 'Bold' },
-    { id: 'zen' as TemplateId, category: 'creative', name: 'Zen', desc: 'Quiet whitespace and green details', badge: 'Zen' },
-    { id: 'metrics' as TemplateId, category: 'tech', name: 'Metrics', desc: 'Indigo product profile with skill meters', badge: 'Metrics' },
-    { id: 'orbit' as TemplateId, category: 'tech', name: 'Orbit', desc: 'Violet systems layout with modular cards', badge: 'Systems' },
-    { id: 'newspaper' as TemplateId, category: 'creative', name: 'Newspaper', desc: 'Classic newsroom columns and rules', badge: 'News' },
-    { id: 'architect' as TemplateId, category: 'creative', name: 'Architect', desc: 'Structured editorial portfolio', badge: 'Architect' },
-    { id: 'consultant' as TemplateId, category: 'corporate', name: 'Consultant', desc: 'Teal advisory profile with side rail', badge: 'Advisory' },
-    { id: 'healthcare' as TemplateId, category: 'corporate', name: 'Healthcare', desc: 'Calm clinical profile with clear cards', badge: 'Medical' },
-    { id: 'legal' as TemplateId, category: 'corporate', name: 'Legal', desc: 'Formal serif counsel layout', badge: 'Legal' },
-    { id: 'film' as TemplateId, category: 'creative', name: 'Film', desc: 'Dark red cinematic profile', badge: 'Cinema' },
-    { id: 'product' as TemplateId, category: 'tech', name: 'Product', desc: 'Product manager profile with modular cards', badge: 'Product' },
-    { id: 'research' as TemplateId, category: 'corporate', name: 'Research', desc: 'Focused publications and academic hierarchy', badge: 'Scholar' },
-    { id: 'quiet' as TemplateId, category: 'creative', name: 'Quiet', desc: 'Soft, restrained whitespace layout', badge: 'Minimal' },
-    { id: 'contrast' as TemplateId, category: 'creative', name: 'Contrast', desc: 'Black and lime high-impact layout', badge: 'High-Impact' },
-    { id: 'cobalt' as TemplateId, category: 'tech', name: 'Cobalt', desc: 'Blue systems profile with side rail', badge: 'Systems' },
-    { id: 'terracotta' as TemplateId, category: 'creative', name: 'Terracotta', desc: 'Warm studio resume with strong rules', badge: 'Studio' },
-    { id: 'gridline' as TemplateId, category: 'tech', name: 'Gridline', desc: 'Monospaced technical information grid', badge: 'Mono' },
-    { id: 'prism' as TemplateId, category: 'creative', name: 'Prism', desc: 'Creative gradient banner with dual column', badge: 'Vibrant' },
-    { id: 'aurora' as TemplateId, category: 'tech', name: 'Aurora', desc: 'Nordic clean layout with soft emerald highlights', badge: 'Nordic' },
-    { id: 'nexus' as TemplateId, category: 'tech', name: 'Nexus', desc: 'Connected nodes & data-dense tech layout', badge: 'Nodes' },
-    { id: 'catalyst' as TemplateId, category: 'corporate', name: 'Catalyst', desc: 'High-impact operator format with bold metrics', badge: 'Operator' },
-    { id: 'vanguard' as TemplateId, category: 'corporate', name: 'Vanguard', desc: 'Contemporary executive layout with bold left rail', badge: 'Leadership' },
-    { id: 'summit' as TemplateId, category: 'corporate', name: 'Summit', desc: 'Executive alpine layout with structured dividers', badge: 'Executive' },
-    { id: 'matrix' as TemplateId, category: 'tech', name: 'Matrix', desc: 'Cyber-terminal aesthetic with monospaced accents', badge: 'Terminal' },
-    { id: 'harmony' as TemplateId, category: 'creative', name: 'Harmony', desc: 'Balanced wellness & educator profile', badge: 'Balanced' },
-    { id: 'glacier' as TemplateId, category: 'creative', name: 'Glacier', desc: 'Crisp, cool minimalist layout with ice-blue accents', badge: 'Crisp' },
-    { id: 'velvet' as TemplateId, category: 'creative', name: 'Velvet', desc: 'High-luxury boutique editorial profile', badge: 'Luxury' },
-    { id: 'beacon' as TemplateId, category: 'tech', name: 'Beacon', desc: 'Product and engineering leadership layout', badge: 'Roadmap' },
-    { id: 'ember' as TemplateId, category: 'creative', name: 'Ember', desc: 'High-energy warm layout with burnt-orange accents', badge: 'Warm' },
-    { id: 'quantum' as TemplateId, category: 'tech', name: 'Quantum', desc: 'Deep-tech & AI research profile with formulaic clarity', badge: 'Deep-Tech' },
-    { id: 'heritage' as TemplateId, category: 'corporate', name: 'Heritage', desc: 'Traditional Ivy-league style with classic double rules', badge: 'Prestige' },
-  ];
+  const modelsList = TEMPLATE_PRESETS.map((p) => ({
+    id: p.id as TemplateId,
+    category: p.category,
+    name: p.name,
+    desc: p.desc,
+    badge: p.archetype,
+  }));
 
   const filteredCreateModels =
     createModelFilter === 'all'
@@ -778,13 +676,13 @@ export const DashboardClient: React.FC<DashboardClientProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700 block">2. Select Resume Model</label>
-                  <div className="flex gap-1 text-[11px] font-semibold">
-                    {(['all', 'corporate', 'tech', 'creative'] as const).map((cat) => (
+                  <div className="flex gap-1 text-[11px] font-semibold overflow-x-auto max-w-[280px] pb-1">
+                    {(['all', 'ats', 'executive', 'tech', 'creative', 'minimal', 'specialty'] as const).map((cat) => (
                       <button
                         key={cat}
                         type="button"
                         onClick={() => setCreateModelFilter(cat)}
-                        className={`px-2 py-0.5 rounded capitalize cursor-pointer ${createModelFilter === cat ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'
+                        className={`px-2 py-0.5 rounded capitalize whitespace-nowrap cursor-pointer ${createModelFilter === cat ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'
                           }`}
                       >
                         {cat}
