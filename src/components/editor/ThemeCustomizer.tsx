@@ -60,7 +60,7 @@ import {
   SlidersHorizontal,
   Award,
 } from 'lucide-react';
-import { getTemplatePreset } from '@/lib/data/templatePresets';
+import { getTemplatePreset, getDefaultSectionColumnsForMode } from '@/lib/data/templatePresets';
 import { FontDropdown, FontOption } from './FontDropdown';
 import { getContrastSafeColor, isDarkPaper } from '@/lib/utils/templateHelpers';
 import {
@@ -424,10 +424,20 @@ export const ThemeCustomizer: React.FC = () => {
                     type="button"
                     onClick={() => {
                       const count = col.id === 'single' ? 1 : col.id === 'three-column' ? 3 : 2;
+                      const ratio =
+                        col.id === 'two-left-sidebar'
+                          ? 33
+                          : col.id === 'two-right-sidebar'
+                          ? 67
+                          : col.id === 'two-equal'
+                          ? 50
+                          : 100;
                       updateStyle({
                         pageColumns: col.id as PageColumns,
                         columnCount: count as any,
+                        columnSizeRatio: ratio,
                       });
+                      useResumeStore.getState().setSectionColumns(getDefaultSectionColumnsForMode(col.id as PageColumns));
                     }}
                     className={`py-2 px-1 text-center rounded-xl border text-[11px] font-bold transition-all cursor-pointer flex flex-col justify-between ${
                       isSelected

@@ -48,7 +48,9 @@ export const SectionReorder: React.FC = () => {
   const isMultiColumn = style?.pageColumns && style.pageColumns !== 'single';
   const appliedColumnCount = !isMultiColumn
     ? 1
-    : (style?.columnCount || (style?.pageColumns === 'three-column' ? 3 : 2));
+    : (style?.columnCount && style.columnCount > 1
+        ? style.columnCount
+        : (style?.pageColumns === 'three-column' ? 3 : 2));
 
   const activeSections = sectionOrder.filter((k) => k !== 'personal');
 
@@ -104,12 +106,19 @@ export const SectionReorder: React.FC = () => {
     }
   };
 
-  const handleZoneDrop = (e: React.DragEvent, targetZone: SectionColumnAssignment) => {
+  const handleZoneDrop = (
+    e: React.DragEvent,
+    targetZone: SectionColumnAssignment,
+    targetPage?: number
+  ) => {
     e.preventDefault();
     const sectionKey = draggedKey || e.dataTransfer.getData('text/plain');
     if (!sectionKey) return;
 
     setSectionColumn(sectionKey, targetZone);
+    if (targetPage !== undefined) {
+      setSectionPage(sectionKey, targetPage);
+    }
     setDraggedKey(null);
     setDragOverZone(null);
   };
@@ -119,11 +128,35 @@ export const SectionReorder: React.FC = () => {
     setDragOverZone(null);
   };
 
-  const renderSectionCard = (sectionKey: string, currentZone: SectionColumnAssignment) => {
+  const renderSectionCard = (
+    sectionKey: string,
+    currentZone: SectionColumnAssignment,
+    zoneSections?: string[]
+  ) => {
     const isEditing = editingKey === sectionKey;
     const isDragging = draggedKey === sectionKey;
     const hasCustomTitle = Boolean(customSectionTitles?.[sectionKey]);
     const currentSectionPage = sectionPages?.[sectionKey] || 1;
+
+    const zoneIdx = zoneSections ? zoneSections.indexOf(sectionKey) : -1;
+    const canMoveUp = zoneSections ? zoneIdx > 0 : false;
+    const canMoveDown = zoneSections ? zoneIdx >= 0 && zoneIdx < zoneSections.length - 1 : false;
+
+    const moveWithinZone = (direction: 'up' | 'down') => {
+      if (!zoneSections) return;
+      const targetZoneIdx = direction === 'up' ? zoneIdx - 1 : zoneIdx + 1;
+      if (targetZoneIdx < 0 || targetZoneIdx >= zoneSections.length) return;
+      const targetKey = zoneSections[targetZoneIdx];
+
+      const currentGlobalIdx = sectionOrder.indexOf(sectionKey);
+      const targetGlobalIdx = sectionOrder.indexOf(targetKey);
+      if (currentGlobalIdx === -1 || targetGlobalIdx === -1) return;
+
+      const newOrder = [...sectionOrder];
+      newOrder[currentGlobalIdx] = targetKey;
+      newOrder[targetGlobalIdx] = sectionKey;
+      reorderSections(newOrder);
+    };
 
     return (
       <div
@@ -153,13 +186,13 @@ export const SectionReorder: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => saveEditing(sectionKey)}
-                  className="p-1 rounded bg-blue-600 text-white hover:bg-blue-700"
+                  className="p-1 rounded bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0 flex-1">
                 <span className="text-xs font-bold text-slate-800 truncate">
                   {getDisplayTitle(sectionKey)}
                 </span>
@@ -171,7 +204,7 @@ export const SectionReorder: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => startEditing(sectionKey)}
-                  className="p-1 text-slate-400 hover:text-blue-600 rounded hover:bg-slate-100 transition-colors"
+                  className="p-1 text-slate-400 hover:text-blue-600 rounded hover:bg-slate-100 transition-colors cursor-pointer"
                   title="Edit title"
                 >
                   <Edit2 className="w-3 h-3" />
@@ -179,6 +212,36 @@ export const SectionReorder: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* Quick up / down mover within this column zone */}
+          {zoneSections && zoneSections.length > 1 && (
+            <div className="flex items-center gap-0.5 shrink-0">
+              <button
+                type="button"
+                disabled={!canMoveUp}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  moveWithinZone('up');
+                }}
+                className="p-1 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-20 disabled:pointer-events-none transition-colors cursor-pointer"
+                title="Move up in this column"
+              >
+                <ArrowUp className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={!canMoveDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  moveWithinZone('down');
+                }}
+                className="p-1 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-20 disabled:pointer-events-none transition-colors cursor-pointer"
+                title="Move down in this column"
+              >
+                <ArrowDown className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Multi-Column Controls (Only shown when multiple columns are applied) */}
@@ -269,7 +332,7 @@ export const SectionReorder: React.FC = () => {
   };
 
   // Render a column board layout for a given set of sections
-  const renderColumnBoard = (sections: string[], pageTitle?: string) => {
+  const renderColumnBoard = (sections: string[], pageTitle?: string, pageNum?: number) => {
     const split = splitSectionsForColumns(
       sections,
       style?.pageColumns || 'single',
@@ -294,7 +357,7 @@ export const SectionReorder: React.FC = () => {
 
           <div
             onDragOver={(e) => handleZoneDragOver(e, 'col1')}
-            onDrop={(e) => handleZoneDrop(e, 'col1')}
+            onDrop={(e) => handleZoneDrop(e, 'col1', pageNum)}
             className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
               dragOverZone === 'col1'
                 ? 'border-blue-500 bg-blue-50/70 shadow-sm'
@@ -316,7 +379,7 @@ export const SectionReorder: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-2">
-                {sections.map((key) => renderSectionCard(key, 'col1'))}
+                {sections.map((key) => renderSectionCard(key, 'col1', sections))}
               </div>
             )}
           </div>
@@ -342,7 +405,7 @@ export const SectionReorder: React.FC = () => {
         {/* Full-Width Spanning Sections Drop Zone */}
         <div
           onDragOver={(e) => handleZoneDragOver(e, 'full')}
-          onDrop={(e) => handleZoneDrop(e, 'full')}
+          onDrop={(e) => handleZoneDrop(e, 'full', pageNum)}
           className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
             dragOverZone === 'full'
               ? 'border-amber-500 bg-amber-50/70 shadow-sm'
@@ -364,7 +427,7 @@ export const SectionReorder: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-2">
-              {split.fullSections.map((key) => renderSectionCard(key, 'full'))}
+              {split.fullSections.map((key) => renderSectionCard(key, 'full', split.fullSections))}
             </div>
           )}
         </div>
@@ -380,7 +443,7 @@ export const SectionReorder: React.FC = () => {
           {/* Column 1 */}
           <div
             onDragOver={(e) => handleZoneDragOver(e, 'col1')}
-            onDrop={(e) => handleZoneDrop(e, 'col1')}
+            onDrop={(e) => handleZoneDrop(e, 'col1', pageNum)}
             className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
               dragOverZone === 'col1'
                 ? 'border-blue-500 bg-blue-50/70 shadow-sm'
@@ -402,7 +465,7 @@ export const SectionReorder: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-2">
-                {split.col1Sections.map((key) => renderSectionCard(key, 'col1'))}
+                {split.col1Sections.map((key) => renderSectionCard(key, 'col1', split.col1Sections))}
               </div>
             )}
           </div>
@@ -410,7 +473,7 @@ export const SectionReorder: React.FC = () => {
           {/* Column 2 */}
           <div
             onDragOver={(e) => handleZoneDragOver(e, 'col2')}
-            onDrop={(e) => handleZoneDrop(e, 'col2')}
+            onDrop={(e) => handleZoneDrop(e, 'col2', pageNum)}
             className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
               dragOverZone === 'col2'
                 ? 'border-emerald-500 bg-emerald-50/70 shadow-sm'
@@ -432,7 +495,7 @@ export const SectionReorder: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-2">
-                {split.col2Sections.map((key) => renderSectionCard(key, 'col2'))}
+                {split.col2Sections.map((key) => renderSectionCard(key, 'col2', split.col2Sections))}
               </div>
             )}
           </div>
@@ -441,7 +504,7 @@ export const SectionReorder: React.FC = () => {
           {appliedColumnCount === 3 && (
             <div
               onDragOver={(e) => handleZoneDragOver(e, 'col3')}
-              onDrop={(e) => handleZoneDrop(e, 'col3')}
+              onDrop={(e) => handleZoneDrop(e, 'col3', pageNum)}
               className={`p-3 rounded-2xl border-2 border-dashed transition-all ${
                 dragOverZone === 'col3'
                   ? 'border-purple-500 bg-purple-50/70 shadow-sm'
@@ -460,7 +523,7 @@ export const SectionReorder: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {split.col3Sections.map((key) => renderSectionCard(key, 'col3'))}
+                  {split.col3Sections.map((key) => renderSectionCard(key, 'col3', split.col3Sections))}
                 </div>
               )}
             </div>
@@ -598,7 +661,7 @@ export const SectionReorder: React.FC = () => {
                     key={pageNum}
                     className="p-3.5 bg-slate-50/90 border border-slate-200/90 rounded-2xl space-y-3 shadow-2xs"
                   >
-                    {renderColumnBoard(pageSections, `Page ${pageNum}`)}
+                    {renderColumnBoard(pageSections, `Page ${pageNum}`, pageNum)}
                   </div>
                 );
               })}
@@ -609,7 +672,8 @@ export const SectionReorder: React.FC = () => {
               selectedPageTab === 'all'
                 ? activeSections
                 : activeSections.filter((k) => (sectionPages?.[k] || 1) === selectedPageTab),
-              selectedPageTab !== 'all' ? `Page ${selectedPageTab}` : undefined
+              selectedPageTab !== 'all' ? `Page ${selectedPageTab}` : undefined,
+              selectedPageTab !== 'all' ? selectedPageTab : undefined
             )
           )}
         </div>

@@ -194,9 +194,9 @@ export function getDensityGap(density?: Density, customGapPx?: number): string {
 export function getColumnLayoutConfig(style?: ResumeStyle) {
   const mode = style?.pageColumns || 'single';
   const flowMode: ColumnFlowMode = style?.columnFlowMode || 'placement';
-  const rawColCount = style?.columnCount || (mode === 'single' ? 1 : mode === 'three-column' ? 3 : 2);
-  const colCount = Math.max(1, Math.min(3, rawColCount));
-  const isMultiColumn = mode !== 'single' && colCount > 1;
+  const isMultiColumn = mode !== 'single';
+  const defaultColCount = mode === 'single' ? 1 : mode === 'three-column' ? 3 : 2;
+  const colCount = !isMultiColumn ? 1 : (style?.columnCount && style.columnCount > 1 ? style.columnCount : defaultColCount);
 
   // Determine Col 1 ratio (%) with generous sidebar proportioning
   let col1Ratio: number;
@@ -343,8 +343,8 @@ export function splitSectionsForColumns(
       } else if (assigned === 'col3') {
         col3.push(key);
       } else {
-        // Fallback for unassigned: sidebar candidates into col1 (or col2 for right rail)
-        const isSide = ['skills', 'languages', 'education', 'certifications', 'awards'].includes(key);
+        // Fallback for unassigned: compact metadata into sidebar, heavy sections in main
+        const isSide = ['skills', 'languages', 'certifications', 'awards', 'volunteer'].includes(key);
         if (mode === 'two-right-sidebar') {
           if (isSide) col2.push(key);
           else col1.push(key);

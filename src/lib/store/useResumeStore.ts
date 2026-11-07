@@ -21,7 +21,10 @@ import {
   getSamplePersona,
   isSamplePersonaContent,
 } from '@/lib/data/sampleResumes';
-import { getSignatureStyleForTemplate } from '@/lib/data/templatePresets';
+import {
+  getSignatureStyleForTemplate,
+  getDefaultSectionColumnsForMode,
+} from '@/lib/data/templatePresets';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -196,6 +199,7 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     const currentLang = get().language;
     const currentCustom = get().customization;
     const signatureStyle = getSignatureStyleForTemplate(templateId as string, currentLang);
+    const defaultSectionColumns = getDefaultSectionColumnsForMode(signatureStyle.pageColumns);
 
     // Alternate persona between female and male each time user picks a template
     const nextGender: PersonaGender = get().personaGender === 'female' ? 'male' : 'female';
@@ -216,6 +220,7 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
       isDirty: true,
       customization: {
         ...currentCustom,
+        sectionColumns: defaultSectionColumns,
         style: {
           ...currentCustom.style,
           ...signatureStyle,
@@ -242,10 +247,12 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     const currentLang = get().language;
     const currentCustom = get().customization;
     const signatureStyle = getSignatureStyleForTemplate(currentTmpl as string, currentLang);
+    const defaultSectionColumns = getDefaultSectionColumnsForMode(signatureStyle.pageColumns);
     set({
       isDirty: true,
       customization: {
         ...currentCustom,
+        sectionColumns: defaultSectionColumns,
         style: {
           ...currentCustom.style,
           ...signatureStyle,

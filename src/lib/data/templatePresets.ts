@@ -6,6 +6,7 @@ import {
   PageColumns,
   ColumnGap,
   ColumnDivider,
+  SectionColumnAssignment,
 } from '@/lib/types/resume';
 
 export interface TemplatePresetConfig {
@@ -2021,16 +2022,80 @@ export function getTemplatePreset(id: string): TemplatePresetConfig {
   return TEMPLATE_PRESETS[0];
 }
 
+export function getDefaultSectionColumnsForMode(
+  mode?: PageColumns
+): Record<string, SectionColumnAssignment> {
+  const m = mode || 'single';
+  if (m === 'two-left-sidebar') {
+    return {
+      skills: 'col1',
+      languages: 'col1',
+      certifications: 'col1',
+      awards: 'col1',
+      volunteer: 'col1',
+      experience: 'col2',
+      education: 'col2',
+      projects: 'col2',
+      publications: 'col2',
+      custom: 'col2',
+    };
+  }
+  if (m === 'two-right-sidebar') {
+    return {
+      experience: 'col1',
+      education: 'col1',
+      projects: 'col1',
+      publications: 'col1',
+      custom: 'col1',
+      skills: 'col2',
+      languages: 'col2',
+      certifications: 'col2',
+      awards: 'col2',
+      volunteer: 'col2',
+    };
+  }
+  if (m === 'two-equal') {
+    return {
+      experience: 'col1',
+      education: 'col1',
+      projects: 'col1',
+      skills: 'col2',
+      languages: 'col2',
+      certifications: 'col2',
+      awards: 'col2',
+    };
+  }
+  // Single column layout: all sections placed sequentially in col1
+  return {
+    experience: 'col1',
+    education: 'col1',
+    skills: 'col1',
+    languages: 'col1',
+    projects: 'col1',
+    certifications: 'col1',
+    awards: 'col1',
+    volunteer: 'col1',
+    publications: 'col1',
+    custom: 'col1',
+  };
+}
+
 export function getSignatureStyleForTemplate(
   templateId: string,
   language: ResumeLanguage
 ): Partial<ResumeStyle> {
   const preset = getTemplatePreset(templateId);
+  const rawMode = (preset.defaultStyle.pageColumns || 'single') as PageColumns;
+  const isMulti = rawMode !== 'single';
+  const colCount = !isMulti ? 1 : rawMode === 'three-column' ? 3 : 2;
+
+  let col1Ratio = 100;
+  if (rawMode === 'two-left-sidebar') col1Ratio = 33;
+  else if (rawMode === 'two-right-sidebar') col1Ratio = 67;
+  else if (rawMode === 'two-equal') col1Ratio = 50;
+  else if (rawMode === 'three-column') col1Ratio = 33;
 
   const style: Partial<ResumeStyle> = {
-    pageColumns: 'single',
-    columnGap: 'md',
-    columnDivider: 'none',
     avatarBorderWidth: 'thin',
     avatarBorderColor: 'primary',
     avatarShadow: 'none',
@@ -2040,6 +2105,12 @@ export function getSignatureStyleForTemplate(
     pageBackgroundType: 'none',
     pageFrameStyle: 'none',
     ...preset.defaultStyle,
+    pageColumns: rawMode,
+    columnCount: colCount as any,
+    columnSizeRatio: col1Ratio,
+    columnGap: preset.defaultStyle.columnGap || 'md',
+    columnDivider: preset.defaultStyle.columnDivider || 'none',
+    columnFlowMode: 'placement',
   };
 
   const id = (preset.id || templateId).toString().toLowerCase();
