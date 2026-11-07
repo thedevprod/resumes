@@ -8,24 +8,21 @@ import {
   MapPin,
   Globe,
   ExternalLink,
-  BookOpen,
+  Briefcase,
   GraduationCap,
-  Languages as LangIcon,
+  Code2,
+  Languages,
   FolderGit2,
   Sparkles,
+  BookOpen,
 } from 'lucide-react';
 import { getDir } from '@/lib/utils/fonts';
 import {
   getSectionTitle,
   isSectionHidden,
-  getDensityGap,
-  getTextSizes,
-  getHeaderStyles,
-  getMarginStyle,
   getLanguageFillPercentage,
-  getCardClasses,
   renderSkillItems,
-  isDarkPaper,
+  getTemplateTheme,
 } from '@/lib/utils/templateHelpers';
 
 interface TemplateProps {
@@ -37,19 +34,23 @@ interface TemplateProps {
 export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customization, language }) => {
   const { personalInfo, workExperience, education, skills, languages, projects, customSections } = content;
   const { style, sectionOrder, customSectionTitles, hiddenSections } = customization;
-  const primaryColor = style?.primaryColor || '#4338ca';
   const dir = getDir(language);
 
-  const isDark = isDarkPaper(style);
-  const headingColorClass = isDark ? 'text-white' : 'text-slate-950';
-  const bodyColorClass = isDark ? 'text-slate-200' : 'text-slate-800';
-  const mutedColorClass = isDark ? 'text-slate-400' : 'text-slate-600';
-  const badgeColorClass = isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-200/80 text-slate-800';
-  const borderRuleColor = isDark ? 'border-slate-800' : 'border-slate-200';
+  const {
+    isDark,
+    primaryColor,
+    headingColorClass,
+    bodyColorClass,
+    mutedColorClass,
+    badgeColorClass,
+    borderRuleColor,
+    itemGap,
+    textSizes,
+    headerStyleResult,
+    cardClassName,
+  } = getTemplateTheme(style, '#4338ca');
 
-  const itemGap = getDensityGap(style?.density);
-  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = getTextSizes(style);
-  const marginStyle = getMarginStyle(style);
+  const { baseTextSize, headingTextSize, baseInlineStyle, headingInlineStyle } = textSizes;
 
   const photoBorderRadius =
     style?.photoShape === 'square'
@@ -60,8 +61,6 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
 
   const showPhoto = Boolean(personalInfo.avatarUrl) && style?.photoShape !== 'hidden';
   const showIcons = style?.showIcons !== false;
-  const headerStyleResult = getHeaderStyles(style, primaryColor);
-  const cardClassName = getCardClasses(style?.cardStyle, undefined, isDark);
 
   const renderSection = (sectionKey: string) => {
     if (isSectionHidden(sectionKey, hiddenSections)) return null;
@@ -82,20 +81,20 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
             <div className={itemGap}>
               {workExperience.map((exp) => (
                 <div key={exp.id} data-break-id={`exp-${exp.id}`} className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
-                  <div className="flex justify-between items-baseline flex-wrap gap-1 min-w-0">
-                    <span className={`font-bold text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>{exp.position}</span>
-                    <span className={`text-xs font-serif italic shrink-0 ${mutedColorClass}`}>
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                    <span className={`font-bold font-serif text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>{exp.position}</span>
+                    <span className={`text-xs font-serif italic shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
                       {exp.startDate} — {exp.current ? (language === 'ar' ? 'الآن' : 'Present') : exp.endDate}
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs my-0.5 min-w-0 break-words">
-                    <span className="font-semibold italic min-w-0 break-words" style={{ color: primaryColor }}>
+                  <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold mt-0.5 mb-1.5 min-w-0">
+                    <span className="font-bold min-w-0 break-words" style={{ color: primaryColor }}>
                       {exp.company}
                     </span>
-                    {exp.location && <span className={`font-serif shrink-0 ${mutedColorClass}`}>{exp.location}</span>}
+                    {exp.location && <span className={`font-normal text-[11px] shrink-0 opacity-80 ${mutedColorClass}`}>{exp.location}</span>}
                   </div>
                   {exp.description && (
-                    <p className={`whitespace-pre-line mt-1 break-words ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
+                    <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
                       {exp.description}
                     </p>
                   )}
@@ -120,19 +119,19 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
             <div className={itemGap}>
               {education.map((edu) => (
                 <div key={edu.id} data-break-id={`edu-${edu.id}`} className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
-                  <div className="flex justify-between items-baseline flex-wrap gap-1 min-w-0">
-                    <span className={`font-bold text-sm min-w-0 break-words ${headingColorClass}`}>
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                    <span className={`font-bold font-serif text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>
                       {edu.degree} {edu.field && `• ${edu.field}`}
                     </span>
-                    <span className={`text-xs font-serif italic shrink-0 ${mutedColorClass}`}>
+                    <span className={`text-xs font-serif italic shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
                       {edu.startDate} — {edu.current ? (language === 'ar' ? 'الآن' : 'Present') : edu.endDate}
                     </span>
                   </div>
-                  <div className="text-xs italic my-0.5 min-w-0 break-words" style={{ color: primaryColor }}>
+                  <div className="text-xs font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
                     {edu.institution}
                   </div>
                   {edu.description && (
-                    <p className={`whitespace-pre-line break-words ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
+                    <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
                       {edu.description}
                     </p>
                   )}
@@ -151,9 +150,10 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest min-w-0 break-words`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
+              {showIcons && <Code2 className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('skills', language, customSectionTitles)}</span>
             </h2>
-            <div className="min-w-0 break-words">
+            <div className="pt-1">
               {renderSkillItems(skills, style?.skillDisplay, primaryColor, mutedColorClass, isDark)}
             </div>
           </section>
@@ -162,33 +162,35 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
       case 'languages':
         if (!languages || languages.length === 0) return null;
         return (
-          <section key="languages" data-section-key="languages" className="mb-6 resume-section min-w-0 break-words">
+          <section key="languages" data-section-key="languages" data-break-id="section-languages" className="mb-6 resume-section resume-card resume-break-avoid min-w-0 break-words">
             <h2
               data-break-id="header-languages"
               className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest min-w-0 break-words`}
               style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
             >
-              {showIcons && <LangIcon className="w-4 h-4 shrink-0" />}
+              {showIcons && <Languages className="w-4 h-4 shrink-0" />}
               <span>{getSectionTitle('languages', language, customSectionTitles)}</span>
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0 break-words">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {languages.map((lang) => {
                 const percent = getLanguageFillPercentage(lang);
                 return (
-                  <div key={lang.id} data-break-id={`lang-${lang.id}`} className={`space-y-1 resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
-                    <div className="flex justify-between items-center text-xs font-serif font-bold min-w-0">
-                      <span className={`min-w-0 break-words ${headingColorClass}`}>{lang.name}</span>
-                      <span className={`text-[11px] font-sans font-semibold shrink-0 ${mutedColorClass}`}>{lang.proficiency}</span>
+                  <div key={lang.id} className="space-y-1 min-w-0">
+                    <div className="flex justify-between items-baseline min-w-0">
+                      <span className={`text-xs font-serif font-bold min-w-0 break-words ${bodyColorClass}`}>{lang.name}</span>
+                      <span className={`text-[10px] font-serif italic shrink-0 ${mutedColorClass}`}>{lang.proficiency}</span>
                     </div>
-                    <div className={`w-full rounded-full h-1.5 overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
-                      <div
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{
-                          width: `${percent}%`,
-                          backgroundColor: primaryColor,
-                        }}
-                      />
-                    </div>
+                    {style?.showLanguageBars !== false && (
+                      <div className={`w-full rounded-full h-1.5 overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${percent}%`,
+                            backgroundColor: primaryColor,
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -211,29 +213,36 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
             <div className={itemGap}>
               {projects.map((proj) => (
                 <div key={proj.id} data-break-id={`proj-${proj.id}`} className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
-                  <div className="flex justify-between items-center min-w-0">
-                    <span className={`font-bold font-serif text-sm flex items-center gap-1.5 min-w-0 break-words ${headingColorClass}`}>
-                      <span className="min-w-0 break-words">{proj.title}</span>
-                      {proj.url && (
-                        <a href={proj.url} target="_blank" rel="noreferrer" className="text-indigo-400 hover:text-indigo-300 font-semibold shrink-0">
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </span>
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                    <span className={`font-bold font-serif text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>{proj.title}</span>
+                    {proj.url && (
+                      <a
+                        href={proj.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-xs font-medium hover:underline flex items-center gap-1 shrink-0 self-start sm:self-auto"
+                        style={{ color: primaryColor }}
+                      >
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                        <span className="break-all">{proj.url.replace(/^https?:\/\//, '')}</span>
+                      </a>
+                    )}
                   </div>
                   {proj.description && (
-                    <p className={`mt-1 font-serif text-xs break-words ${bodyColorClass}`} style={baseInlineStyle}>
+                    <p className={`mt-1 whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
                       {proj.description}
                     </p>
                   )}
                   {proj.technologies && proj.technologies.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-1.5 min-w-0 break-words">
-                      {proj.technologies.map((tech, idx) => (
+                    <div className="flex flex-wrap gap-1 mt-2 min-w-0">
+                      {proj.technologies.map((t, i) => (
                         <span
-                          key={idx}
-                          className={`text-[10px] font-sans px-2 py-0.5 rounded break-words ${badgeColorClass}`}
+                          key={i}
+                          className={`text-[10px] font-semibold px-2 py-0.5 rounded border max-w-full break-words ${
+                            isDark ? 'bg-slate-800 text-slate-300 border-slate-700' : 'bg-slate-100 text-slate-700 border-slate-200'
+                          }`}
                         >
-                          {tech}
+                          {t}
                         </span>
                       ))}
                     </div>
@@ -248,28 +257,30 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
         if (!customSections || customSections.length === 0) return null;
         return (
           <>
-            {customSections.map((sec) => (
-              <section key={sec.id} data-section-key={`custom-${sec.id}`} className="mb-6 resume-section min-w-0 break-words">
+            {customSections.map((section) => (
+              <section key={section.id} data-section-key={`custom-${section.id}`} className="mb-6 resume-section min-w-0 break-words">
                 <h2
-                  data-break-id={`header-custom-${sec.id}`}
+                  data-break-id={`header-custom-${section.id}`}
                   className={`resume-section-header ${headingTextSize} ${headerStyleResult.className} tracking-widest min-w-0 break-words`}
                   style={{ ...headerStyleResult.inlineStyle, ...headingInlineStyle }}
                 >
                   {showIcons && <Sparkles className="w-4 h-4 shrink-0" />}
-                  <span>{sec.title}</span>
+                  <span>{section.title}</span>
                 </h2>
                 <div className={itemGap}>
-                  {sec.items.map((item) => (
+                  {section.items.map((item) => (
                     <div key={item.id} data-break-id={`custom-${item.id}`} className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}>
-                      <div className="flex justify-between items-baseline min-w-0">
-                        <span className={`font-bold text-sm font-serif min-w-0 break-words ${headingColorClass}`}>{item.title}</span>
-                        {item.date && <span className={`text-xs font-serif italic shrink-0 ${mutedColorClass}`}>{item.date}</span>}
+                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                        <span className={`font-bold font-serif text-sm tracking-tight min-w-0 break-words ${headingColorClass}`}>{item.title}</span>
+                        {item.date && (
+                          <span className={`text-xs font-serif italic shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>{item.date}</span>
+                        )}
                       </div>
                       {item.subtitle && (
-                        <div className={`text-xs font-semibold italic mt-0.5 min-w-0 break-words ${mutedColorClass}`}>{item.subtitle}</div>
+                        <div className={`text-xs font-semibold mt-0.5 mb-1 min-w-0 break-words ${mutedColorClass}`}>{item.subtitle}</div>
                       )}
                       {item.description && (
-                        <p className={`mt-1 break-words ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
+                        <p className={`whitespace-pre-line break-words leading-relaxed ${baseTextSize} ${bodyColorClass}`} style={baseInlineStyle}>
                           {item.description}
                         </p>
                       )}
@@ -290,14 +301,14 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
     <div
       dir={dir}
       className={`w-full min-w-0 break-words bg-transparent box-border text-start ${isDark ? 'text-slate-100' : 'text-slate-900'}`}
-      style={{ ...marginStyle, ...baseInlineStyle }}
+      style={baseInlineStyle}
     >
-      {/* Centered Symmetrical Header */}
+      {/* Header */}
       <header
         data-break-id="header-main"
-        className={`text-center mb-6 pb-4 border-b-2 ${borderRuleColor} min-w-0 break-words ${
+        className={`border-b-2 ${borderRuleColor} pb-5 mb-6 min-w-0 break-words text-center ${
           style?.headerLayout === 'banner'
-            ? 'p-4 rounded-xl text-white'
+            ? 'p-5 rounded-2xl text-white shadow-sm'
             : ''
         }`}
         style={style?.headerLayout === 'banner' ? { backgroundColor: primaryColor } : undefined}
@@ -307,33 +318,25 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
             <img
               src={personalInfo.avatarUrl}
               alt={personalInfo.fullName ? `${personalInfo.fullName} profile photo` : 'Candidate profile photo'}
-              className={`w-20 h-20 object-cover shadow-sm ring-2 ${isDark ? 'ring-slate-700' : 'ring-slate-200'} shrink-0 ${photoBorderRadius}`}
+              className={`w-20 h-20 object-cover border-2 shadow-xs shrink-0 ${photoBorderRadius}`}
+              style={{ borderColor: primaryColor }}
             />
           </div>
         )}
-        <h1 className={`text-3xl sm:text-4xl font-serif font-black tracking-wide uppercase break-words ${
+
+        <h1 className={`text-3xl sm:text-4xl font-serif font-bold tracking-tight break-words ${
           style?.headerLayout === 'banner' ? 'text-white' : headingColorClass
         }`}>
           {personalInfo.fullName}
         </h1>
-        <div
-          className={`text-xs sm:text-sm font-serif italic font-bold tracking-widest uppercase mt-1 break-words ${
-            style?.headerLayout === 'banner' ? 'text-white/90' : ''
-          }`}
-          style={style?.headerLayout === 'banner' ? undefined : { color: primaryColor }}
-        >
+        <div className={`text-sm font-serif italic mt-1 break-words ${
+          style?.headerLayout === 'banner' ? 'text-white/90' : ''
+        }`} style={style?.headerLayout === 'banner' ? undefined : { color: primaryColor }}>
           {personalInfo.jobTitle}
         </div>
 
-        {/* Ornate Divider with Diamond */}
-        <div className={`flex items-center justify-center gap-3 my-2 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
-          <div className={`h-px w-16 ${isDark ? 'bg-slate-700' : 'bg-slate-300'}`} />
-          <span className="text-[10px]">✦</span>
-          <div className={`h-px w-16 ${isDark ? 'bg-slate-700' : 'bg-slate-300'}`} />
-        </div>
-
-        {/* Contact Links */}
-        <div className={`flex flex-wrap items-center justify-center gap-4 text-xs font-serif min-w-0 break-words ${
+        {/* Contact Details */}
+        <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 mt-3 text-xs font-serif min-w-0 break-words ${
           style?.headerLayout === 'banner' ? 'text-white/90' : mutedColorClass
         }`}>
           {personalInfo.email && (
@@ -364,18 +367,20 @@ export const ElegantTemplate: React.FC<TemplateProps> = ({ content, customizatio
           )}
         </div>
 
-        {/* Summary Quote */}
+        {/* Summary */}
         {personalInfo.summary && (
-          <p className={`mt-3 text-xs sm:text-sm italic max-w-2xl mx-auto font-serif leading-relaxed whitespace-pre-line break-words ${
+          <p className={`mt-3 max-w-2xl mx-auto whitespace-pre-line leading-relaxed italic break-words ${
             style?.headerLayout === 'banner' ? 'text-white/95' : bodyColorClass
-          }`}>
-            "{personalInfo.summary}"
+          } ${baseTextSize}`} style={baseInlineStyle}>
+            {personalInfo.summary}
           </p>
         )}
       </header>
 
       {/* Ordered Sections */}
-      <div className="min-w-0 break-words space-y-4">{sectionOrder.map((secKey) => renderSection(secKey))}</div>
+      <div className="min-w-0 break-words space-y-5">
+        {sectionOrder.map((secKey) => renderSection(secKey))}
+      </div>
     </div>
   );
 };

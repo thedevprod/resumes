@@ -39,6 +39,22 @@ import {
   User,
 } from 'lucide-react';
 import { getTemplatePreset } from '@/lib/data/templatePresets';
+import { getContrastSafeColor, getLuminance, isDarkPaper } from '@/lib/utils/templateHelpers';
+
+const COLOR_CATEGORIES = [
+  {
+    name: 'Executive & Corporate',
+    colors: ['#1e3a8a', '#0f172a', '#334155', '#1e40af'],
+  },
+  {
+    name: 'Tech & Silicon Valley',
+    colors: ['#0284c7', '#0d9488', '#059669', '#4f46e5'],
+  },
+  {
+    name: 'Creative & Modern',
+    colors: ['#7c3aed', '#ea580c', '#dc2626', '#be185d'],
+  },
+];
 
 const PRESET_COLORS = [
   '#0f172a', // Executive Charcoal / Slate 900
@@ -47,7 +63,7 @@ const PRESET_COLORS = [
   '#0f766e', // Deep Teal
   '#047857', // Emerald Green / Terminal
   '#7c3aed', // Royal Violet / Purple
-  '#b91c1c', // Crimson Swiss Red
+  '#dc2626', // Crimson Swiss Red
   '#c2410c', // Terracotta Amber
   '#0284c7', // Cyan Sky
   '#334155', // Slate Monochrome
@@ -199,39 +215,64 @@ export const ThemeCustomizer: React.FC = () => {
       </div>
 
       {/* 4. Primary & Accent Colors */}
-      <div>
-        <div className="flex items-center justify-between mb-2.5">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
             <Palette className="w-4 h-4 text-blue-600" />
             <span>{t.primaryColor}</span>
           </label>
-          <span className="text-[11px] font-mono font-bold uppercase text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-            {style.primaryColor}
-          </span>
+          <div className="flex items-center gap-2">
+            {isDarkPaper(style) && (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                Auto-Contrast Active
+              </span>
+            )}
+            <span className="text-[11px] font-mono font-bold uppercase text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+              {style.primaryColor}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          {PRESET_COLORS.map((color) => (
-            <button
-              key={color}
-              type="button"
-              onClick={() => updateStyle({ primaryColor: color })}
-              className="w-8 h-8 rounded-full transition-all hover:scale-110 flex items-center justify-center shadow-xs cursor-pointer border-2 border-white ring-1 ring-slate-200"
-              style={{ backgroundColor: color }}
-              title={color}
-            >
-              {style.primaryColor === color && <Check className="w-4 h-4 text-white stroke-[3]" />}
-            </button>
+
+        {/* Categorized Designer Palettes */}
+        <div className="space-y-2">
+          {COLOR_CATEGORIES.map((cat) => (
+            <div key={cat.name} className="flex items-center justify-between text-xs bg-slate-50/70 p-1.5 rounded-xl border border-slate-200/60">
+              <span className="text-[11px] font-bold text-slate-600 ms-1">{cat.name}</span>
+              <div className="flex items-center gap-1.5">
+                {cat.colors.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    onClick={() => updateStyle({ primaryColor: color })}
+                    className="w-7 h-7 rounded-full transition-all hover:scale-110 flex items-center justify-center shadow-xs cursor-pointer border-2 border-white ring-1 ring-slate-300"
+                    style={{ backgroundColor: color }}
+                    title={color}
+                  >
+                    {style.primaryColor?.toLowerCase() === color.toLowerCase() && (
+                      <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
-          {/* Custom Color Input */}
-          <div className="flex items-center gap-1.5 ms-1">
-            <label className="w-8 h-8 rounded-full border border-slate-300 cursor-pointer overflow-hidden flex items-center justify-center shadow-2xs bg-white hover:border-slate-400">
+        </div>
+
+        {/* Custom Color Input */}
+        <div className="flex items-center justify-between pt-1 text-xs">
+          <span className="text-[11px] font-bold text-slate-600">Custom Brand Color</span>
+          <div className="flex items-center gap-2">
+            <label className="h-7 px-3 rounded-lg border border-slate-300 cursor-pointer flex items-center gap-1.5 shadow-2xs bg-white hover:border-slate-400">
+              <span className="w-3.5 h-3.5 rounded-full border border-slate-300" style={{ backgroundColor: style.primaryColor || '#1e40af' }} />
               <input
                 type="color"
                 value={style.primaryColor || '#1e40af'}
                 onChange={(e) => updateStyle({ primaryColor: e.target.value })}
-                className="opacity-0 w-0 h-0 cursor-pointer"
+                className="opacity-0 w-0 h-0 cursor-pointer absolute"
               />
-              <span className="text-[9px] font-black text-slate-600">HEX</span>
+              <span className="text-[11px] font-mono font-bold uppercase text-slate-700">
+                {style.primaryColor || '#1e40af'}
+              </span>
             </label>
           </div>
         </div>
@@ -681,7 +722,7 @@ export const ThemeCustomizer: React.FC = () => {
       </div>
 
       {/* 8. Page Settings: Margins & Paper Format */}
-      <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
+      <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
             {t.pageMargins} (Precision mm)
@@ -690,46 +731,48 @@ export const ThemeCustomizer: React.FC = () => {
             {(style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15))}mm
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-1.5 text-xs">
+        <div className="grid grid-cols-5 gap-1 text-xs">
           {[
-            { id: 'compact', label: '10mm (Compact)', mm: 10 },
-            { id: 'normal', label: '15mm (Normal)', mm: 15 },
-            { id: 'spacious', label: '20mm (Spacious)', mm: 20 },
-          ].map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => updateStyle({ pageMargin: m.id as PageMargin, customMarginMm: m.mm })}
-              className={`py-1.5 px-1 text-center rounded-lg border font-bold text-xs transition-all cursor-pointer ${
-                (style.customMarginMm ? style.customMarginMm === m.mm : (style.pageMargin || 'normal') === m.id)
-                  ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs'
-                  : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
+            { id: 'ultra', label: '8mm', sub: 'Ultra', mm: 8 },
+            { id: 'compact', label: '12mm', sub: 'Compact', mm: 12 },
+            { id: 'normal', label: '15mm', sub: 'Balanced', mm: 15 },
+            { id: 'spacious', label: '20mm', sub: 'Spacious', mm: 20 },
+            { id: 'wide', label: '25mm', sub: 'Wide', mm: 25 },
+          ].map((m) => {
+            const currentMm = style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15);
+            const isSelected = currentMm === m.mm;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => updateStyle({ pageMargin: (m.mm <= 10 ? 'compact' : m.mm >= 20 ? 'spacious' : 'normal') as PageMargin, customMarginMm: m.mm })}
+                className={`py-1.5 px-0.5 text-center rounded-lg border text-xs transition-all cursor-pointer ${
+                  isSelected
+                    ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-2xs font-black'
+                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-semibold'
+                }`}
+              >
+                <div className="text-[11px] font-bold leading-tight">{m.label}</div>
+                <div className="text-[9px] opacity-75">{m.sub}</div>
+              </button>
+            );
+          })}
         </div>
         {/* Numeric Margin Slider & Input */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 pt-1">
           <input
             type="range"
             min="5"
-            max="35"
+            max="30"
             step="1"
             value={style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15)}
             onChange={(e) => updateStyle({ customMarginMm: parseInt(e.target.value, 10) })}
             className="w-full accent-blue-600 cursor-pointer"
           />
-          <input
-            type="number"
-            min="5"
-            max="35"
-            step="1"
-            value={style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15)}
-            onChange={(e) => updateStyle({ customMarginMm: parseInt(e.target.value, 10) || 15 })}
-            className="w-14 text-center text-xs font-bold py-1 bg-white border border-slate-300 rounded"
-          />
+          <div className="flex items-center gap-1 shrink-0 font-mono text-xs font-bold bg-white border border-slate-300 rounded px-2 py-1">
+            <span>{style.customMarginMm || (style.pageMargin === 'compact' ? 10 : style.pageMargin === 'spacious' ? 20 : 15)}</span>
+            <span className="text-[10px] text-slate-400">mm</span>
+          </div>
         </div>
 
         {/* Paper Format */}

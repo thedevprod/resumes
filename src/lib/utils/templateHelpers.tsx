@@ -13,6 +13,83 @@ export function isDarkPaper(style?: ResumeStyle): boolean {
   return style?.paperTone === 'obsidian';
 }
 
+/**
+ * Calculates standard relative luminance for hex color (0.0 = darkest, 1.0 = brightest)
+ */
+export function getLuminance(hex?: string): number {
+  if (!hex || typeof hex !== 'string') return 0.5;
+  const cleanHex = hex.replace('#', '').trim();
+  let r = 0, g = 0, b = 0;
+  if (cleanHex.length === 3) {
+    r = parseInt(cleanHex[0] + cleanHex[0], 16);
+    g = parseInt(cleanHex[1] + cleanHex[1], 16);
+    b = parseInt(cleanHex[2] + cleanHex[2], 16);
+  } else if (cleanHex.length >= 6) {
+    r = parseInt(cleanHex.substring(0, 2), 16);
+    g = parseInt(cleanHex.substring(2, 4), 16);
+    b = parseInt(cleanHex.substring(4, 6), 16);
+  } else {
+    return 0.5;
+  }
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+/**
+ * Ensures primary colors have high contrast against the paper background:
+ * - On dark paper (obsidian): prevents dark navy, slate, or black text from becoming invisible.
+ * - On light paper: prevents white or ultra-pale yellow accents from fading into the page.
+ */
+export function getContrastSafeColor(color?: string, isDark: boolean = false): string {
+  if (!color) return isDark ? '#38bdf8' : '#1e40af';
+  const lum = getLuminance(color);
+  if (isDark) {
+    // If on dark background and color is too dark (e.g. charcoal, navy, black)
+    if (lum < 0.28) {
+      const lower = color.toLowerCase();
+      if (lower === '#000000' || lower === '#0f172a' || lower === '#1e293b' || lower === '#1c1917') {
+        return '#38bdf8'; // Crisp sky blue accent on obsidian
+      }
+      return '#60a5fa'; // Bright vibrant blue
+    }
+  } else {
+    // If on light background and color is too light (e.g. white, pale pastel)
+    if (lum > 0.82) {
+      return '#1e40af'; // Fall back to classic deep navy
+    }
+  }
+  return color;
+}
+
+/**
+ * Centralized theme resolver for all templates guaranteeing 100% readable text and contrast
+ */
+export function getTemplateTheme(style?: ResumeStyle, defaultColor = '#1e40af') {
+  const isDark = isDarkPaper(style);
+  const primaryColor = getContrastSafeColor(style?.primaryColor || defaultColor, isDark);
+  const itemGap = getDensityGap(style?.density);
+  const textSizes = getTextSizes(style);
+  const headerStyleResult = getHeaderStyles(style, primaryColor);
+  const cardClassName = getCardClasses(style?.cardStyle, undefined, isDark);
+
+  return {
+    isDark,
+    primaryColor,
+    headingColorClass: isDark ? 'text-white' : 'text-slate-950',
+    bodyColorClass: isDark ? 'text-slate-200' : 'text-slate-800',
+    mutedColorClass: isDark ? 'text-slate-400' : 'text-slate-600',
+    subtleColorClass: isDark ? 'text-slate-500' : 'text-slate-500',
+    borderRuleColor: isDark ? 'border-slate-800' : 'border-slate-200',
+    badgeColorClass: isDark
+      ? 'bg-slate-800/90 text-slate-200 border border-slate-700/80 shadow-2xs'
+      : 'bg-slate-100 text-slate-700 border border-slate-200/90 shadow-2xs',
+    itemGap,
+    textSizes,
+    headerStyleResult,
+    cardClassName,
+    marginStyle: getMarginStyle(style),
+  };
+}
+
 export function getSectionTitle(
   sectionKey: string,
   language: ResumeLanguage,
@@ -163,8 +240,10 @@ export function getPageMarginMm(style?: ResumeStyle): { topBottom: number; leftR
 }
 
 export function getMarginStyle(style?: ResumeStyle) {
-  const { topBottom, leftRight } = getPageMarginMm(style);
-  return { padding: `${topBottom}mm ${leftRight}mm` };
+  // Page margins are handled at the physical page & sheet container boundary
+  // (via printable area in ResumeDocument and @page in PDF rendering).
+  // Applying padding here would duplicate the page margin and compress content.
+  return { padding: 0 };
 }
 
 export function getSectionTitleAlignment(align?: Alignment) {
@@ -192,9 +271,8 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
     thickness === 'thin' ? 'border-s-2' : thickness === 'thick' ? 'border-s-4' : 'border-s-[3px]';
 
   // Ensure high contrast for header title
-  const effectiveColor = isDark && (primaryColor === '#000000' || primaryColor === '#0f172a' || primaryColor === '#1e293b')
-    ? '#38bdf8'
-    : primaryColor;
+  const effectiveColor = getContrastSafeColor(primaryColor, isDark);
+  const isLightAccent = getLuminance(effectiveColor) > 0.65;
 
   switch (headerStyle) {
     case 'double-underline':
@@ -209,8 +287,11 @@ export function getHeaderStyles(style?: ResumeStyle, primaryColor = '#1e40af') {
       };
     case 'filled':
       return {
-        className: `w-full px-3 py-1 rounded-md text-white mb-3 flex items-center gap-2 uppercase tracking-wider ${alignClass}`,
-        inlineStyle: { backgroundColor: effectiveColor, color: '#ffffff' },
+        className: `w-full px-3 py-1 rounded-md mb-3 flex items-center gap-2 uppercase tracking-wider font-bold ${alignClass}`,
+        inlineStyle: {
+          backgroundColor: effectiveColor,
+          color: isLightAccent ? '#0f172a' : '#ffffff',
+        },
       };
     case 'badge':
       return {
@@ -325,7 +406,8 @@ export function renderSkillItems(
   isDark = false
 ) {
   if (!skills || skills.length === 0) return null;
-  const effectiveMuted = mutedClass || (isDark ? 'text-slate-300' : 'text-slate-700');
+  const safePrimary = getContrastSafeColor(primaryColor, isDark);
+  const effectiveMuted = mutedClass || (isDark ? 'text-slate-200' : 'text-slate-800');
 
   if (skillDisplay === 'bars') {
     return (
@@ -343,7 +425,7 @@ export function renderSkillItems(
               <div className={`h-1.5 w-full rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
                 <div
                   className="h-full rounded-full transition-all duration-300"
-                  style={{ width: `${levelPct}%`, backgroundColor: primaryColor }}
+                  style={{ width: `${levelPct}%`, backgroundColor: safePrimary }}
                 />
               </div>
             </div>
@@ -355,7 +437,7 @@ export function renderSkillItems(
 
   if (skillDisplay === 'dots') {
     return (
-      <div className="grid grid-cols-2 gap-2 text-xs min-w-0 break-words">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs min-w-0 break-words">
         {skills.map((skill) => {
           const lvl = skill.level || 4;
           return (
@@ -366,7 +448,7 @@ export function renderSkillItems(
                   <span
                     key={d}
                     className={`w-2 h-2 rounded-full ${d <= lvl ? '' : (isDark ? 'bg-slate-800' : 'bg-slate-200')}`}
-                    style={d <= lvl ? { backgroundColor: primaryColor } : {}}
+                    style={d <= lvl ? { backgroundColor: safePrimary } : {}}
                   />
                 ))}
               </div>
@@ -379,7 +461,7 @@ export function renderSkillItems(
 
   if (skillDisplay === 'tags') {
     return (
-      <div className={`text-xs font-medium ${effectiveMuted} leading-relaxed break-words`}>
+      <div className={`text-xs font-semibold ${effectiveMuted} leading-relaxed break-words`}>
         {skills.map((s) => s.name).join(' · ')}
       </div>
     );
@@ -392,10 +474,11 @@ export function renderSkillItems(
         <span
           key={skill.id}
           data-break-id={`skill-${skill.id}`}
-          className={`resume-card resume-break-avoid rounded-lg border px-2.5 py-0.5 text-xs font-semibold shadow-2xs break-words ${effectiveMuted}`}
+          className={`resume-card resume-break-avoid rounded-md border px-2.5 py-0.5 text-xs font-semibold shadow-2xs break-words max-w-full ${
+            isDark ? 'bg-slate-800/80 text-slate-200' : 'bg-slate-50 text-slate-800'
+          }`}
           style={{
-            borderColor: `${primaryColor}40`,
-            backgroundColor: `${primaryColor}12`,
+            borderColor: `${safePrimary}50`,
           }}
         >
           {skill.name}

@@ -43,6 +43,7 @@ import {
   getCardClasses,
   renderSkillItems,
   isSectionHidden,
+  getContrastSafeColor,
 } from '@/lib/utils/templateHelpers';
 
 export type AdditionalTemplateVariant =
@@ -635,14 +636,13 @@ export function AdditionalTemplate({
   const { personalInfo, workExperience, education, skills, languages, projects, customSections } = content;
   const { style, sectionOrder, customSectionTitles, hiddenSections } = customization;
   const config = variants[variant] || variants.swiss;
-  const primaryColor = style?.primaryColor || config.defaultColor;
+  const isDark = style?.paperTone ? style.paperTone === 'obsidian' : Boolean(config.isDark);
+  const primaryColor = getContrastSafeColor(style?.primaryColor || config.defaultColor, isDark);
   const dir = getDir(language);
 
-  // Dynamic light/dark detection based on active paper tone
-  const isDark = style?.paperTone ? style.paperTone === 'obsidian' : Boolean(config.isDark);
   const headingColorClass = isDark ? 'text-white' : 'text-slate-950';
   const mutedColorClass = isDark ? 'text-slate-400' : (config.muted || 'text-slate-600');
-  const bodyColorClass = isDark ? 'text-slate-300' : 'text-slate-700';
+  const bodyColorClass = isDark ? 'text-slate-200' : 'text-slate-800';
   const borderRuleColor = isDark ? 'border-slate-800' : 'border-slate-200';
 
   const itemGap = getDensityGap(style?.density);
@@ -925,26 +925,26 @@ export function AdditionalTemplate({
                   data-break-id={`additional-exp-${item.id}`}
                   className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}
                 >
-                  <div className="flex flex-wrap justify-between items-baseline gap-1 min-w-0">
-                    <h3 className={`font-extrabold text-sm break-words ${headingColorClass}`}>
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                    <h3 className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>
                       {item.position}
                     </h3>
                     {style?.showDateBadges !== false ? (
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0 ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0 self-start sm:self-auto whitespace-nowrap ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
                         {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
                       </span>
                     ) : (
-                      <span className={`text-xs font-bold ${mutedColorClass}`}>
+                      <span className={`text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
                         {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
                       </span>
                     )}
                   </div>
-                  <div className="flex justify-between text-xs font-semibold mb-1 min-w-0 flex-wrap gap-1" style={{ color: primaryColor }}>
+                  <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold mt-0.5 mb-1.5 min-w-0" style={{ color: primaryColor }}>
                     <span className="break-words">{item.company}</span>
-                    {item.location && <span className={`font-normal ${mutedColorClass} break-words`}>{item.location}</span>}
+                    {item.location && <span className={`font-normal text-[11px] shrink-0 opacity-80 ${mutedColorClass} break-words`}>{item.location}</span>}
                   </div>
                   {item.description && (
-                    <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
+                    <p className={`mt-1.5 whitespace-pre-line leading-relaxed ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                       {item.description}
                     </p>
                   )}
@@ -959,25 +959,25 @@ export function AdditionalTemplate({
                   data-break-id={`additional-edu-${item.id}`}
                   className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}
                 >
-                  <div className="flex flex-wrap justify-between items-baseline gap-1 min-w-0">
-                    <h3 className={`font-extrabold text-sm break-words ${headingColorClass}`}>
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                    <h3 className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>
                       {item.degree} {item.field && `· ${item.field}`}
                     </h3>
                     {style?.showDateBadges !== false ? (
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0 ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0 self-start sm:self-auto whitespace-nowrap ${isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
                         {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
                       </span>
                     ) : (
-                      <span className={`text-xs font-bold ${mutedColorClass}`}>
+                      <span className={`text-xs font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap ${mutedColorClass}`}>
                         {item.startDate} — {item.current ? (language === 'ar' ? 'الآن' : 'Present') : item.endDate}
                       </span>
                     )}
                   </div>
-                  <div className="text-xs font-semibold mb-1 break-words" style={{ color: primaryColor }}>
+                  <div className="text-xs font-semibold mt-0.5 mb-1.5 min-w-0 break-words" style={{ color: primaryColor }}>
                     {item.institution}
                   </div>
                   {item.description && (
-                    <p className={`mt-1.5 whitespace-pre-line ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
+                    <p className={`mt-1.5 whitespace-pre-line leading-relaxed ${baseTextSize} ${bodyColorClass} break-words`} style={baseInlineStyle}>
                       {item.description}
                     </p>
                   )}
@@ -992,8 +992,8 @@ export function AdditionalTemplate({
                 data-break-id={`additional-project-${item.id}`}
                 className={`resume-card resume-break-avoid min-w-0 break-words ${cardClassName}`}
               >
-                <div className="flex flex-wrap justify-between items-center gap-1 min-w-0">
-                  <h3 className={`font-extrabold text-sm break-words ${headingColorClass}`}>
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                  <h3 className={`font-extrabold text-sm min-w-0 break-words leading-snug ${headingColorClass}`}>
                     {item.title}
                   </h3>
                   {item.url && (
@@ -1001,7 +1001,7 @@ export function AdditionalTemplate({
                       href={item.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-bold flex items-center gap-1 hover:underline break-all"
+                      className="text-xs font-bold flex items-center gap-1 hover:underline break-all shrink-0 self-start sm:self-auto"
                       style={{ color: primaryColor }}
                     >
                       <ExternalLink className="inline h-3.5 w-3.5 shrink-0" />
